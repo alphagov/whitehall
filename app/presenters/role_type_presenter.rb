@@ -45,8 +45,6 @@ class RoleTypePresenter
 
   NAMES_VS_TYPES = RoleTypePresenter::GROUPS_VS_NAMES_VS_TYPES.values.reduce(:merge)
 
-  DEFAULT_NAME, DEFAULT_TYPE = NAMES_VS_TYPES.first
-
   def self.options
     options = GROUPS_VS_NAMES_VS_TYPES.map do |group, names_vs_types|
       [group, names_vs_types.map { |name, _type| [name.humanize, name] }]
