@@ -71,7 +71,7 @@ class Admin::StandardEditionsController < Admin::EditionsController
 
     return render_not_found unless @edition.translations.pluck(:locale).include?(@locale.code.to_s)
 
-    filter_params = params.slice(:page, :type, :author, :organisation, :title)
+    filter_params = params.slice(:page, :type, :author, :organisation, :title, :content_source)
                           .permit!
                           .to_h
                           .merge(
@@ -79,6 +79,7 @@ class Admin::StandardEditionsController < Admin::EditionsController
                             state: "published",
                             per_page: Admin::EditionFilter::GOVUK_DESIGN_SYSTEM_PER_PAGE,
                             feature_list: @feature_list,
+                            parent_edition: (@edition if filtering_by_child_pages?),
                           )
 
     @filter = Admin::EditionFilter.new(Edition, current_user, filter_params)
@@ -107,6 +108,10 @@ class Admin::StandardEditionsController < Admin::EditionsController
   end
 
 private
+
+  def filtering_by_child_pages?
+    params[:content_source] == "child_pages" && @edition.allows_child_documents?
+  end
 
   def enforce_permissions!
     super

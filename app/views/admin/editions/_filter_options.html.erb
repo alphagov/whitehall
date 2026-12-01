@@ -14,6 +14,27 @@
       margin_bottom: 4,
     } %>
 
+    <% if filter_by.include?(:content_source) %>
+      <%= render "govuk_publishing_components/components/radio", {
+        heading: "Content source",
+        heading_size: "s",
+        name: "content_source",
+        id: "content_source",
+        items: [
+          {
+            value: "all",
+            text: "All GOV.UK content",
+            checked: @filter.options[:content_source] != "child_pages",
+          },
+          {
+            value: "child_pages",
+            text: "This #{@edition.type_instance.label.downcase}",
+            checked: @filter.options[:content_source] == "child_pages",
+          },
+        ],
+      } %>
+    <% end %>
+
     <% if filter_by.include?(:title) %>
       <%= render "govuk_publishing_components/components/input", {
         label: {

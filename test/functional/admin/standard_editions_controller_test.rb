@@ -1587,6 +1587,72 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     refute_dom "#documents_tab p", text: call_for_evidence.title
   end
 
+  view_test "GET features shows the content source options, named after the document type, when the document type allows child pages" do
+    parent_type = build_configurable_document_type("parent_type", { "title" => "Mini site", "settings" => { "features" => { "enabled" => true, "display_limit" => 6 }, "allowed_child_document_types" => [{ "document_type" => "child_type" }] } })
+    ConfigurableDocumentType.setup_test_types(parent_type.merge(build_configurable_document_type("child_type")))
+    featuring_edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "parent_type")
+
+    login_as :managing_editor
+    get :features, params: { id: featuring_edition.id, locale: :en }
+
+    assert_response :ok
+    assert_select "#documents_tab input[type=radio][name=content_source][value=all][checked]"
+    assert_select "#documents_tab label", text: "All GOV.UK content"
+    assert_select "#documents_tab input[type=radio][name=content_source][value=child_pages]"
+    assert_select "#documents_tab label", text: "This mini site"
+  end
+
+  view_test "GET features does not show the content source options when the document type does not allow child pages" do
+    topical_event_type = build_configurable_document_type("topical_event", { "settings" => { "features" => { "enabled" => true, "display_limit" => 6 } } })
+    ConfigurableDocumentType.setup_test_types(topical_event_type)
+    featuring_edition = create(:published_standard_edition, :with_organisations, configurable_document_type: "topical_event")
+
+    login_as :managing_editor
+    get :features, params: { id: featuring_edition.id, locale: :en }
+
+    assert_response :ok
+    refute_dom "#documents_tab input[name=content_source]"
+  end
+
+  view_test "GET features filters documents to the edition's published child pages when the content source is child pages" do
+    parent_type = build_configurable_document_type("parent_type", { "settings" => { "features" => { "enabled" => true, "display_limit" => 6 }, "allowed_child_document_types" => [{ "document_type" => "child_type" }] } })
+    ConfigurableDocumentType.setup_test_types(parent_type.merge(build_configurable_document_type("child_type")))
+    featuring_edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "parent_type")
+    published_child = create(:published_standard_edition, :with_organisations, configurable_document_type: "child_type")
+    draft_child = create(:draft_standard_edition, :with_organisations, configurable_document_type: "child_type")
+    withdrawn_child = create(:withdrawn_standard_edition, :with_organisations, configurable_document_type: "child_type")
+    [published_child, draft_child, withdrawn_child].each do |child|
+      ParentChildRelationship.create!(parent_edition: featuring_edition, child_document: child.document)
+    end
+    unrelated_edition = create(:published_standard_edition, :with_organisations, configurable_document_type: "child_type")
+
+    login_as :managing_editor
+    get :features, params: { id: featuring_edition.id, locale: :en, content_source: "child_pages" }
+
+    assert_response :ok
+    assert_select "#documents_tab input[type=radio][name=content_source][value=child_pages][checked]"
+    assert_select "#documents_tab p", text: published_child.title
+    refute_dom "#documents_tab p", text: draft_child.title
+    refute_dom "#documents_tab p", text: withdrawn_child.title
+    refute_dom "#documents_tab p", text: unrelated_edition.title
+  end
+
+  view_test "GET features filters documents to all GOV.UK content when the content source is all" do
+    parent_type = build_configurable_document_type("parent_type", { "settings" => { "features" => { "enabled" => true, "display_limit" => 6 }, "allowed_child_document_types" => [{ "document_type" => "child_type" }] } })
+    ConfigurableDocumentType.setup_test_types(parent_type.merge(build_configurable_document_type("child_type")))
+    featuring_edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "parent_type")
+    published_child = create(:published_standard_edition, :with_organisations, configurable_document_type: "child_type")
+    ParentChildRelationship.create!(parent_edition: featuring_edition, child_document: published_child.document)
+    unrelated_edition = create(:published_standard_edition, :with_organisations, configurable_document_type: "child_type")
+
+    login_as :managing_editor
+    get :features, params: { id: featuring_edition.id, locale: :en, content_source: "all" }
+
+    assert_response :ok
+    assert_select "#documents_tab p", text: published_child.title
+    assert_select "#documents_tab p", text: unrelated_edition.title
+  end
+
   view_test "GET features renders the offsite links tab with offsite links created on the edition" do
     topical_event_type = build_configurable_document_type("topical_event", { "settings" => { "features" => { "enabled" => true, "display_limit" => 6 } } })
     test_type_with_topical_event_association = build_configurable_document_type("test_type", { "associations" => [
