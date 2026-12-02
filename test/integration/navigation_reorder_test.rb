@@ -65,6 +65,46 @@ class NavigationReorderTest < ActionDispatch::IntegrationTest
     end
   end
 
+  describe "PATCH update_order" do
+    let!(:nav_item_b) { create_navigation_item(position: 2, title: "Child 2") }
+    let!(:nav_item_c) { create_navigation_item(position: 3, title: "Child 3") }
+
+    it "updates the positions of the navigation items and redirects" do
+      patch update_order_admin_standard_edition_navigation_path(standard_edition_id: parent_edition.id),
+            params: { "ordering" => { nav_item_a.id => "3", nav_item_b.id => "1", nav_item_c.id => "2" } }
+
+      assert_redirected_to navigation_admin_standard_edition_path(parent_edition.id)
+      assert_equal "Navigation order saved successfully", flash.notice
+
+        assert_equal nav_item_a.reload.position, 3
+        assert_equal nav_item_b.reload.position, 1
+        assert_equal nav_item_c.reload.position, 2
+      end
+
+    it "doesn't update any positions if an invalid position is provided" do
+      patch update_order_admin_standard_edition_navigation_path(standard_edition_id: parent_edition.id),
+            params: { "ordering" => { nav_item_a.id => "3", nav_item_b.id => "1", nav_item_c.id => "not a number" } }
+
+      assert_redirected_to reorder_admin_standard_edition_navigation_path(parent_edition.id)
+      assert_equal flash.alert, "Cannot update navigation order: Position is not a number"
+
+      assert_equal 1, nav_item_a.reload.position
+      assert_equal 2, nav_item_b.reload.position
+      assert_equal 3, nav_item_c.reload.position
+    end
+
+    it "doesn't update any positions if an id for a navigation item from another navigation is provided" do
+      patch update_order_admin_standard_edition_navigation_path(standard_edition_id: parent_edition.id),
+            params: { "ordering" => { nav_item_a.id => "3", nav_item_b.id => "1", "999" => "2" } }
+
+      assert_response :not_found
+
+      assert_equal 1, nav_item_a.reload.position
+      assert_equal 2, nav_item_b.reload.position
+      assert_equal 3, nav_item_c.reload.position
+    end
+  end
+
   def create_navigation_item(position:, title: nil)
     child = create(:draft_standard_edition)
     if title.present?
