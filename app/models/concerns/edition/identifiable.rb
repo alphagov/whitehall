@@ -32,7 +32,7 @@ module Edition::Identifiable
     # Generate a default slug using the babosa gem's to_slug and normalize methods
     # We truncate the slug to 150 bytes to keep base_path values to less than 256 bytes,
     # as longer base paths aren't supported downstream.
-    default_slug = string_for_slug.to_slug.normalize(to_ascii: true, max_length: 150).to_s
+    default_slug = string_for_slug.tr("_", " ").to_slug.normalize(to_ascii: true, max_length: 150).to_s
 
     # For languages the babosa gem does not support, its `normalize` method will return an empty string
     # when the to_ascii option is used. In this case we fall back to the document ID as the slug
