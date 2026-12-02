@@ -102,6 +102,11 @@ class Edition::SluggingTest < ActiveSupport::TestCase
       assert_equal slug, edition.slug
     end
 
+    test "it replaces underscores in the title with hyphens in the slug" do
+      edition = SluggableEdition.create!(title: "test_title")
+      assert_equal "test-title", edition.slug
+    end
+
     test "it updates the slug and slug_from_title when the title changes and override is nil" do
       edition = SluggableEdition.create!(title: "Original Title", slug_override: nil)
       original_slug = edition.slug
