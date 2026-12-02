@@ -1,4 +1,3 @@
-require "fakeredis/minitest"
 require "test_helper"
 
 class Admin::EmergencyBannerControllerTest < ActionController::TestCase
@@ -33,7 +32,7 @@ class Admin::EmergencyBannerControllerTest < ActionController::TestCase
 
   context "when the banner is disabled" do
     before do
-      client = mock("Kubernetes::EmergencyBannerConfigmapClient")
+      client = mock("Kubernetes::EmergencyBannerConfigmapClient", load_params: { deployed: false })
       Kubernetes::EmergencyBannerConfigmapClient.stubs(:new).returns(client)
     end
 
@@ -77,28 +76,22 @@ class Admin::EmergencyBannerControllerTest < ActionController::TestCase
         },
       }
 
-      assert_equal expected_params, Redis.new.hgetall("emergency_banner").symbolize_keys
       assert_response :redirect
     end
   end
 
   context "when the banner is enabled" do
     before do
-      Redis.new.hmset(
-        :emergency_banner,
-        :campaign_class,
-        "national-emergency",
-        :heading,
-        "Some important information",
-        :short_description,
-        "Something important has happened",
-        :link,
-        "https://www.emergency.gov.uk",
-        :link_text,
-        "See more",
-      )
+      load_params = {
+        deployed: true,
+        campaign_class: "national-emergency",
+        heading: "Some important information",
+        short_description: "Something important has happened",
+        link: "https://www.emergency.gov.uk",
+        link_text: "See more",
+      }
 
-      client = mock("Kubernetes::EmergencyBannerConfigmapClient")
+      client = mock("Kubernetes::EmergencyBannerConfigmapClient", load_params:)
       Kubernetes::EmergencyBannerConfigmapClient.stubs(:new).returns(client)
     end
 
