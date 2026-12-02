@@ -1,22 +1,19 @@
 # Emergency Banner
 
-The emergency banner is controlled by Whitehall, and consumed by Frontend apps. At time of writing, we are switching over from a redis-based system to a configmap-based system.
+The emergency banner is managed by Whitehall, and displayed by Frontend apps.
 
-## Redis
+Whitehall stores emergency banner state in the `govuk-apps-emergency-banner` Kubernetes configMap, which it has read, write, and create permissions for in the EKS Kubernetes cluster. The configMap is mounted on relevant frontend apps as `/etc/emergency-banner/config.yaml`. A process in the kubernetes cluster picks up changes to this configMap and automatically restarts the relevant apps. This means they only have to read the value once, at boot time.
 
-Whitehall manages the key `emergency_banner` in its redis cache. When the banner is set, it writes the banner values to this cache. Frontend apps that need to deploy the banner use [govuk_web_banner](https://www.github.com/alphagov/govuk_web_banner) read from this cache every 5 minutes and display the banner if the banner campaign type and heading (at minimum) are set. This requires all relevant apps to have read access to Whitehall's redis cache.
+## Initial EKS environment setup
 
-## Kubernetes ConfigMap
+If an entirely new EKS environment is set up (a peer to integration, staging, production), Whitehall must be deployed at least once to that environment *before the frontend apps* so that it can do the initial write of the configMap (this has been done already in integration, staging, and production).
 
-At the same time it writes values to the redis key, Whitehall also writes to the `govuk-apps-emergency-banner` configMap. The configMap is mounted on relevant frontend apps as `/etc/emergency-banner/config.yaml`. A process in the kubernetes cluster picks up changes to this configMap and automatically restarts the relevant apps. This means they only have to read the value once, at boot time.
+The configMap can't be managed by [govuk-helm-charts] because it would instantly revert any changes made by Whitehall.
 
-### govuk-preview-app
+## govuk-preview-app
 
-Note that this also works in govuk-preview-app, but the process to watch the configMap and restart the pods is not present there, so the frontend pods will need to be manually rollout-restarted to deploy the banner.
-
-## Future
-
-Once all frontend apps are moved to the ConfigMap version of [govuk_web_banner], the redis part of the system will be removed, and the configMap will become the source of truth.
+Note that this also works in govuk-preview-app, but the process to watch the configMap and restart the pods is not present there, so the frontend pods will need to be manually rollout-restarted to deploy the banner. In local development, the configMap is created by Kind. In EKS the very first time a previews namespace is created, Whitehall will need to be deployed at least once before any frontend apps can be deployed (this has been done in the integration preview apps)
 
 
+[govuk-helm-charts]: https://www.github.com/alphagov/govuk-helm-charts
 [govuk_web_banner]: https://www.github.com/alphagov/govuk_web_banner
