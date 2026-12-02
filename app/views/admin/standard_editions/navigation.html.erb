@@ -45,6 +45,11 @@
             <%= link_to("Remove menu", confirm_destroy_admin_standard_edition_navigation_path(@edition), class: "govuk-link govuk-link--no-visited-state") %>
           <% end %>
         </div>
+        <% if @navigation_items.size > 1 %>
+          <p class="govuk-body  govuk-!-margin-top-9">
+            <%= link_to("Reorder navigation items", reorder_admin_standard_edition_navigation_path(@edition), class: "govuk-link") %>
+          </p>
+        <% end %>
       <% end %>
 
       <section class="app-view-summary__section">
