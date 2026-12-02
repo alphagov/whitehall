@@ -111,6 +111,7 @@ module Admin
       return @unpaginated_editions if @unpaginated_editions
 
       editions = @source
+      editions = editions.where(document: parent_edition.child_documents) if parent_edition
       editions = scope_by_type(editions, options[:type]) if options[:type].present?
       editions = editions.in_state(state) if state
       editions = editions.authored_by(author) if author
@@ -313,6 +314,10 @@ module Admin
 
     def include_last_author?
       options.fetch(:include_last_author, false)
+    end
+
+    def parent_edition
+      options[:parent_edition]
     end
 
     def feature_list

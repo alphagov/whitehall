@@ -493,4 +493,28 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
     filter.stubs(:unpaginated_editions).returns(stub(count: 8001))
     assert_not filter.exportable?
   end
+
+  test "should return only editions of the parent's child pages when filtering by parent edition" do
+    parent_edition = create(:draft_standard_edition)
+    child_edition = create(:published_standard_edition)
+    ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+    unrelated_edition = create(:published_standard_edition)
+
+    editions = Admin::EditionFilter.new(Edition, @current_user, parent_edition:).editions
+
+    assert_includes editions, child_edition
+    assert_not_includes editions, unrelated_edition
+  end
+
+  test "should return the published edition of a child page that has a newer draft when filtering by parent edition and published state" do
+    parent_edition = create(:draft_standard_edition)
+    published_child_edition = create(:published_standard_edition)
+    ParentChildRelationship.create!(parent_edition:, child_document: published_child_edition.document)
+    draft_child_edition = published_child_edition.create_draft(create(:writer))
+
+    editions = Admin::EditionFilter.new(Edition, @current_user, parent_edition:, state: "published").editions
+
+    assert_equal [published_child_edition], editions
+    assert_not_includes editions, draft_child_edition
+  end
 end
