@@ -84,5 +84,10 @@ module Kubernetes
       config_map.data[DATA_KEY] = { deployed: true }.merge(data).stringify_keys.to_yaml
       @client.update_config_map(config_map)
     end
+
+    def load_params
+      config_map = @client.get_config_map(NAME, namespace)
+      YAML.load(config_map.data[DATA_KEY], symbolize_names: true)
+    end
   end
 end

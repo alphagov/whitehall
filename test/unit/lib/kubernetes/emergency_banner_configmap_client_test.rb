@@ -143,4 +143,40 @@ class Kubernetes::EmergencyBannerConfigmapClientTest < ActiveSupport::TestCase
 
     assert_equal ({ deployed: true }.merge(data)), YAML.load(resource.data["config.yaml"], symbolize_names: true)
   end
+
+  test "#load_params loads parameters from the configmap" do
+    kubeclient = mock("kubeclient")
+
+    config = {
+      metadata: {
+        name: "govuk-apps-emergency-banner",
+        namespace: "apps",
+        annotations: {
+          "kubernetes.io/description" => "Emergency banner config applied to relevant frontend apps and read/written by Whitehall.",
+        },
+      },
+      data: {
+        "config.yaml" => DEPLOYED_BANNER_YAML,
+      },
+    }
+
+    resource = Kubeclient::Resource.new(config)
+    kubeclient.expects(:get_config_map).with("govuk-apps-emergency-banner", "apps").returns(resource)
+
+    Kubeclient::Client.stubs(:new).returns(kubeclient)
+
+    client = Kubernetes::EmergencyBannerConfigmapClient.new
+    client.stubs(:namespace).returns("apps")
+
+    expected_data = {
+      deployed: true,
+      campaign_class: "local-emergency",
+      heading: "Test Emergency",
+      link: nil,
+      link_text: nil,
+      short_description: nil,
+    }
+
+    assert_equal expected_data, client.load_params
+  end
 end
