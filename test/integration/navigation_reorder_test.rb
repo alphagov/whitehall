@@ -12,7 +12,7 @@ class NavigationReorderTest < ActionDispatch::IntegrationTest
   end
 
   let!(:parent_edition) { create(:draft_standard_edition) }
-  let!(:nav_item_a) { create_navigation_item(position: 1) }
+  let!(:nav_item_a) { create_navigation_item(position: 1, title: "Child 1") }
 
   describe "GET navigation" do
     context "when there are fewer than two navigation items" do
@@ -34,8 +34,43 @@ class NavigationReorderTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def create_navigation_item(position:)
+  describe "GET reorder" do
+    context "when there are fewer than two navigation items" do
+      it "returns a 404" do
+        get reorder_admin_standard_edition_navigation_path(parent_edition)
+
+        assert_response :not_found
+      end
+    end
+
+    context "when there are two or more navigation items" do
+      let!(:nav_item_b) { create_navigation_item(position: 3, title: "Child 2") }
+      let!(:nav_item_c) { create_navigation_item(position: 2, title: "Child 3") }
+
+      it "displays the navigation items in order of position" do
+        get reorder_admin_standard_edition_navigation_path(parent_edition)
+
+        assert_response :success
+        assert_match(/Child 1.*Child 3.*Child 2/m, ActionController::Base.helpers.strip_tags(response.body))
+      end
+
+      it "displays new nav items at the bottom of the list" do
+        create_navigation_item(position: nil, title: "New nav item")
+
+        get reorder_admin_standard_edition_navigation_path(parent_edition)
+
+        assert_response :success
+        assert_match(/Child 1.*Child 3.*Child 2.*New nav item/m, ActionController::Base.helpers.strip_tags(response.body))
+      end
+    end
+  end
+
+  def create_navigation_item(position:, title: nil)
     child = create(:draft_standard_edition)
+    if title.present?
+      child.title = title
+      child.save!
+    end
     ParentChildRelationship.create!(parent_edition:, child_document: child.document)
 
     create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: child.document, position:)

@@ -41,4 +41,43 @@ class NavigationEditionTest < ActiveSupport::TestCase
       navigation_edition.destroy!
     end
   end
+
+  test "orders its navigation items by position" do
+    navigation_edition = create(:navigation_edition)
+    nav_item_1 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 2)
+    nav_item_2 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 1)
+
+    assert_equal [nav_item_2, nav_item_1], navigation_edition.navigation_items
+  end
+
+  test "puts navigation items with no position at the bottom of the list" do
+    navigation_edition = create(:navigation_edition)
+    nav_item_1 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: nil)
+    nav_item_2 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 2)
+    nav_item_3 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 1)
+
+    assert_equal [nav_item_3, nav_item_2, nav_item_1], navigation_edition.navigation_items
+  end
+
+  test "sorts multiple navigation items without position by created at" do
+    navigation_edition = create(:navigation_edition)
+
+    nav_item_1 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: nil)
+    nav_item_2 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 1)
+    nav_item_3 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: nil)
+
+    assert_equal [nav_item_2, nav_item_1, nav_item_3], navigation_edition.navigation_items
+  end
+
+  test "when a navigation item is deleted, other navigation items remain in position order" do
+    navigation_edition = create(:navigation_edition)
+
+    nav_item_1 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 3)
+    nav_item_2 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 2)
+    nav_item_3 = NavigationItem.create!(navigation_edition: navigation_edition, child_document: FactoryBot.create(:document), position: 1)
+
+    nav_item_2.destroy!
+
+    assert_equal [nav_item_3, nav_item_1], navigation_edition.navigation_items
+  end
 end
