@@ -66,7 +66,7 @@
                 text: "Actions",
               },
             ],
-            rows: @navigation_items.sort_by(&:created_at).map do |navigation_item|
+            rows: @navigation_items.map do |navigation_item|
               [
                 { text: navigation_item.child_edition.title },
                 { text: render(Admin::Editions::TagsComponent.new(navigation_item.child_edition)) },
