@@ -291,6 +291,14 @@ class Admin::EditionWorkflowControllerTest < ActionController::TestCase
     )
   end
 
+  view_test "confirm_unpublish links to the document on the National Archives" do
+    login_as(create(:managing_editor))
+    publication = create(:published_publication)
+    get :confirm_unpublish, params: { id: publication, lock_version: publication.lock_version }
+
+    assert_select "a[href='https://webarchive.nationalarchives.gov.uk/ukgwa/https://www.gov.uk#{publication.base_path}']", text: "must be live on the National Archives website"
+  end
+
   test "confirm_unpublish loads up to the last 50 previous withdrawals" do
     # arbitrary limit to protect against unexpectedly large result sets that could cause performance issues
     login_as(create(:managing_editor))
