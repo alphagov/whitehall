@@ -76,10 +76,14 @@ class NavigationReorderTest < ActionDispatch::IntegrationTest
       assert_redirected_to navigation_admin_standard_edition_path(parent_edition.id)
       assert_equal "Navigation order saved successfully", flash.notice
 
-        assert_equal nav_item_a.reload.position, 3
-        assert_equal nav_item_b.reload.position, 1
-        assert_equal nav_item_c.reload.position, 2
-      end
+      assert_equal 3, nav_item_a.reload.position
+      assert_equal 1, nav_item_b.reload.position
+      assert_equal 2, nav_item_c.reload.position
+
+      follow_redirect!
+
+      assert_match(/Child 2.*Child 3.*Child 1/m, ActionController::Base.helpers.strip_tags(response.body))
+    end
 
     it "doesn't update any positions if an invalid position is provided" do
       patch update_order_admin_standard_edition_navigation_path(standard_edition_id: parent_edition.id),
