@@ -287,6 +287,7 @@ Whitehall::Application.routes.draw do
         end
 
         resource :navigation, only: %i[edit update destroy], controller: "standard_edition_navigations" do
+          get :reorder
           get :confirm_destroy
         end
 
