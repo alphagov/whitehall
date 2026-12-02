@@ -1,0 +1,45 @@
+<% content_for :page_title, "Remove navigation menu" %>
+<% content_for :title, "Remove navigation menu" %>
+<% content_for :context, @edition.title %>
+<% content_for :title_margin_bottom, 6 %>
+<% content_for :back_link do %>
+  <%= render "govuk_publishing_components/components/back_link", {
+    href: navigation_admin_standard_edition_path(@edition),
+  } %>
+<% end %>
+
+<div class="govuk-grid-row">
+  <section class="govuk-grid-column-two-thirds">
+    <%= form_tag admin_standard_edition_navigation_path(@edition), method: :delete do %>
+      <p class="govuk-body govuk-!-font-weight-bold">Are you sure you want to remove this navigation menu from the mini site?</p>
+
+      <% if @navigation_items.any? %>
+        <%= render "govuk_publishing_components/components/table", {
+          head: [
+            {
+              text: "Title",
+            },
+            {
+              text: "State",
+            },
+          ],
+          rows: @navigation_items.sort_by(&:created_at).map do |navigation_item|
+            [
+              { text: navigation_item.child_edition.title },
+              { text: render(Admin::Editions::TagsComponent.new(navigation_item.child_edition)) },
+            ]
+          end,
+        } %>
+      <% end %>
+
+      <div class="govuk-button-group govuk-!-margin-bottom-6">
+        <%= render "govuk_publishing_components/components/button", {
+          text: "Remove menu",
+          destructive: true,
+        } %>
+
+        <%= link_to("Cancel", navigation_admin_standard_edition_path(@edition), class: "govuk-link govuk-link--no-visited-state") %>
+      </div>
+    <% end %>
+  </section>
+</div>

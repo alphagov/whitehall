@@ -286,7 +286,9 @@ Whitehall::Application.routes.draw do
           get :navigation
         end
 
-        resource :navigation, only: %i[edit update], controller: "standard_edition_navigations"
+        resource :navigation, only: %i[edit update destroy], controller: "standard_edition_navigations" do
+          get :confirm_destroy
+        end
 
         resources :translations, controller: "standard_edition_translations", except: %i[index show create] do
           get :confirm_destroy, on: :member

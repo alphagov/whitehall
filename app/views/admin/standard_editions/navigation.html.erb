@@ -35,10 +35,16 @@
       } %>
     <% else %>
       <% if @edition.editable? %>
-        <%= render "govuk_publishing_components/components/button", {
-          text: @navigation_items.any? ? "Update navigation menu" : "Add navigation menu",
-          href: edit_admin_standard_edition_navigation_path(@edition),
-        } %>
+        <div class="govuk-button-group">
+          <%= render "govuk_publishing_components/components/button", {
+            text: @navigation_items.any? ? "Update navigation menu" : "Add navigation menu",
+            href: edit_admin_standard_edition_navigation_path(@edition),
+          } %>
+
+          <% if @navigation_items.any? %>
+            <%= link_to("Remove menu", confirm_destroy_admin_standard_edition_navigation_path(@edition), class: "govuk-link govuk-link--no-visited-state") %>
+          <% end %>
+        </div>
       <% end %>
 
       <section class="app-view-summary__section">

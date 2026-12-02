@@ -26,6 +26,12 @@ When(/^I add (.+) to the navigation of the edition$/) do |titles|
   click_button "Add navigation menu"
 end
 
+When(/^I remove the navigation menu of the edition$/) do
+  visit navigation_admin_standard_edition_path(@edition)
+  click_link "Remove menu"
+  click_button "Remove menu"
+end
+
 Then(/^I should (not )?see the "Add navigation menu" button$/) do |negate|
   if negate
     expect(page).not_to have_link("Add navigation menu")
