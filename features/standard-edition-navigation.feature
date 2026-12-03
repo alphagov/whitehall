@@ -25,3 +25,12 @@ Feature: Standard Edition navigation
     And I view the "Navigation" tab
     Then I should see "First child edition" and "Third child edition" in the navigation table
     And I should not see "Second child edition" in the navigation table
+
+  Scenario: Removing the navigation menu of a standard edition
+    Given a draft standard edition called "Parent edition" exists
+    And the edition has child pages titled "First child edition" and "Second child edition"
+    And I add "First child edition" and "Second child edition" to the navigation of the edition
+    When I remove the navigation menu of the edition
+    Then I see the "Navigation menu removed" message
+    And I should not see "First child edition" and "Second child edition" in the navigation table
+    And I should see the "Add navigation menu" button

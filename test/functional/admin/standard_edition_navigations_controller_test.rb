@@ -270,6 +270,73 @@ class Admin::StandardEditionNavigationsControllerTest < ActionController::TestCa
     assert_response :success
   end
 
+  view_test "GET confirm_destroy lists the visible navigation items with a 'Remove menu' button and a cancel link" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition)
+    visible_child = create(:draft_standard_edition, title: "Visible child")
+    hidden_child = create(:draft_standard_edition, :access_limited_by_organisations, title: "Hidden child")
+    [visible_child, hidden_child].each do |child_edition|
+      ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+      create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: child_edition.document)
+    end
+
+    get :confirm_destroy, params: { standard_edition_id: parent_edition.id }
+
+    assert_response :success
+    assert_select "td", text: "Visible child"
+    assert_select "td", text: "Hidden child", count: 0
+    assert_select "form[action=?][method=post]", admin_standard_edition_navigation_path(parent_edition) do
+      assert_select "input[name=_method][value=delete]"
+      assert_select "button[type=submit]", text: "Remove menu"
+    end
+    assert_select "a[href=?]", navigation_admin_standard_edition_path(parent_edition), text: "Cancel"
+  end
+
+  test "DELETE destroy removes all the navigation items, keeps the navigation and redirects to the Navigation tab" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition)
+    child_edition = create(:draft_standard_edition)
+    ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+    create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: child_edition.document)
+    navigation_edition = parent_edition.navigation_edition
+
+    delete :destroy, params: { standard_edition_id: parent_edition.id }
+
+    assert_redirected_to navigation_admin_standard_edition_path(parent_edition)
+    assert_equal "Navigation menu removed", flash[:notice]
+    assert_empty navigation_edition.navigation_items.reload
+    assert NavigationEdition.exists?(navigation_edition.id)
+    assert Navigation.exists?(navigation_edition.navigation_id)
+  end
+
+  test "DELETE destroy is forbidden and changes nothing for a user without access to the edition" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition, :access_limited_by_organisations)
+    child_edition = create(:draft_standard_edition)
+    ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+    create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: child_edition.document)
+
+    delete :destroy, params: { standard_edition_id: parent_edition.id }
+
+    assert_response :forbidden
+    assert_equal [child_edition.document_id], parent_edition.navigation_edition.navigation_items.reload.pluck(:child_document_id)
+  end
+
+  test "DELETE destroy is forbidden and changes nothing for an edition that is not editable" do
+    parent_edition, child_edition = published_parent_with_child_and_navigation_item
+
+    delete :destroy, params: { standard_edition_id: parent_edition.id }
+
+    assert_response :forbidden
+    assert_equal [child_edition.document_id], parent_edition.navigation_edition.navigation_items.reload.pluck(:child_document_id)
+  end
+
   describe "when the mini_sites feature flag is disabled" do
     setup do
       ConfigurableDocumentType.setup_test_types(

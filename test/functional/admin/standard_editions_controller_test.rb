@@ -1813,6 +1813,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
     assert_response :success
     assert_select "a[href=?]", edit_admin_standard_edition_navigation_path(parent_edition), text: "Add navigation menu"
+    assert_select "a", text: "Remove menu", count: 0
   end
 
   view_test "GET navigation shows the 'Update navigation menu' button when there are navigation items" do
@@ -1830,6 +1831,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_response :success
     assert_select "a[href=?]", edit_admin_standard_edition_navigation_path(parent_edition), text: "Update navigation menu"
     assert_select "a", text: "Add navigation menu", count: 0
+    assert_select "a[href=?]", confirm_destroy_admin_standard_edition_navigation_path(parent_edition), text: "Remove menu"
   end
 
   view_test "GET navigation does not show the navigation menu button when the edition is not editable" do
@@ -1849,6 +1851,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select "td", text: "Child in navigation"
     assert_select "a", text: "Update navigation menu", count: 0
     assert_select "a", text: "Add navigation menu", count: 0
+    assert_select "a", text: "Remove menu", count: 0
   end
 
   view_test "GET navigation lists the navigation items" do

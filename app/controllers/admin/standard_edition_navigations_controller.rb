@@ -29,7 +29,21 @@ class Admin::StandardEditionNavigationsController < Admin::BaseController
     redirect_to navigation_admin_standard_edition_path(@edition), notice: "Navigation menu saved"
   end
 
+  def confirm_destroy
+    @navigation_items = visible_navigation_items
+  end
+
+  def destroy
+    @edition.navigation_edition.navigation_items.destroy_all
+
+    redirect_to navigation_admin_standard_edition_path(@edition), notice: "Navigation menu removed"
+  end
+
 private
+
+  def visible_navigation_items
+    @edition.navigation_edition.navigation_items.select { |navigation_item| can?(:see, navigation_item.child_edition) }
+  end
 
   def find_edition
     edition = StandardEdition.find(params[:standard_edition_id])
