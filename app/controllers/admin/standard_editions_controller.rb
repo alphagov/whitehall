@@ -66,6 +66,8 @@ class Admin::StandardEditionsController < Admin::EditionsController
   end
 
   def features
+    return render_not_found unless @edition.allows_features?
+
     @feature_list = @edition.load_or_create_feature_list(params[:locale])
     @locale = Locale.new(params[:locale] || :en)
 
@@ -98,6 +100,8 @@ class Admin::StandardEditionsController < Admin::EditionsController
   end
 
   def child_pages
+    return render_not_found unless @edition.allows_child_documents?
+
     @new_child_page_path = new_child_page_path
   end
 
