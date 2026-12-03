@@ -63,6 +63,35 @@ class Admin::StandardEditionNavigationsControllerTest < ActionController::TestCa
     assert_select "button", text: "Add navigation menu", count: 0
   end
 
+  view_test "GET edit lists the child pages in the navigation in navigation order, followed by the rest in creation order" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition)
+    first_child = Timecop.freeze(4.days.ago) { create(:draft_standard_edition) }
+    second_child = Timecop.freeze(3.days.ago) { create(:draft_standard_edition) }
+    third_child = Timecop.freeze(2.days.ago) { create(:draft_standard_edition) }
+    fourth_child = Timecop.freeze(1.day.ago) { create(:draft_standard_edition) }
+    [first_child, second_child, third_child, fourth_child].each do |child_edition|
+      ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+    end
+    create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: first_child.document, position: 2)
+    create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: third_child.document, position: 1)
+    login_as :writer
+
+    get :edit, params: { standard_edition_id: parent_edition.id }
+
+    assert_response :success
+    expected_checkboxes = [
+      { value: third_child.document_id.to_s, checked: true },
+      { value: first_child.document_id.to_s, checked: true },
+      { value: second_child.document_id.to_s, checked: false },
+      { value: fourth_child.document_id.to_s, checked: false },
+    ]
+    actual_checkboxes = css_select("input[type=checkbox]").map { |input| { value: input["value"], checked: input.has_attribute?("checked") } }
+    assert_equal expected_checkboxes, actual_checkboxes
+  end
+
   test "PATCH update returns a 404 for documents that don't support navigation" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
       "settings" => { "navigation_enabled" => false },
