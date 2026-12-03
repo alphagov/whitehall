@@ -68,6 +68,13 @@ private
   end
 
   def set_child_editions
-    @child_editions = @edition.child_editions.select { |child_edition| can?(:see, child_edition) } if @edition.allows_child_documents?
+    return unless @edition.allows_child_documents?
+
+    visible_child_editions = @edition.child_editions.includes(:document).select { |child_edition| can?(:see, child_edition) }
+    navigation_document_ids = @edition.navigation_edition.navigation_items.sort_by(&:created_at).map(&:child_document_id)
+    in_navigation, not_in_navigation = visible_child_editions.partition { |child_edition| navigation_document_ids.include?(child_edition.document_id) }
+
+    @child_editions = in_navigation.sort_by { |child_edition| navigation_document_ids.index(child_edition.document_id) } +
+      not_in_navigation.sort_by { |child_edition| child_edition.document.created_at }
   end
 end
