@@ -51,7 +51,7 @@ module ContentBlock
       end
       return unless content_item
 
-      html.gsub!(
+      @html = html.gsub(
         reference.embed_code,
         render_block(content_item: content_item, embed_code: reference.embed_code),
       )
