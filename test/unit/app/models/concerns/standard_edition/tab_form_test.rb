@@ -127,4 +127,39 @@ class StandardEdition::TabFormTest < ActiveSupport::TestCase
     assert tab_form.invalid?
     assert_equal(1, tab_form.errors.full_messages.count { |message| message == "Body cannot be blank" })
   end
+
+  test "it does not duplicate nested block_content errors on the default tab" do
+    nation_applicability_type = build_configurable_document_type(
+      "test_type", {
+        "forms" => {
+          "documents" => {
+            "fields" => {
+              "nation_applicability" => {
+                "title" => "Nation applicability",
+                "block" => "default_checkboxes",
+                "attribute_path" => %w[block_content nation_applicability],
+              },
+            },
+          },
+        },
+        "schema" => {
+          "attributes" => {
+            "nation_applicability" => { "type" => "object" },
+          },
+          "validations" => {
+            "nation_applicability" => { "attributes" => %w[nation_applicability] },
+          },
+        },
+      }
+    )
+    ConfigurableDocumentType.setup_test_types(nation_applicability_type)
+    edition = build(:standard_edition, :with_organisations,
+                    configurable_document_type: "test_type",
+                    title: "Title", summary: "Summary",
+                    block_content: { nation_applicability: { "selected" => %w[wales], "wales" => { "alternative_url" => "not-a-url" } } })
+    tab_form = StandardEdition::TabForm.new(edition, edition.default_tab)
+
+    assert tab_form.invalid?
+    assert_equal 1, tab_form.errors.where(:"nation_applicability.wales.alternative_url").count
+  end
 end
