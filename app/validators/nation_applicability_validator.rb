@@ -2,7 +2,8 @@ class NationApplicabilityValidator < ActiveModel::Validator
   include Presenters::PublishingApi::NationApplicabilityHelper
 
   ALL_NATIONS = "all".freeze
-  VALID_VALUES = %w[all england scotland wales northern_ireland].freeze
+  NATIONS = %w[england scotland wales northern_ireland].freeze
+  VALID_VALUES = ([ALL_NATIONS] + NATIONS).freeze
 
   def initialize(opts = {})
     @attributes = opts[:attributes]
@@ -20,13 +21,22 @@ class NationApplicabilityValidator < ActiveModel::Validator
           :blank,
           message: "- you must select whether this content applies to all UK nations or which nations it does not apply to",
         )
-      elsif (nations - VALID_VALUES).any?
-        record.errors.add(attribute_name.to_sym, :invalid_nation, message: "- contains an invalid nation")
-      elsif nations.include?(ALL_NATIONS) && nations.size > 1
-        record.errors.add(attribute_name.to_sym, :incompatible_options, message: "- you cannot select all UK nations and also exclude nations")
-      else
-        validate_alternative_urls(record, attribute_name, entries)
+        next
       end
+
+      if (nations - VALID_VALUES).any?
+        record.errors.add(attribute_name.to_sym, :invalid_nation, message: "- contains an invalid nation")
+      end
+
+      if nations.include?(ALL_NATIONS) && nations.size > 1
+        record.errors.add(attribute_name.to_sym, :incompatible_options, message: "- you cannot select all UK nations and also exclude nations")
+      end
+
+      if (NATIONS - nations).empty?
+        record.errors.add(attribute_name.to_sym, :all_nations_excluded, message: "- a page must apply to at least one UK nation")
+      end
+
+      validate_alternative_urls(record, attribute_name, entries)
     end
   end
 
@@ -34,7 +44,7 @@ private
 
   def validate_alternative_urls(record, attribute_name, entries)
     entries.each do |entry|
-      next if entry["nation"] == ALL_NATIONS
+      next unless NATIONS.include?(entry["nation"])
 
       url = entry["alternative_url"]
       next if url.blank?

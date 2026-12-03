@@ -112,4 +112,35 @@ class NationApplicabilityValidatorTest < ActiveSupport::TestCase
 
     assert_empty block_content.errors[:"nation_applicability.scotland.alternative_url"]
   end
+
+  test "is invalid when every nation is excluded" do
+    block_content = NationApplicabilityValidatorTestClass.new
+    block_content.nation_applicability = { "selected" => %w[england scotland wales northern_ireland] }
+
+    @validator.validate(block_content)
+
+    assert_includes block_content.errors[:nation_applicability], "- a page must apply to at least one UK nation"
+  end
+
+  test "is valid when all but one nation is excluded" do
+    block_content = NationApplicabilityValidatorTestClass.new
+    block_content.nation_applicability = { "selected" => %w[england scotland wales] }
+
+    @validator.validate(block_content)
+
+    assert_empty block_content.errors[:nation_applicability]
+  end
+
+  test "reports incompatible options and a malformed alternative URL together" do
+    block_content = NationApplicabilityValidatorTestClass.new
+    block_content.nation_applicability = {
+      "selected" => %w[all wales],
+      "wales" => { "alternative_url" => "not-a-url" },
+    }
+
+    @validator.validate(block_content)
+
+    assert_includes block_content.errors[:nation_applicability], "- you cannot select all UK nations and also exclude nations"
+    assert_not_empty block_content.errors[:"nation_applicability.wales.alternative_url"]
+  end
 end
