@@ -1767,6 +1767,40 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select "a[href=?]", admin_new_document_path(parent_edition_id: edition.id), text: "Add new child page"
   end
 
+  view_test "GET child_pages returns a 404 for documents that don't support child pages" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+    edition = create(:standard_edition, configurable_document_type: "test_type")
+
+    get :child_pages, params: { id: edition.id }
+
+    assert_response :not_found
+    assert_template "admin/errors/not_found"
+  end
+
+  view_test "GET child_pages renders the Child pages tab for documents that support child pages" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    edition = create(:standard_edition, configurable_document_type: "test_type")
+
+    get :child_pages, params: { id: edition.id }
+
+    assert_response :ok
+    assert_template "child_pages"
+  end
+
+  view_test "GET features returns a 404 for documents that don't support features" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "features" => { "enabled" => false } },
+    }))
+    edition = create(:standard_edition, configurable_document_type: "test_type")
+
+    get :features, params: { id: edition.id, locale: :en }
+
+    assert_response :not_found
+    assert_template "admin/errors/not_found"
+  end
+
   view_test "GET navigation returns a 404 for documents that don't support navigation" do
     edition_without_navigation_type = build_configurable_document_type("test_type", {
       "settings" => { "navigation_enabled" => false },
