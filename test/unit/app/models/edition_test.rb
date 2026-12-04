@@ -559,6 +559,13 @@ class EditionTest < ActiveSupport::TestCase
     assert_equal [edition_with_slug], Edition.with_title_containing("https://www.gov.uk/government/news/klingons-rule?foo=bar#details")
   end
 
+  test "should not error when the keywords contain no slug candidate" do
+    edition = create(:edition, title: "title with / slash")
+
+    assert_equal [], Edition.with_title_containing("?foo=bar")
+    assert_equal [edition], Edition.with_title_containing("/")
+  end
+
   test "should find editions with title containing regular expression characters" do
     edition_with_nasty_characters = create(:edition, title: "title with [stuff in brackets]")
     assert_equal [edition_with_nasty_characters], Edition.with_title_containing("[stuff")
