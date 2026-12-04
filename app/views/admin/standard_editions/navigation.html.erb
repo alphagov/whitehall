@@ -45,6 +45,11 @@
             <%= link_to("Remove menu", confirm_destroy_admin_standard_edition_navigation_path(@edition), class: "govuk-link govuk-link--no-visited-state") %>
           <% end %>
         </div>
+        <% if @navigation_items.size > 1 %>
+          <p class="govuk-body  govuk-!-margin-top-9">
+            <%= link_to("Reorder navigation items", reorder_admin_standard_edition_navigation_path(@edition), class: "govuk-link") %>
+          </p>
+        <% end %>
       <% end %>
 
       <section class="app-view-summary__section">
@@ -61,7 +66,7 @@
                 text: "Actions",
               },
             ],
-            rows: @navigation_items.sort_by(&:created_at).map do |navigation_item|
+            rows: @navigation_items.map do |navigation_item|
               [
                 { text: navigation_item.child_edition.title },
                 { text: render(Admin::Editions::TagsComponent.new(navigation_item.child_edition)) },
