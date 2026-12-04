@@ -197,4 +197,9 @@ class OrganisationBrandColour
     title: "Department for Energy, Security & Net Zero",
     class_name: "department-for-energy-security-net-zero",
   )
+  OfficeForThePrimeMinisterAndCabinet = create!(
+    id: 39,
+    title: "Office for the Prime Minister and Cabinet",
+    class_name: "office-for-the-prime-minister-and-cabinet",
+  )
 end
