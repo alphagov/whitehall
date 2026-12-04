@@ -237,7 +237,7 @@ module Admin::EditionsHelper
 
   def featurable_search_results_table_actions(edition, feature_path, read_only: false)
     content_id = edition.document.content_id
-    actions = ""
+    actions = []
     actions << link_to(
       sanitize("View #{tag.span(edition.title, class: 'govuk-visually-hidden')}"),
       admin_edition_path(edition),
@@ -258,7 +258,7 @@ module Admin::EditionsHelper
       )
     end
 
-    sanitize(actions, attributes: %w[href class data-ga4-ecommerce-content-id])
+    sanitize(actions.join(" "), attributes: %w[href class data-ga4-ecommerce-content-id])
   end
 
   def edition_title_link_or_edition_title(edition)
