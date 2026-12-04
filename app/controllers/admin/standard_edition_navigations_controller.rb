@@ -44,9 +44,7 @@ class Admin::StandardEditionNavigationsController < Admin::BaseController
 
   def update_order
     ActiveRecord::Base.transaction do
-      ordering_params.each do |id, position|
-        @navigation_items.find(id).update!(position:)
-      end
+      @navigation_items.reorder!(ordering_params, "position")
     end
 
     redirect_to navigation_admin_standard_edition_path(@edition), notice: "Navigation order saved successfully"
