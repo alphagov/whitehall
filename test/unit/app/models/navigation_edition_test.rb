@@ -15,6 +15,20 @@ class NavigationEditionTest < ActiveSupport::TestCase
     assert_instance_of StandardEdition, navigation_edition.edition = StandardEdition.new
   end
 
+  test "#owner returns the edition the navigation belongs to" do
+    edition = StandardEdition.new
+    navigation_edition = NavigationEdition.new(edition:)
+
+    assert_same edition, navigation_edition.owner
+  end
+
+  test "delegates content_id to its navigation" do
+    navigation = Navigation.new(content_id: SecureRandom.uuid)
+    navigation_edition = NavigationEdition.new(navigation:)
+
+    assert_equal navigation.content_id, navigation_edition.content_id
+  end
+
   test "an edition can only have one navigation edition" do
     edition = create(:draft_standard_edition)
     NavigationEdition.create!(navigation: Navigation.create!(content_id: SecureRandom.uuid), edition:)
