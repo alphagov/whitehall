@@ -124,7 +124,6 @@ module Admin
       editions = editions.not_validated_since(not_validated_since) if not_validated_since
       editions = editions.only_broken_links if only_broken_links
       editions = editions.review_overdue if review_overdue
-      editions = editions.excluding_featured_on(feature_list) if feature_list
 
       editions = editions.includes(:unpublishing) if include_unpublishing?
       editions = editions.includes(:link_check_report) if include_link_check_report?
@@ -318,10 +317,6 @@ module Admin
 
     def parent_edition
       options[:parent_edition]
-    end
-
-    def feature_list
-      options[:feature_list]
     end
   end
 end
