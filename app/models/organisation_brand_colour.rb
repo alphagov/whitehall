@@ -200,6 +200,6 @@ class OrganisationBrandColour
   OfficeForThePrimeMinisterAndCabinet = create!(
     id: 39,
     title: "Office for the Prime Minister and Cabinet",
-    class_name: "office-for-the-prime-minister-and-cabinet",
+    class_name: "office-for-the-prime-minister-cabinet",
   )
 end
