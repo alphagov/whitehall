@@ -91,7 +91,7 @@ private
 
   def block_content_error_attribute?(attribute)
     block_content_field_keys.any? do |field_key|
-      attribute == field_key
+      attribute == field_key || attribute.start_with?("#{field_key}.")
     end
   end
 end
