@@ -13,7 +13,7 @@ module ServiceListeners
       end
 
       if attachable.is_a?(Edition)
-        Image.includes(:image_data).unscoped.where(edition: attachable.attachables).find_each do |image|
+        Image.includes(:image_data).unscoped.where(edition: attachable).find_each do |image|
           update_attachment_data! image.image_data
         end
 
