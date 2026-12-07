@@ -46,6 +46,28 @@ module ServiceListeners
         end
       end
 
+      describe "for ImageData on an edition that cannot have attachments" do
+        let(:edition) { create(:published_speech) }
+        let(:image) { create_attachment(attachment_data: build(:image_data), edition:) }
+
+        it "sets the expected attributes" do
+          expected_attribute_hash = {
+            "draft" => false,
+            "access_limited_organisation_ids" => [],
+            "access_limited_user_ids" => [],
+            "auth_bypass_ids" => [],
+            "parent_document_url" => edition.public_url(draft: false),
+          }
+
+          image.image_data.assets.each do |asset|
+            AssetManager::AssetUpdater.expects(:call).with(asset.asset_manager_id, expected_attribute_hash)
+          end
+
+          ServiceListeners::AttachmentAssetPublisher.call(edition)
+          PublishAttachmentAssetJob.drain
+        end
+      end
+
       describe "for ConsultationResponseFormData" do
         let(:consultation) { create(:published_consultation) }
         let(:response_form) { build(:consultation_response_form, consultation_participation: nil) }
