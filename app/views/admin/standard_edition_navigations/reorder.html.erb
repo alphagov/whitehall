@@ -1,0 +1,39 @@
+<% content_for :context, @edition.title %>
+<% content_for :page_title, "Reorder child pages in the navigation menu" %>
+<% content_for :title, "Reorder child pages in the navigation menu" %>
+<% content_for :title_margin_bottom, 6 %>
+<% content_for :back_link do %>
+  <%= render "govuk_publishing_components/components/back_link", {
+    href: navigation_admin_standard_edition_path(@edition),
+  } %>
+<% end %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= form_with url: update_order_admin_standard_edition_navigation_path(standard_edition_id: @edition), method: "PATCH" do %>
+      <%= render "govuk_publishing_components/components/hint", {
+        text: "Use the up and down buttons to reorder pages, or select and hold on a page to reorder using drag and drop.",
+        margin_bottom: 4,
+      } %>
+
+      <%= render "govuk_publishing_components/components/reorderable_list", {
+        items: @navigation_items.map do |nav_item|
+          {
+            id: nav_item.id,
+            title: nav_item.child_edition.title,
+          }
+        end,
+      } %>
+
+      <div class="govuk-button-group govuk-!-margin-bottom-6">
+        <%= render "govuk_publishing_components/components/button", {
+          text: "Update order",
+        } %>
+
+        <p class="govuk-body">
+          <%= link_to("Cancel", navigation_admin_standard_edition_path(@edition), class: "govuk-link govuk-link--no-visited-state") %>
+        </p>
+      </div>
+    <% end %>
+  </div>
+</div>

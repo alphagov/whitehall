@@ -4,10 +4,9 @@ class Admin::StandardEditionNavigationsController < Admin::BaseController
   before_action :enforce_mini_site_feature_flag
   before_action :enforce_navigation_allowed
   before_action :set_child_editions
+  before_action :set_navigation_items, only: %i[edit reorder update_order]
 
-  def edit
-    @navigation_items = @edition.navigation_edition.navigation_items
-  end
+  def edit; end
 
   def update
     navigation_edition = @edition.navigation_edition
@@ -37,6 +36,20 @@ class Admin::StandardEditionNavigationsController < Admin::BaseController
     @edition.navigation_edition.navigation_items.destroy_all
 
     redirect_to navigation_admin_standard_edition_path(@edition), notice: "Navigation menu removed"
+  end
+
+  def reorder
+    render "admin/errors/not_found", status: :not_found if @navigation_items.size < 2
+  end
+
+  def update_order
+    ActiveRecord::Base.transaction do
+      @navigation_items.reorder!(ordering_params, "position")
+    end
+
+    redirect_to navigation_admin_standard_edition_path(@edition), notice: "Navigation order saved successfully"
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to reorder_admin_standard_edition_navigation_path(@edition), alert: "Cannot update navigation order: #{e.record.errors.full_messages.to_sentence}"
   end
 
 private
@@ -69,5 +82,13 @@ private
 
   def set_child_editions
     @child_editions = @edition.child_editions.select { |child_edition| can?(:see, child_edition) } if @edition.allows_child_documents?
+  end
+
+  def set_navigation_items
+    @navigation_items = @edition.navigation_edition.navigation_items
+  end
+
+  def ordering_params
+    params.require(:ordering)
   end
 end
