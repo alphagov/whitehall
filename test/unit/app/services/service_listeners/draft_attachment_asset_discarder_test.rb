@@ -52,6 +52,22 @@ module ServiceListeners
         end
       end
 
+      describe "for images on an edition that cannot have attachments" do
+        let(:edition) { create(:draft_speech) }
+        let(:image) { create_attachment(attachment_data: build(:image_data), edition:) }
+
+        it "calls deleter for all assets" do
+          image.edition.delete!
+
+          image.image_data.assets.each do |asset|
+            AssetManager::AssetDeleter.expects(:call).with(asset.asset_manager_id)
+          end
+
+          ServiceListeners::DraftAttachmentAssetDiscarder.call(edition)
+          DeleteAttachmentAssetJob.drain
+        end
+      end
+
       describe "for consultation response form data" do
         let(:consultation) { create(:draft_consultation) }
         let(:response_form) { build(:consultation_response_form, consultation_participation: nil) }

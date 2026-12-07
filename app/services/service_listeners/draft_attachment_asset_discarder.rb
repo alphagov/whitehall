@@ -8,7 +8,7 @@ module ServiceListeners
       end
 
       if attachable.is_a?(Edition)
-        Image.includes(:image_data).where(edition: attachable.attachables).find_each do |image|
+        Image.includes(:image_data).where(edition: attachable).find_each do |image|
           image_data = image.image_data
 
           DeleteAttachmentAssetJob.perform_async(image_data.id, "ImageData") if image_data&.needs_discarding?
