@@ -1,0 +1,30 @@
+<% content_for :context, @person.name %>
+<% content_for :page_title, "Delete image" %>
+<% content_for :title, "Delete image" %>
+<% content_for :title_margin_bottom, 6 %>
+
+<div class="govuk-grid-row">
+  <section class="govuk-grid-column-two-thirds">
+    <%= form_tag admin_person_image_path(@person), method: :delete do %>
+      <% if @person.image.all_asset_variants_uploaded? %>
+        <div class="govuk-grid-row govuk-!-margin-bottom-4">
+          <div class="govuk-grid-column-one-third">
+            <img src="<%= @person.image.url(:s300) %>" alt="" class="app-view-edition-resource__preview">
+          </div>
+        </div>
+      <% end %>
+
+      <p class="govuk-body">Are you sure you want to delete the image for <%= @person.name %>?</p>
+      <p class="govuk-body">It will be removed from the person’s page on GOV.UK.</p>
+
+      <div class="govuk-button-group govuk-!-margin-bottom-6">
+        <%= render "govuk_publishing_components/components/button", {
+          text: "Delete image",
+          destructive: true,
+        } %>
+
+        <%= link_to("Cancel", edit_admin_person_path(@person), class: "govuk-link govuk-link--no-visited-state") %>
+      </div>
+    <% end %>
+  </section>
+</div>

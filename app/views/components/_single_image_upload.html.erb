@@ -15,6 +15,7 @@
   alt_text_name ||= "#{name}[image_alt_text]"
   alt_text_id ||= "#{id}_image_alt_text"
   image_alt ||= nil
+  delete_image_path ||= nil
 
   root_classes = %w(app-c-single-image-upload govuk-form-group)
 %>
@@ -63,6 +64,12 @@
           </div>
         <% end %>
       </div>
+
+      <% if delete_image_path %>
+        <p class="govuk-body govuk-!-margin-top-4 govuk-!-margin-bottom-0">
+          <%= link_to "Delete image", delete_image_path, class: "govuk-link gem-link--destructive" %>
+        </p>
+      <% end %>
     <% end %>
 
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">

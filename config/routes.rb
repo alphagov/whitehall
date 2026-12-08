@@ -346,6 +346,9 @@ Whitehall::Application.routes.draw do
         resources :historical_accounts do
           get :confirm_destroy, on: :member
         end
+        resource :image, only: %i[destroy], controller: "person_images" do
+          get :confirm_destroy
+        end
         get :reorder_role_appointments, on: :member
         patch :update_order_role_appointments, on: :member
         get :confirm_destroy, on: :member
