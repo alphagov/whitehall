@@ -2052,6 +2052,17 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select ".govuk-error-summary__body", text: /Parent edition must be set. Create this page from its parent page/
   end
 
+  view_test "PATCH update refuses to set a parent on an existing edition" do
+    ConfigurableDocumentType.setup_test_types(tabbed_document_type)
+    edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type", block_content: { body: "Body" })
+
+    patch :update, params: { id: edition, current_tab: "documents", edition: { title: edition.title, summary: edition.summary, parent_edition_id: edition.id } }
+
+    assert_response :ok
+    assert_select ".govuk-error-summary__body", text: /Parent edition cannot be changed after the page has been created/
+    assert_not ParentChildRelationship.exists?(child_document: edition.document)
+  end
+
   view_test "GET edit renders hidden current_tab field for the default tab when document type defines tabs" do
     ConfigurableDocumentType.setup_test_types(tabbed_document_type)
     edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type")

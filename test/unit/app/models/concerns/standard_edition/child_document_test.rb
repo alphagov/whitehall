@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
+  extend Minitest::Spec::DSL
+
   test "parent_relationship returns ParentChildRelationship object" do
     test_type = build_configurable_document_type("test_type")
     ConfigurableDocumentType.setup_test_types(test_type)
@@ -311,5 +313,47 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
 
     assert draft.persisted?
     assert_equal parent_edition.document, draft.parent_edition.document
+  end
+
+  describe "changing the parent of a saved edition" do
+    setup do
+      ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+        "settings" => { "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+      }))
+      @parent_edition = create(:standard_edition, configurable_document_type: "test_type")
+      @child_edition = create(:standard_edition, configurable_document_type: "test_type", parent_edition_id: @parent_edition.id)
+    end
+
+    test "is invalid when moving a child to a different parent" do
+      another_parent_edition = create(:standard_edition, configurable_document_type: "test_type")
+
+      @child_edition.parent_edition_id = another_parent_edition.id
+
+      assert_not @child_edition.valid?
+      assert_includes @child_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_equal [@parent_edition.id], ParentChildRelationship.where(child_document: @child_edition.document).pluck(:parent_edition_id)
+    end
+
+    test "is invalid when removing the parent from a child" do
+      @child_edition.parent_edition_id = ""
+
+      assert_not @child_edition.valid?
+      assert_includes @child_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_equal [@parent_edition.id], ParentChildRelationship.where(child_document: @child_edition.document).pluck(:parent_edition_id)
+    end
+
+    test "is invalid when giving an edition itself as its parent" do
+      @parent_edition.parent_edition_id = @parent_edition.id
+
+      assert_not @parent_edition.valid?
+      assert_includes @parent_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_not ParentChildRelationship.exists?(child_document: @parent_edition.document)
+    end
+
+    test "is valid when the existing parent is given again" do
+      @child_edition.parent_edition_id = @parent_edition.id.to_s
+
+      assert @child_edition.valid?
+    end
   end
 end
