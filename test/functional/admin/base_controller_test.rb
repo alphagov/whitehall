@@ -4,7 +4,7 @@ class Admin::BaseControllerTest < ActionController::TestCase
   include GdsApi::TestHelpers::PublishingApi
 
   setup do
-    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({}))
+    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({ "settings" => {} }))
   end
 
   view_test "renders header component with correct links" do

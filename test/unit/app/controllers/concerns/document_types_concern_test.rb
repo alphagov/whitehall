@@ -137,7 +137,7 @@ class DocumentTypesConcernTest < ActiveSupport::TestCase
   end
 
   test "#standard_document_types returns a hash of document type hashes" do
-    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({}))
+    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({ "settings" => {} }))
     assert @context.standard_document_types.is_a?(Hash)
 
     @context.standard_document_types.each do |document_type_key, document_type|
@@ -150,7 +150,7 @@ class DocumentTypesConcernTest < ActiveSupport::TestCase
   end
 
   test "#requires_approval_document_types returns a hash of document type hashes" do
-    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({}))
+    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({ "settings" => {} }))
     assert @context.requires_approval_document_types.is_a?(Hash)
 
     @context.requires_approval_document_types.each do |document_type_key, document_type|
@@ -163,7 +163,7 @@ class DocumentTypesConcernTest < ActiveSupport::TestCase
   end
 
   test "#permitted_document_types returns the union of the standard document types and the document types which require approval" do
-    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({}))
+    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({ "settings" => {} }))
     assert_equal @context.permitted_document_types, @context.standard_document_types.merge(@context.requires_approval_document_types)
   end
 
