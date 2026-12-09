@@ -23,9 +23,9 @@ module Admin::EditionActionsHelper
       ],
       [
         "Publication sub-types",
-        PublicationType.ordered_by_prevalence.map do |sub_type|
+        (PublicationType.ordered_by_prevalence - [PublicationType::Unknown]).map do |sub_type|
           {
-            text: sub_type.plural_name,
+            text: sub_type.singular_name,
             value: sub_type.key,
             selected: selected == sub_type.key,
           }
@@ -35,7 +35,7 @@ module Admin::EditionActionsHelper
         "News article sub-types",
         ConfigurableDocumentType.where_group("news_article").map do |sub_type|
           {
-            text: sub_type.label.pluralize,
+            text: sub_type.label,
             value: sub_type.key,
             selected: selected == sub_type.key,
           }
@@ -45,7 +45,7 @@ module Admin::EditionActionsHelper
         "Speech sub-types",
         SpeechType.all.map do |sub_type|
           {
-            text: sub_type.plural_name,
+            text: sub_type.singular_name,
             value: sub_type.key,
             selected: selected == sub_type.key,
           }
@@ -61,7 +61,7 @@ private
     legacy_classes.map { |edition_type|
       next if edition_type == FatalityNotice && !user.can_handle_fatalities?
 
-      [edition_type.format_name.humanize.pluralize, edition_type.model_name.singular]
+      [edition_type.format_name.humanize, edition_type.model_name.singular]
     }.compact
   end
 
@@ -73,9 +73,9 @@ private
                                groups << doc.settings["configurable_document_group"] if doc.settings["configurable_document_group"].present?
                                doc.settings["configurable_document_group"]
                              }
-                             .map { |doc| [doc.label.pluralize, doc.key] }
+                             .map { |doc| [doc.label, doc.key] }
 
-    types_with_no_groups + groups.uniq.map { |group| [group.humanize.pluralize, group] }
+    types_with_no_groups + groups.uniq.map { |group| [group.humanize, group] }
   end
 
   def combined_list_of_document_types(user)
