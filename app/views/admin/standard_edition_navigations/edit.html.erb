@@ -16,7 +16,6 @@
       <%= render "govuk_publishing_components/components/checkboxes", {
         name: "child_document_ids[]",
         heading: "Select child pages to include in the navigation menu",
-        hint: "You can include up to #{StandardEdition::HasNavigation::MAX_CHILD_PAGES_IN_NAV} child pages.",
         items: @child_editions.map do |child_edition|
           {
             label: child_edition.title,

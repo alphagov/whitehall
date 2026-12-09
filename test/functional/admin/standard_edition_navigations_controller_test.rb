@@ -121,6 +121,23 @@ class Admin::StandardEditionNavigationsControllerTest < ActionController::TestCa
     assert_equal [first_child.document_id, third_child.document_id].sort, parent_edition.navigation_edition.navigation_items.pluck(:child_document_id).sort
   end
 
+  test "PATCH update allows more than 7 child pages in the navigation" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition)
+    child_editions = create_list(:draft_standard_edition, 8)
+    child_editions.each do |child_edition|
+      ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+    end
+    login_as :writer
+
+    patch :update, params: { standard_edition_id: parent_edition.id, child_document_ids: child_editions.map(&:document_id) }
+
+    assert_redirected_to navigation_admin_standard_edition_path(parent_edition)
+    assert_equal child_editions.map(&:document_id).sort, parent_edition.navigation_edition.navigation_items.reload.pluck(:child_document_id).sort
+  end
+
   test "PATCH update replaces the existing navigation items with the selection" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
       "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },

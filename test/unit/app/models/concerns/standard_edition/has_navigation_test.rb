@@ -97,9 +97,4 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
     end
     assert_equal original_items, edition.navigation_edition.navigation_items.order(:id).to_a
   end
-
-  test "defines StandardEdition::HasNavigation::MAX_CHILD_PAGES_IN_NAV" do
-    assert defined?(StandardEdition::HasNavigation::MAX_CHILD_PAGES_IN_NAV)
-    assert_equal 7, StandardEdition::HasNavigation::MAX_CHILD_PAGES_IN_NAV
-  end
 end
