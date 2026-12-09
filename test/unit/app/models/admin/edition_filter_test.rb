@@ -424,6 +424,29 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
     assert_equal 2, filter.editions.total_pages
   end
 
+  test "queries the editions for the default locale without joining their translations" do
+    create(:published_publication)
+    queries = []
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") { |event| queries << event.payload[:sql] }
+
+    Admin::EditionFilter.new(Edition, build(:gds_editor), state: "published").editions(I18n.default_locale)
+
+    ActiveSupport::Notifications.unsubscribe(subscriber)
+    editions_queries = queries.select { |sql| sql.match?(/\ASELECT .* FROM `editions`/) }
+    assert_not_empty editions_queries
+    editions_queries.each { |sql| assert_no_match(/edition_translations/, sql) }
+  end
+
+  test "only returns editions translated into the given locale when it is not the default locale" do
+    translated_edition = create(:published_publication, translated_into: %i[cy])
+    untranslated_edition = create(:published_publication)
+
+    filter = Admin::EditionFilter.new(Edition, build(:gds_editor), state: "published")
+
+    assert_includes filter.editions(:cy).to_a, translated_edition
+    assert_not_includes filter.editions(:cy).to_a, untranslated_edition
+  end
+
   test "editions_for_csv should not be paginated" do
     3.times { create(:publication) }
     filter = Admin::EditionFilter.new(Edition, build(:user), per_page: 2)

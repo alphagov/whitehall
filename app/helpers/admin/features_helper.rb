@@ -12,6 +12,7 @@ module Admin::FeaturesHelper
       currently_featured_document_ids = feature_list.features.current.pluck(:document_id)
       editions
         .reject { |ed| currently_featured_document_ids.include?(ed.document_id) }
+        .select { |ed| ed.translations.any? { |translation| translation.locale.to_s == feature_list.locale.to_s } }
         .map { |ed| LocalisedModel.new(ed, feature_list.locale) }
     end
   end

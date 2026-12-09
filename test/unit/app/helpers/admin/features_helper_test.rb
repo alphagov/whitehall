@@ -54,6 +54,23 @@ class Admin::FeaturesHelperTest < ActionView::TestCase
 
       assert_equal with_locale(:cy) { unfeatured_edition.title }, featurable_editions_for_feature_list.first.title
     end
+
+    test "#featurable_editions_for_feature_list filters out any edition without a translation in the feature list's locale" do
+      edition = create(
+        :published_standard_edition,
+        :with_organisations,
+        configurable_document_type: "topical_event",
+      )
+
+      english_edition = create(:published_standard_edition, :with_organisations, title: "English edition")
+      welsh_only_edition = create(:published_standard_edition, :with_organisations, :translated, translated_into: %w[cy], title: "Welsh only edition")
+      welsh_only_edition.translations.find_by!(locale: :en).destroy!
+      feature_list = edition.feature_lists.create!(locale: :en)
+
+      featurable_editions_for_feature_list = featurable_editions_for_feature_list([english_edition, welsh_only_edition.reload], feature_list)
+
+      assert_equal [english_edition], featurable_editions_for_feature_list
+    end
   end
 
   context "query count" do

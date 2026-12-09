@@ -137,7 +137,10 @@ module Admin
       editions_without_translations = unpaginated_editions
                                         .order("editions.updated_at DESC")
 
-      if locale
+      # Restricting to a translated locale needs a join, which makes counting
+      # the editions very slow. English is the default and nearly every
+      # edition has it, so don't bother restricting to it.
+      if locale && locale.to_s != I18n.default_locale.to_s
         editions_without_translations.with_translations(locale)
       else
         editions_without_translations.includes(:translations)
