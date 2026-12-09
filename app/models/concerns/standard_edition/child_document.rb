@@ -8,6 +8,7 @@ module StandardEdition::ChildDocument
             primary_key: :document_id
     has_one :parent_edition, through: :parent_relationship
 
+    validate :parent_edition_must_be_present_when_required
     validate :parent_edition_must_exist
     validate :child_document_type_must_be_allowed_by_parent
     validate :valid_parent_relationship
@@ -54,6 +55,12 @@ module StandardEdition::ChildDocument
   end
 
 private
+
+  def parent_edition_must_be_present_when_required
+    return if parent_edition_id.present? || !type_instance.requires_parent?
+
+    errors.add(:parent_edition_id, "must be set. Create this page from its parent page")
+  end
 
   def issues_with_parent_preventing_publishing
     return [] if parent_edition.blank?

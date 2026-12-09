@@ -408,6 +408,20 @@ class ConfigurableDocumentTypeTest < ActiveSupport::TestCase
     assert_equal [{ "document_type" => "child_type" }], document_type.allowed_child_document_types
   end
 
+  test "#requires_parent? is false when not configured" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+
+    assert_not ConfigurableDocumentType.find("test_type").requires_parent?
+  end
+
+  test "#requires_parent? is true when configured" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "requires_parent" => true },
+    }))
+
+    assert ConfigurableDocumentType.find("test_type").requires_parent?
+  end
+
   test "#allows_child_document_type? returns true when the document type is in the allowed list" do
     configurable_document_type = build_configurable_document_type("test_type", {
       "settings" => { "allowed_child_document_types" => [{ "document_type" => "child_type" }] },

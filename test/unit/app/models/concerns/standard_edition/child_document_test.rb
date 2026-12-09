@@ -280,4 +280,36 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
     assert_not child_edition.valid?
     assert_includes child_edition.errors[:parent_edition_id], "must have the same document as previous parent edition"
   end
+
+  test "is invalid without a parent when the type requires one" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "requires_parent" => true },
+    }))
+
+    child_edition = build(:standard_edition, configurable_document_type: "test_type")
+
+    assert_not child_edition.valid?
+    assert_includes child_edition.errors[:parent_edition_id], "must be set. Create this page from its parent page"
+  end
+
+  test "a published child of a type that requires a parent can be redrafted" do
+    ConfigurableDocumentType.setup_test_types(
+      build_configurable_document_type("parent_type", {
+        "settings" => { "allowed_child_document_types" => [{ "document_type" => "child_type" }] },
+      }).merge(build_configurable_document_type("child_type", {
+        "settings" => { "requires_parent" => true },
+      })),
+    )
+    parent_edition = create(:standard_edition, configurable_document_type: "parent_type")
+    child_edition = create(:standard_edition, configurable_document_type: "child_type", parent_edition_id: parent_edition.id)
+    parent_edition.major_change_published_at = Time.zone.now
+    parent_edition.force_publish!
+    child_edition.major_change_published_at = Time.zone.now
+    child_edition.force_publish!
+
+    draft = child_edition.create_draft(create(:writer))
+
+    assert draft.persisted?
+    assert_equal parent_edition.document, draft.parent_edition.document
+  end
 end

@@ -522,6 +522,10 @@
             "additionalProperties": false
           }
         },
+        "requires_parent": {
+          "type": "boolean",
+          "description": "Whether documents of this type can only be created as a child of another document. Defaults to false."
+        },
         "features": {
           "type": "object",
           "description": "Featured links help users to highlight important internal and external links on a page.",
