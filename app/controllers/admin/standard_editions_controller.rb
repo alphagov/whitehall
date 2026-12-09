@@ -80,7 +80,6 @@ class Admin::StandardEditionsController < Admin::EditionsController
                             page_title: "GOV.UK content",
                             state: "published",
                             per_page: Admin::EditionFilter::GOVUK_DESIGN_SYSTEM_PER_PAGE,
-                            feature_list: @feature_list,
                             parent_edition: (@edition if filtering_by_child_pages?),
                           )
 
