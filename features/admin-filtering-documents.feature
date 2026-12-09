@@ -18,7 +18,7 @@ Feature: Filtering documents by author in admin
     And I visit the list of draft documents
 
     When I filter by author "Janice"
-    And I select the "Publications" edition filter
+    And I select the "Publication" edition filter
     Then I should see the publication "Janice's Publication"
     And I should not see the consultation "My Consultation"
 

@@ -12,18 +12,18 @@ class Admin::EditionActionsHelperTest < ActionView::TestCase
     ConfigurableDocumentType.setup_test_types([history_page, press_release, news_story, government_response, world_news_story, duplicated_type].reduce(&:deep_merge))
 
     # This list includes all the "high-level" types, either stand-alone types, or a "group" with subtypes (such as Publication)
-    @types = ["Calls for evidence",
-              "Consultations",
-              "Corporate information pages",
-              "Detailed guides",
-              "Document collections",
-              "History pages",
-              "News articles",
-              "Publications",
-              "Speeches",
-              "Statistical data sets",
-              "Worldwide organisations"]
-    @news_article_sub_types_labels = ["Press releases", "News stories", "Government responses", "World news stories"]
+    @types = ["Call for evidence",
+              "Consultation",
+              "Corporate information page",
+              "Detailed guide",
+              "Document collection",
+              "History page",
+              "News article",
+              "Publication",
+              "Speech",
+              "Statistical data set",
+              "Worldwide organisation"]
+    @news_article_sub_types_labels = ["Press release", "News story", "Government response", "World news story"]
     @news_article_sub_types_values = %w[press_release news_story government_response world_news_story]
   end
 
@@ -38,7 +38,7 @@ class Admin::EditionActionsHelperTest < ActionView::TestCase
     filter_options = filter_edition_type_opt_groups(create(:gds_editor), nil)
     types = filter_options[1].last.map { |type| type[:text] }
 
-    assert_same_elements @types + ["Fatality notices"], types
+    assert_same_elements @types + ["Fatality notice"], types
   end
 
   test "#filter_edition_type_opt_groups should include a 'News article sub-types' section" do
