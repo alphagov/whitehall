@@ -1,4 +1,5 @@
 require "test_helper"
+require "attachment_test_helper"
 
 module ServiceListeners
   class AttachmentUpdaterTest < ActiveSupport::TestCase
@@ -29,6 +30,15 @@ module ServiceListeners
         AssetManagerAttachmentMetadataJob.expects(:perform_async).with(response_form_data.id, "CallForEvidenceResponseFormData")
 
         ServiceListeners::AttachmentUpdater.call(attachable: call_for_evidence)
+      end
+
+      it "re-syncs image asset metadata for an edition that cannot have attachments" do
+        speech = create(:draft_speech)
+        image = create_attachment(attachment_data: build(:image_data), edition: speech)
+
+        AssetManagerAttachmentMetadataJob.expects(:perform_async).with(image.image_data.id, "ImageData")
+
+        ServiceListeners::AttachmentUpdater.call(attachable: speech)
       end
 
       it "does nothing for editions with no response form data" do
