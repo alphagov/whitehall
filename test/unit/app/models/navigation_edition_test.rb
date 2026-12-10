@@ -8,19 +8,27 @@ class NavigationEditionTest < ActiveSupport::TestCase
     assert_instance_of Navigation, navigation_edition.navigation = Navigation.new
   end
 
-  test "belongs to StandardEdition" do
-    navigation_edition = NavigationEdition.new
+  test "belongs to the StandardEdition that owns it" do
+    edition = create(:draft_standard_edition)
+    navigation_edition = create(:navigation_edition, owner: edition)
 
-    assert_respond_to navigation_edition, :edition
-    assert_instance_of StandardEdition, navigation_edition.edition = StandardEdition.new
+    assert_equal edition.id, navigation_edition.edition_id
+    assert_equal edition, navigation_edition.reload.owner
+  end
+
+  test "delegates content_id to its navigation" do
+    navigation = Navigation.new(content_id: SecureRandom.uuid)
+    navigation_edition = NavigationEdition.new(navigation:)
+
+    assert_equal navigation.content_id, navigation_edition.content_id
   end
 
   test "an edition can only have one navigation edition" do
     edition = create(:draft_standard_edition)
-    NavigationEdition.create!(navigation: Navigation.create!(content_id: SecureRandom.uuid), edition:)
+    NavigationEdition.create!(navigation: Navigation.create!(content_id: SecureRandom.uuid), owner: edition)
 
     assert_raises ActiveRecord::RecordNotUnique do
-      NavigationEdition.create!(navigation: Navigation.create!(content_id: SecureRandom.uuid), edition:)
+      NavigationEdition.create!(navigation: Navigation.create!(content_id: SecureRandom.uuid), owner: edition)
     end
   end
 
