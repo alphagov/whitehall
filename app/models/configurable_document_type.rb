@@ -141,6 +141,10 @@ class ConfigurableDocumentType
     allowed_child_document_types.any? { |type| type["document_type"] == document_type_key }
   end
 
+  def requires_parent?
+    @settings["requires_parent"] == true
+  end
+
   class NotFoundError < StandardError
   end
 

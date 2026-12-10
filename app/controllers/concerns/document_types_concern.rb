@@ -40,7 +40,7 @@ module DocumentTypesConcern
         "configurable_document_type" => "mini_site_child",
         "redirect" => new_admin_standard_edition_path(configurable_document_type: "mini_site_child"),
         "requires_feature_flag" => :mini_sites,
-        "requires_parent" => true,
+        "requires_parent" => ConfigurableDocumentType.find("mini_site_child").requires_parent?,
       },
       "news_article" => {
         "klass" => StandardEdition,

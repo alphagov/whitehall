@@ -4,7 +4,7 @@ class Admin::NewDocumentControllerTest < ActionController::TestCase
   setup do
     login_as :writer
 
-    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({}))
+    ConfigurableDocumentType.stubs(:find).returns(ConfigurableDocumentType.new({ "settings" => {} }))
   end
 
   view_test "GET #index renders the 'New Document' page with the header, all permitted radio selection options and inset text" do

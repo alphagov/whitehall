@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
+  extend Minitest::Spec::DSL
+
   test "parent_relationship returns ParentChildRelationship object" do
     test_type = build_configurable_document_type("test_type")
     ConfigurableDocumentType.setup_test_types(test_type)
@@ -279,5 +281,79 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
 
     assert_not child_edition.valid?
     assert_includes child_edition.errors[:parent_edition_id], "must have the same document as previous parent edition"
+  end
+
+  test "is invalid without a parent when the type requires one" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "requires_parent" => true },
+    }))
+
+    child_edition = build(:standard_edition, configurable_document_type: "test_type")
+
+    assert_not child_edition.valid?
+    assert_includes child_edition.errors[:parent_edition_id], "must be set. Create this page from its parent page"
+  end
+
+  test "a published child of a type that requires a parent can be redrafted" do
+    ConfigurableDocumentType.setup_test_types(
+      build_configurable_document_type("parent_type", {
+        "settings" => { "allowed_child_document_types" => [{ "document_type" => "child_type" }] },
+      }).merge(build_configurable_document_type("child_type", {
+        "settings" => { "requires_parent" => true },
+      })),
+    )
+    parent_edition = create(:standard_edition, configurable_document_type: "parent_type")
+    child_edition = create(:standard_edition, configurable_document_type: "child_type", parent_edition_id: parent_edition.id)
+    parent_edition.major_change_published_at = Time.zone.now
+    parent_edition.force_publish!
+    child_edition.major_change_published_at = Time.zone.now
+    child_edition.force_publish!
+
+    draft = child_edition.create_draft(create(:writer))
+
+    assert draft.persisted?
+    assert_equal parent_edition.document, draft.parent_edition.document
+  end
+
+  describe "changing the parent of a saved edition" do
+    setup do
+      ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+        "settings" => { "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+      }))
+      @parent_edition = create(:standard_edition, configurable_document_type: "test_type")
+      @child_edition = create(:standard_edition, configurable_document_type: "test_type", parent_edition_id: @parent_edition.id)
+    end
+
+    test "is invalid when moving a child to a different parent" do
+      another_parent_edition = create(:standard_edition, configurable_document_type: "test_type")
+
+      @child_edition.parent_edition_id = another_parent_edition.id
+
+      assert_not @child_edition.valid?
+      assert_includes @child_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_equal [@parent_edition.id], ParentChildRelationship.where(child_document: @child_edition.document).pluck(:parent_edition_id)
+    end
+
+    test "is invalid when removing the parent from a child" do
+      @child_edition.parent_edition_id = ""
+
+      assert_not @child_edition.valid?
+      assert_includes @child_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_equal [@parent_edition.id], ParentChildRelationship.where(child_document: @child_edition.document).pluck(:parent_edition_id)
+    end
+
+    test "is invalid when giving an edition itself as its parent" do
+      @parent_edition.parent_edition_id = @parent_edition.id
+
+      assert_not @parent_edition.valid?
+      assert_includes @parent_edition.errors[:parent_edition_id], "cannot be changed after the page has been created"
+      assert_not ParentChildRelationship.exists?(child_document: @parent_edition.document)
+    end
+
+    test "is valid when the existing parent is given again" do
+      @child_edition.parent_edition_id = @parent_edition.id.to_s
+
+      assert @child_edition.valid?
+    end
   end
 end

@@ -2041,6 +2041,28 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     }
   end
 
+  view_test "POST create refuses a page without a parent when its type requires one" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "requires_parent" => true } }))
+
+    assert_no_difference("StandardEdition.count") do
+      post :create, params: { edition: { configurable_document_type: "test_type", title: "Parentless", summary: "Summary", previously_published: false, lead_organisation_ids: [@organisation.id], block_content: { "field_attribute" => "Body" } } }
+    end
+
+    assert_template "admin/editions/new"
+    assert_select ".govuk-error-summary__body", text: /Parent edition must be set. Create this page from its parent page/
+  end
+
+  view_test "PATCH update refuses to set a parent on an existing edition" do
+    ConfigurableDocumentType.setup_test_types(tabbed_document_type)
+    edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type", block_content: { body: "Body" })
+
+    patch :update, params: { id: edition, current_tab: "documents", edition: { title: edition.title, summary: edition.summary, parent_edition_id: edition.id } }
+
+    assert_response :ok
+    assert_select ".govuk-error-summary__body", text: /Parent edition cannot be changed after the page has been created/
+    assert_not ParentChildRelationship.exists?(child_document: edition.document)
+  end
+
   view_test "GET edit renders hidden current_tab field for the default tab when document type defines tabs" do
     ConfigurableDocumentType.setup_test_types(tabbed_document_type)
     edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type")

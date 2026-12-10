@@ -8,6 +8,8 @@ module StandardEdition::ChildDocument
             primary_key: :document_id
     has_one :parent_edition, through: :parent_relationship
 
+    validate :parent_edition_must_be_present_when_required
+    validate :parent_edition_cannot_change
     validate :parent_edition_must_exist
     validate :child_document_type_must_be_allowed_by_parent
     validate :valid_parent_relationship
@@ -18,7 +20,9 @@ module StandardEdition::ChildDocument
   end
 
   def parent_edition_id=(parent_edition_id)
-    if parent_edition_id.present?
+    if parent_relationship_locked?
+      @requested_parent_edition_id = parent_edition_id
+    elsif parent_edition_id.present?
       self.parent_relationship ||= build_parent_relationship
       parent_relationship.parent_edition_id = parent_edition_id
     else
@@ -54,6 +58,23 @@ module StandardEdition::ChildDocument
   end
 
 private
+
+  def parent_relationship_locked?
+    persisted? || parent_relationship&.persisted?
+  end
+
+  def parent_edition_must_be_present_when_required
+    return if parent_edition_id.present? || !type_instance.requires_parent?
+
+    errors.add(:parent_edition_id, "must be set. Create this page from its parent page")
+  end
+
+  def parent_edition_cannot_change
+    return unless defined?(@requested_parent_edition_id)
+    return if Edition.find_by(id: @requested_parent_edition_id.presence)&.document_id == parent_edition&.document_id
+
+    errors.add(:parent_edition_id, "cannot be changed after the page has been created")
+  end
 
   def issues_with_parent_preventing_publishing
     return [] if parent_edition.blank?
