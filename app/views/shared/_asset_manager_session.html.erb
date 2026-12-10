@@ -25,6 +25,6 @@ draft_asset_placeholder_url = lambda do
   )
 end
 %>
-<script>
+<script nonce="<%= content_security_policy_nonce %>">
   new Image().src = "<%= draft_asset_placeholder_url.call %>";
 </script>
