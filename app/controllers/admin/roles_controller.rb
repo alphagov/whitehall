@@ -26,6 +26,7 @@ class Admin::RolesController < Admin::BaseController
 
   def update
     recast_role_to_selected_type
+    enforce_permissions!
     if @role.update(role_params)
       redirect_to index_or_edit_path, notice: %("#{@role.name}" updated.)
     else

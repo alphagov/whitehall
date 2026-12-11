@@ -427,6 +427,16 @@ class Admin::RolesControllerTest < ActionController::TestCase
     assert_response :forbidden
   end
 
+  test "update is forbidden for writers changing a non-ministerial role to a ministerial type" do
+    role = create(:board_member_role, name: "role-name")
+
+    login_as :writer
+    put :update, params: { id: role, role: { name: "new-name", role_type: "minister" } }
+
+    assert_response :forbidden
+    assert_equal BoardMemberRole, Role.find(role.id).class
+  end
+
   test "update works for writers, for non-ministerial roles" do
     role = create(:board_member_role, name: "role-name")
 
