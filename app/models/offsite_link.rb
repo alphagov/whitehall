@@ -8,6 +8,8 @@ class OffsiteLink < ApplicationRecord
     "royal.uk",
     "victimandwitnessinformation.org.uk",
     "energygovuk.citizenspace.com",
+    "caseycommission.co.uk",
+    "parliament.uk",
   ].freeze
 
   module LinkTypes
