@@ -255,7 +255,7 @@ GEM
     fugit (1.12.1)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
-    gds-api-adapters (104.0.0)
+    gds-api-adapters (104.0.1)
       addressable
       link_header
       null_logger
@@ -457,7 +457,7 @@ GEM
     mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1202)
+    mime-types-data (3.2026.1209)
     mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
