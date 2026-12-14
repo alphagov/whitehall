@@ -185,8 +185,8 @@ module Admin::EditionsHelper
         elsif consolidated || edition.unpublishing.redirect
           details = " User is redirected from<br><a href='#{Whitehall.public_root}#{edition.base_path}'>#{Whitehall.public_root}#{edition.base_path}</a><br>to<br><a href='#{edition.unpublishing.alternative_url}'>#{edition.unpublishing.alternative_url}</a>"
         else
-          details << " User-facing reason: '#{edition.unpublishing.explanation}'." if edition.unpublishing.explanation.present?
-          details << " Alternative URL displayed to user:<br><a href='#{edition.unpublishing.alternative_url}'>#{edition.unpublishing.alternative_url}</a>" if edition.unpublishing.alternative_url.present?
+          details += " User-facing reason: '#{edition.unpublishing.explanation}'." if edition.unpublishing.explanation.present?
+          details += " Alternative URL displayed to user:<br><a href='#{edition.unpublishing.alternative_url}'>#{edition.unpublishing.alternative_url}</a>" if edition.unpublishing.alternative_url.present?
         end
         summary = "#{summary} due to #{reason}.#{details}"
       end
@@ -209,7 +209,7 @@ module Admin::EditionsHelper
 
   def search_results_table_actions(edition)
     content_id = edition.document.content_id
-    actions = ""
+    actions = []
     if can?(:see, edition)
       actions << link_to(
         sanitize("View #{tag.span(edition.title, class: 'govuk-visually-hidden')}"),
@@ -232,12 +232,12 @@ module Admin::EditionsHelper
       )
     end
 
-    sanitize(actions, attributes: %w[href class data-ga4-ecommerce-content-id])
+    sanitize(actions.join(" "), attributes: %w[href class data-ga4-ecommerce-content-id])
   end
 
   def featurable_search_results_table_actions(edition, feature_path, read_only: false)
     content_id = edition.document.content_id
-    actions = ""
+    actions = []
     actions << link_to(
       sanitize("View #{tag.span(edition.title, class: 'govuk-visually-hidden')}"),
       admin_edition_path(edition),
@@ -258,7 +258,7 @@ module Admin::EditionsHelper
       )
     end
 
-    sanitize(actions, attributes: %w[href class data-ga4-ecommerce-content-id])
+    sanitize(actions.join(" "), attributes: %w[href class data-ga4-ecommerce-content-id])
   end
 
   def edition_title_link_or_edition_title(edition)
