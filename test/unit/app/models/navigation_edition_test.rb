@@ -69,4 +69,12 @@ class NavigationEditionTest < ActiveSupport::TestCase
 
     assert_equal [nav_item_3, nav_item_1], navigation_edition.navigation_items
   end
+
+  test "calls NavigationPresenter to presents itself to the Publishing API" do
+    navigation_edition = create(:navigation_edition)
+    fake_presenter = stub(content_id: navigation_edition.content_id, content: {})
+    PublishingApi::NavigationPresenter.expects(:new).with(navigation_edition, update_type: nil).returns(fake_presenter)
+
+    Whitehall::PublishingApi.save_draft(navigation_edition)
+  end
 end
