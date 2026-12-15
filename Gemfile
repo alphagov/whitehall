@@ -96,5 +96,6 @@ group :cucumber, :test do
   gem "cucumber-rails", require: false
   gem "govuk_test"
   gem "launchy"
+  gem "multi_test", "~> 1.1"
   gem "rspec-expectations"
 end
