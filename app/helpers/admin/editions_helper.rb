@@ -271,4 +271,15 @@ module Admin::EditionsHelper
       "organisations" => "Organisation only",
     }[edition.try(:access_limiting)] || "All publishers"
   end
+
+  def access_limiting_hint_text(edition)
+    return unless edition.is_a? StandardEdition
+
+    case edition.configurable_document_type
+    when "mini_site_landing"
+      "Access limits only applies to this page. Set access separately for each child page"
+    when "mini_site_child"
+      "Access limits only applies to this page. Set access separately for other mini site pages"
+    end
+  end
 end
