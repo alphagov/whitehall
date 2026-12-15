@@ -52,4 +52,15 @@ class NavigationItemTest < ActiveSupport::TestCase
     assert_equal [1, 2, 3], navigation_edition.navigation_items.pluck(:position)
     assert_equal [nav_item_1, nav_item_2, nav_item_3], navigation_edition.navigation_items
   end
+
+  test "updates the parent navigation edition's updated_at when a navigation item is updated" do
+    navigation_edition = create(:navigation_edition)
+    navigation_item = create(:navigation_item, navigation_edition:)
+
+    Timecop.freeze(1.day.from_now) do
+      assert_changes -> { navigation_edition.reload.updated_at } do
+        navigation_item.update!(position: 123_456)
+      end
+    end
+  end
 end

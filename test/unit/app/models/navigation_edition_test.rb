@@ -69,4 +69,67 @@ class NavigationEditionTest < ActiveSupport::TestCase
 
     assert_equal [nav_item_3, nav_item_1], navigation_edition.navigation_items
   end
+
+  test "calls NavigationPresenter to presents itself to the Publishing API" do
+    navigation_edition = create(:navigation_edition)
+    fake_presenter = stub(content_id: navigation_edition.content_id, content: {})
+    PublishingApi::NavigationPresenter.expects(:new).with(navigation_edition, update_type: nil).returns(fake_presenter)
+
+    Whitehall::PublishingApi.save_draft(navigation_edition)
+  end
+
+  test "presents itself to the Publishing API when created" do
+    navigation_edition = build(:navigation_edition)
+    Whitehall::PublishingApi.expects(:save_draft).with(navigation_edition)
+
+    navigation_edition.save!
+  end
+
+  test "presents itself to the Publishing API when Navigation Items are updated" do
+    navigation_edition = create(:navigation_edition)
+    navigation_item = create(:navigation_item, navigation_edition:)
+    Whitehall::PublishingApi.expects(:save_draft).with(navigation_edition)
+
+    navigation_item.update!(position: 123_456)
+  end
+
+  test "does not present itself when its landing page is not a draft" do
+    navigation_edition = create(:navigation_edition, owner: create(:published_standard_edition))
+    navigation_item = create(:navigation_item, navigation_edition:)
+
+    Whitehall::PublishingApi.expects(:save_draft).never
+
+    navigation_item.update!(position: 123_456)
+  end
+
+  test "presents itself when a navigation item is added" do
+    navigation_edition = create(:navigation_edition)
+    Whitehall::PublishingApi.expects(:save_draft).with(navigation_edition)
+
+    create(:navigation_item, navigation_edition:)
+  end
+
+  test "presents an empty navigation when its last navigation item is removed" do
+    navigation_edition = create(:navigation_edition)
+    navigation_item = create(:navigation_item, navigation_edition:)
+
+    Services.publishing_api.expects(:put_content).with(
+      navigation_edition.content_id,
+      has_entry(details: { ordered_navigation_items: [] }),
+    )
+
+    navigation_item.destroy!
+  end
+
+  test "presents its current navigation items, not a stale copy" do
+    navigation_edition = create(:navigation_edition)
+    child_document = create(:document)
+
+    Services.publishing_api.expects(:put_content).with(
+      navigation_edition.content_id,
+      has_entry(details: { ordered_navigation_items: [{ content_id: child_document.content_id }] }),
+    )
+
+    NavigationItem.create!(navigation_edition:, child_document:)
+  end
 end
