@@ -37,6 +37,7 @@ module ServiceListeners
       end
 
       handle_associated_documents(event)
+      handle_associated_navigation(event)
     end
 
   private
@@ -44,6 +45,12 @@ module ServiceListeners
     def handle_associated_documents(event)
       if edition.respond_to?(:associated_documents) || edition.respond_to?(:deleted_associated_documents)
         PublishingApiAssociatedDocuments.process(edition, event)
+      end
+    end
+
+    def handle_associated_navigation(event)
+      if edition.try(:navigation_edition)
+        PublishingApiNavigation.process(edition.navigation_edition, event)
       end
     end
 

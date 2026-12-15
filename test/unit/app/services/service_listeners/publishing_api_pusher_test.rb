@@ -203,5 +203,23 @@ module ServiceListeners
 
       PublishingApiPusher.new(edition).push(event: "update_draft")
     end
+
+    test "processes the navigation when the edition has navigation" do
+      edition = create(:draft_standard_edition)
+      navigation_edition = create(:navigation_edition, owner: edition)
+      edition.reload
+
+      PublishingApiNavigation.expects(:process).with(navigation_edition, "update_draft")
+
+      PublishingApiPusher.new(edition).push(event: "update_draft")
+    end
+
+    test "does not process navigation when the edition doesn't have any" do
+      edition = create(:draft_standard_edition)
+
+      PublishingApiNavigation.expects(:process).never
+
+      PublishingApiPusher.new(edition).push(event: "update_draft")
+    end
   end
 end
