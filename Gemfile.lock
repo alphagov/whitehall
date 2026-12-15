@@ -148,7 +148,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.9)
+    crass (1.0.10)
     csv (3.3.5)
     cucumber (11.1.1)
       base64 (~> 0.2)
@@ -315,7 +315,7 @@ GEM
     govuk_personalisation (1.2.0)
       plek (>= 1.9.0)
       rails (>= 6, < 9)
-    govuk_publishing_components (72.1.1)
+    govuk_publishing_components (72.2.0)
       chartkick
       govuk_app_config
       govuk_personalisation (>= 0.7.0)
@@ -832,7 +832,7 @@ GEM
       http-cookie (>= 1.0.2, < 2.0)
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
-    rexml (3.4.7)
+    rexml (3.4.8)
     rinku (2.0.6)
     rouge (5.1.0)
       strscan (~> 3.1)
