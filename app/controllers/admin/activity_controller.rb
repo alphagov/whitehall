@@ -7,6 +7,7 @@ class Admin::ActivityController < Admin::BaseController
     @email = params[:email].to_s.strip
     @user = User.find_by(email: @email) if @email.present?
     @user_not_found = @email.present? && @user.nil?
+    @type = params[:type].presence_in(ActivityFeed::TYPES.keys)
     @from_date = params[:from_date].to_s.strip
     @to_date = params[:to_date].to_s.strip
     from = parse_date(@from_date)
@@ -15,7 +16,7 @@ class Admin::ActivityController < Admin::BaseController
 
     return if @user_not_found || @invalid_dates.values.any?
 
-    @page = ActivityFeed.new(user: @user, from: from&.beginning_of_day, to: to&.end_of_day, per_page: PER_PAGE, cursor:).page
+    @page = ActivityFeed.new(user: @user, type: @type, from: from&.beginning_of_day, to: to&.end_of_day, per_page: PER_PAGE, cursor:).page
   end
 
 private

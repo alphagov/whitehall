@@ -17,6 +17,17 @@
       error_message: ("No user found with that email address" if @user_not_found),
     } %>
 
+    <%= render "govuk_publishing_components/components/select_with_search", {
+      label: "Activity",
+      id: "type_filter",
+      name: "type",
+      heading_size: "s",
+      options: [
+        { text: "All", value: "", selected: @type.nil? },
+        *ActivityFeed::TYPES.map { |value, text| { text:, value:, selected: @type == value } },
+      ],
+    } %>
+
     <%= render "govuk_publishing_components/components/fieldset", {
       legend_text: "Date",
       heading_level: 3,

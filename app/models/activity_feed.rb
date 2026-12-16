@@ -12,8 +12,26 @@ class ActivityFeed
   Entry = Data.define(:source, :created_at, :user, :description, :record)
   Page = Data.define(:entries, :next_cursor)
 
-  def initialize(per_page:, user: nil, from: nil, to: nil, cursor: {})
+  # The types of activity that can be asked for, and what they're called.
+  TYPES = {
+    "created" => "Edition created",
+    "updated" => "Edition updated",
+    "remark" => "Editorial remark added",
+    "republished" => "Content republished",
+  }.freeze
+
+  SOURCE_OF_TYPE = {
+    "created" => :version,
+    "updated" => :version,
+    "remark" => :remark,
+    "republished" => :republishing,
+  }.freeze
+
+  VERSION_EVENT_OF_TYPE = { "created" => "create", "updated" => "update" }.freeze
+
+  def initialize(per_page:, user: nil, type: nil, from: nil, to: nil, cursor: {})
     @user = user
+    @type = type
     @from = from
     @to = to
     @per_page = per_page
@@ -40,11 +58,13 @@ class ActivityFeed
 private
 
   def sources
-    {
+    all = {
       version: method(:versions),
       remark: method(:remarks),
       republishing: method(:republishing_events),
     }
+
+    @type ? all.slice(SOURCE_OF_TYPE.fetch(@type)) : all
   end
 
   # Takes from the front of whichever source has the most recent entry, so
@@ -73,6 +93,7 @@ private
   def versions(limit)
     scope = Version.all
     scope = scope.where(whodunnit: @user.id.to_s) if @user
+    scope = scope.where(event: VERSION_EVENT_OF_TYPE.fetch(@type)) if @type
     older_than_cursor(within_time_range(scope), :version).includes(:user, :item).order(id: :desc).limit(limit).map do |version|
       verb = version.event == "create" ? "Created" : "Updated"
       description = version.state.present? ? "#{verb} (#{version.state})" : verb

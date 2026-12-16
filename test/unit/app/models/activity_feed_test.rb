@@ -44,6 +44,32 @@ class ActivityFeedTest < ActiveSupport::TestCase
     assert_equal [@user], entries.map(&:user).uniq
   end
 
+  test "can be limited to one type of activity" do
+    created = @edition.versions.first.tap { |version| version.update!(user: @user) }
+    updated = @edition.versions.create!(event: "update", user: @user, state: "draft")
+    remark = create(:editorial_remark, edition: @edition, author: @user)
+    republished = create(:republishing_event, user: @user)
+
+    { "created" => created, "updated" => updated, "remark" => remark, "republished" => republished }.each do |type, expected|
+      entries = ActivityFeed.new(user: @user, type:, per_page: 10).page.entries
+
+      assert_equal [expected], entries.map(&:record), "type #{type}"
+    end
+  end
+
+  test "only reads the sources that the type of activity comes from" do
+    create(:editorial_remark, edition: @edition, author: @user)
+
+    tables = []
+    callback = ->(*, payload) { tables.concat(payload[:sql].scan(/FROM `(\w+)`/).flatten) if payload[:sql].start_with?("SELECT") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      ActivityFeed.new(user: @user, type: "remark", per_page: 10).page
+    end
+
+    assert_includes tables, "editorial_remarks"
+    assert_empty tables & %w[versions republishing_events]
+  end
+
   test "can be limited to a time range, including its ends, for every kind of activity" do
     from = Time.zone.parse("2026-12-10 10:00")
     to = Time.zone.parse("2026-12-10 12:00")

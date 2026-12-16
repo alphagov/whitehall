@@ -96,6 +96,54 @@ class Admin::ActivityControllerTest < ActionController::TestCase
     assert_select ".app-view-filter a[href='#{admin_activity_path}']", text: "Reset all fields"
   end
 
+  view_test "GET :index has a drop-down of the types of activity, between the email address and the dates, defaulting to All" do
+    login_as :gds_admin
+
+    get :index
+
+    field_names = css_select(".app-view-filter input:not([type=submit]), .app-view-filter select").map { |field| field["name"] }
+
+    assert_equal %w[email type from_date to_date], field_names
+    assert_select ".app-view-filter select[name=type] option[value=''][selected]", text: "All"
+    assert_select ".app-view-filter select[name=type] option", text: "Edition created"
+    assert_select ".app-view-filter select[name=type] option", text: "Edition updated"
+    assert_select ".app-view-filter select[name=type] option", text: "Editorial remark added"
+    assert_select ".app-view-filter select[name=type] option", text: "Content republished"
+  end
+
+  view_test "GET :index filters by the type of activity, and shows it in the form" do
+    admin = login_as :gds_admin
+    create(:editorial_remark, edition: create(:draft_edition), author: admin)
+    create(:republishing_event, user: admin)
+
+    get :index, params: { type: "remark" }
+
+    assert_select ".govuk-table__body .govuk-table__row", count: 1
+    assert_select ".govuk-table__cell", text: "Added editorial remark"
+    assert_select ".app-view-filter select[name=type] option[value=remark][selected]"
+  end
+
+  view_test "GET :index shows all activity when the type of activity is unknown" do
+    admin = login_as :gds_admin
+    create(:editorial_remark, edition: create(:draft_edition), author: admin)
+    create(:republishing_event, user: admin)
+
+    get :index, params: { type: "nonsense" }
+
+    assert_select ".govuk-table__cell", text: "Added editorial remark"
+    assert_select ".govuk-table__cell", text: "Republished content"
+    assert_select ".app-view-filter select[name=type] option[value=''][selected]"
+  end
+
+  view_test "GET :index keeps the type of activity in the link to older activity" do
+    admin = login_as :gds_admin
+    create_list(:editorial_remark, Admin::ActivityController::PER_PAGE + 1, edition: create(:draft_edition), author: admin)
+
+    get :index, params: { type: "remark" }
+
+    assert_select ".govuk-pagination__next a[href*='type=remark']"
+  end
+
   view_test "GET :index filters by a range of dates, including all of both days, and shows it in the form" do
     login_as :gds_admin
     edition = create(:draft_edition)

@@ -28,7 +28,7 @@
       <% if @page.next_cursor %>
         <%= render "govuk_publishing_components/components/pagination", {
           next_page: {
-            href: admin_activity_path(email: @email.presence, from_date: @from_date.presence, to_date: @to_date.presence, cursor: @page.next_cursor),
+            href: admin_activity_path(email: @email.presence, type: @type, from_date: @from_date.presence, to_date: @to_date.presence, cursor: @page.next_cursor),
             title: "Older activity",
           },
         } %>
