@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_100100) do
   create_table "access_limiting_individuals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "edition_id", null: false
     t.string "email", null: false
@@ -1120,6 +1120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_100000) do
     t.text "object", size: :medium
     t.datetime "created_at", precision: nil
     t.text "state", size: :medium
+    t.index ["created_at"], name: "index_versions_on_created_at"
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
     t.index ["whodunnit"], name: "index_versions_on_whodunnit"
   end
