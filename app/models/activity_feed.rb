@@ -12,17 +12,38 @@ class ActivityFeed
   Entry = Data.define(:source, :created_at, :user, :description, :record)
   Page = Data.define(:entries, :next_cursor)
 
-  # The types of activity that can be asked for, and what they're called.
-  TYPES = {
-    "created" => "Edition created",
-    "updated" => "Edition updated",
-    "remark" => "Editorial remark added",
-    "republished" => "Content republished",
+  # The types of activity that can be asked for, in groups, and what they're called.
+  #
+  # The publishing activity ones are the states an edition can be put into
+  # that are about its publishing: a version records the state the edition was
+  # put into, so these are the transitions into them. Editing a draft leaves it
+  # a draft, and publishing a new edition doesn't record anything against the
+  # edition that it supersedes, so neither of those is here.
+  TYPE_GROUPS = {
+    "Editions" => {
+      "created" => "Edition created",
+      "updated" => "Edition updated",
+    },
+    "Publishing activity" => {
+      "submitted" => "Submitted for review",
+      "rejected" => "Rejected",
+      "scheduled" => "Scheduled",
+      "published" => "Published",
+      "withdrawn" => "Withdrawn",
+      "unpublished" => "Unpublished",
+      "deleted" => "Deleted",
+    },
+    "Other" => {
+      "remark" => "Editorial remark added",
+      "republished" => "Content republished",
+    },
   }.freeze
 
+  TYPES = TYPE_GROUPS.values.reduce(:merge).freeze
+
+  PUBLISHING_STATES = TYPE_GROUPS.fetch("Publishing activity")
+
   SOURCE_OF_TYPE = {
-    "created" => :version,
-    "updated" => :version,
     "remark" => :remark,
     "republished" => :republishing,
   }.freeze
@@ -64,7 +85,9 @@ private
       republishing: method(:republishing_events),
     }
 
-    @type ? all.slice(SOURCE_OF_TYPE.fetch(@type)) : all
+    return all unless @type
+
+    all.slice(SOURCE_OF_TYPE.fetch(@type, :version))
   end
 
   # Takes from the front of whichever source has the most recent entry, so
@@ -93,7 +116,8 @@ private
   def versions(limit)
     scope = Version.all
     scope = scope.where(whodunnit: @user.id.to_s) if @user
-    scope = scope.where(event: VERSION_EVENT_OF_TYPE.fetch(@type)) if @type
+    scope = scope.where(event: VERSION_EVENT_OF_TYPE[@type]) if VERSION_EVENT_OF_TYPE.key?(@type)
+    scope = scope.where(state: @type) if PUBLISHING_STATES.key?(@type)
     older_than_cursor(within_time_range(scope), :version).includes(:user, :item).order(id: :desc).limit(limit).map do |version|
       verb = version.event == "create" ? "Created" : "Updated"
       description = version.state.present? ? "#{verb} (#{version.state})" : verb

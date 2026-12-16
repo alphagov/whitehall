@@ -22,9 +22,11 @@
       id: "type_filter",
       name: "type",
       heading_size: "s",
-      options: [
-        { text: "All", value: "", selected: @type.nil? },
-        *ActivityFeed::TYPES.map { |value, text| { text:, value:, selected: @type == value } },
+      grouped_options: [
+        ["", [{ text: "All", value: "", selected: @type.nil? }]],
+        *ActivityFeed::TYPE_GROUPS.map do |group, types|
+          [group, types.map { |value, text| { text:, value:, selected: @type == value } }]
+        end,
       ],
     } %>
 

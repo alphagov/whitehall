@@ -57,6 +57,35 @@ class ActivityFeedTest < ActiveSupport::TestCase
     end
   end
 
+  test "can be limited to publishing activity, which is the state an edition was put into" do
+    publishing_types = ActivityFeed::TYPE_GROUPS.fetch("Publishing activity").keys
+    versions = publishing_types.index_with do |state|
+      @edition.versions.create!(event: "update", user: @user, state:)
+    end
+    @edition.versions.create!(event: "update", user: @user, state: "draft")
+    create(:editorial_remark, edition: @edition, author: @user)
+    create(:republishing_event, user: @user)
+
+    versions.each do |type, version|
+      entries = ActivityFeed.new(user: @user, type:, per_page: 20).page.entries
+
+      assert_equal [version], entries.map(&:record), "type #{type}"
+    end
+  end
+
+  test "only reads versions for publishing activity" do
+    create(:editorial_remark, edition: @edition, author: @user)
+
+    tables = []
+    callback = ->(*, payload) { tables.concat(payload[:sql].scan(/FROM `(\w+)`/).flatten) if payload[:sql].start_with?("SELECT") }
+    ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+      ActivityFeed.new(user: @user, type: "published", per_page: 10).page
+    end
+
+    assert_includes tables, "versions"
+    assert_empty tables & %w[editorial_remarks republishing_events]
+  end
+
   test "only reads the sources that the type of activity comes from" do
     create(:editorial_remark, edition: @edition, author: @user)
 

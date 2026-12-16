@@ -105,10 +105,47 @@ class Admin::ActivityControllerTest < ActionController::TestCase
 
     assert_equal %w[email type from_date to_date], field_names
     assert_select ".app-view-filter select[name=type] option[value=''][selected]", text: "All"
-    assert_select ".app-view-filter select[name=type] option", text: "Edition created"
-    assert_select ".app-view-filter select[name=type] option", text: "Edition updated"
-    assert_select ".app-view-filter select[name=type] option", text: "Editorial remark added"
-    assert_select ".app-view-filter select[name=type] option", text: "Content republished"
+  end
+
+  view_test "GET :index groups the types of activity, including publishing activity, in one drop-down" do
+    login_as :gds_admin
+
+    get :index
+
+    {
+      "Editions" => ["Edition created", "Edition updated"],
+      "Publishing activity" => ["Submitted for review", "Rejected", "Scheduled", "Published", "Withdrawn", "Unpublished", "Deleted"],
+      "Other" => ["Editorial remark added", "Content republished"],
+    }.each do |group, labels|
+      assert_select ".app-view-filter select[name=type] optgroup[label='#{group}'] option", count: labels.size
+      labels.each do |label|
+        assert_select ".app-view-filter select[name=type] optgroup[label='#{group}'] option", text: label
+      end
+    end
+    assert_select ".app-view-filter select[name=state]", count: 0
+  end
+
+  view_test "GET :index filters by publishing activity, and shows it in the form" do
+    admin = login_as :gds_admin
+    edition = create(:draft_edition)
+    edition.versions.create!(event: "update", user: admin, state: "published")
+    edition.versions.create!(event: "update", user: admin, state: "withdrawn")
+
+    get :index, params: { type: "withdrawn" }
+
+    assert_select ".govuk-table__body .govuk-table__row", count: 1
+    assert_select ".govuk-table__cell", text: "Updated (withdrawn)"
+    assert_select ".app-view-filter select[name=type] option[value=withdrawn][selected]"
+  end
+
+  view_test "GET :index keeps publishing activity in the link to older activity" do
+    admin = login_as :gds_admin
+    edition = create(:draft_edition)
+    (Admin::ActivityController::PER_PAGE + 1).times { edition.versions.create!(event: "update", user: admin, state: "published") }
+
+    get :index, params: { type: "published" }
+
+    assert_select ".govuk-pagination__next a[href*='type=published']"
   end
 
   view_test "GET :index filters by the type of activity, and shows it in the form" do
