@@ -1,0 +1,38 @@
+<% content_for :page_title, "Activity" %>
+<% content_for :title, "Activity" %>
+<% content_for :page_full_width, true %>
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-third">
+    <%= render "filter_options" %>
+  </div>
+  <div class="govuk-grid-column-two-thirds">
+    <% if @page %>
+      <%= render "govuk_publishing_components/components/table", {
+        head: [
+          { text: "When" },
+          { text: "User" },
+          { text: "Activity" },
+          { text: "Item" },
+        ],
+        rows: @page.entries.map do |entry|
+          [
+            { text: l(entry.created_at, format: :long) },
+            { text: entry.user&.email },
+            { text: entry.description },
+            { text: activity_item(entry) },
+          ]
+        end,
+      } %>
+
+      <% if @page.next_cursor %>
+        <%= render "govuk_publishing_components/components/pagination", {
+          next_page: {
+            href: admin_activity_path(email: @email.presence, from_date: @from_date.presence, to_date: @to_date.presence, cursor: @page.next_cursor),
+            title: "Older activity",
+          },
+        } %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
