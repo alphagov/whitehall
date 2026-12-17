@@ -224,6 +224,10 @@
       "type": "string",
       "description": "Human-readable name for the document type, used in the admin interface."
     },
+    "new_document_label": {
+      "type": "string",
+      "description": "Human-readable name for the document type on the new document selection screen."
+    },
     "description": {
       "type": "string",
       "description": "A description of the document type's purpose and intended use."
@@ -364,9 +368,7 @@
         "configurable_document_group": {
           "type": "string",
           "description": "Optional grouping for document types. Used for categorisation in the admin interface, including search filters. Typically matches the `publishing_api_schema_name`. For example, both `news_story` and `government_response` types would have the group `news_article`.",
-          "enum": [
-            "news_article"
-          ]
+          "enum": ["news_article"]
         },
         "publishing_api_schema_name": {
           "type": "string",
@@ -399,10 +401,7 @@
         "rendering_app": {
           "type": "string",
           "description": "The frontend application responsible for rendering this document type.",
-          "enum": [
-            "frontend",
-            "collections"
-          ]
+          "enum": ["frontend", "collections"]
         },
         "images": {
           "type": "object",
@@ -449,13 +448,7 @@
                 }
               },
               "propertyNames": {
-                "enum": [
-                  "govspeak_embed",
-                  "header",
-                  "logo",
-                  "sidebar",
-                  "lead"
-                ]
+                "enum": ["govspeak_embed", "header", "logo", "sidebar", "lead"]
               },
               "minLength": 1,
               "additionalProperties": false

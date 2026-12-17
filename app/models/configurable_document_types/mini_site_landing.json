@@ -1,6 +1,7 @@
 {
   "key": "mini_site_landing",
-  "title": "Mini site",
+  "title": "Mini site landing",
+  "new_document_label": "Mini site",
   "description": "Use this to create a mini site landing page with optional child pages.",
   "forms": {
     "documents": {
