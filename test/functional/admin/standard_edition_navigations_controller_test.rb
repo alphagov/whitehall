@@ -340,6 +340,24 @@ class Admin::StandardEditionNavigationsControllerTest < ActionController::TestCa
     assert_select "a[href=?]", navigation_admin_standard_edition_path(parent_edition), text: "Cancel"
   end
 
+  view_test "GET confirm_destroy lists the navigation items in their navigation order" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
+    }))
+    parent_edition = create(:draft_standard_edition)
+    first_created_child = create(:draft_standard_edition, title: "Created first, positioned second")
+    second_created_child = create(:draft_standard_edition, title: "Created second, positioned first")
+    { first_created_child => [2, 2.days.ago], second_created_child => [1, 1.day.ago] }.each do |child_edition, (position, created_at)|
+      ParentChildRelationship.create!(parent_edition:, child_document: child_edition.document)
+      create(:navigation_item, navigation_edition: parent_edition.navigation_edition, child_document: child_edition.document, position:, created_at:)
+    end
+
+    get :confirm_destroy, params: { standard_edition_id: parent_edition.id }
+
+    titles = css_select("tbody tr td:first-child").map { |td| td.text.strip }
+    assert_equal ["Created second, positioned first", "Created first, positioned second"], titles
+  end
+
   test "DELETE destroy removes all the navigation items, keeps the navigation and redirects to the Navigation tab" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
       "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "test_type" }] },
