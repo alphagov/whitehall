@@ -52,7 +52,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     get :features, params: { id: child_edition.id, locale: :en }
 
     assert_select ".app-c-child-of-banner__title", text: /New parent edition/
-    assert_select ".app-c-child-of-banner__link[href='#{admin_standard_edition_path(new_parent_edition)}']"
+    assert_select ".app-c-child-of-banner__link[href='#{child_pages_admin_standard_edition_path(new_parent_edition)}']"
   end
 
   view_test "GET new with a `parent_edition_id` shows the Child Of Banner for the parent edition" do
@@ -185,7 +185,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     get :show, params: { id: child_edition.id }
 
     assert_select ".app-c-child-of-banner__title", text: /New parent edition/
-    assert_select ".app-c-child-of-banner__link[href='#{admin_standard_edition_path(new_parent_edition)}']"
+    assert_select ".app-c-child-of-banner__link[href='#{child_pages_admin_standard_edition_path(new_parent_edition)}']"
   end
 
   view_test "GET show for a child edition lists the other child pages of its parent" do
@@ -772,7 +772,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     get :edit, params: { id: child_edition.id }
 
     assert_select ".app-c-child-of-banner__title", text: /New parent edition/
-    assert_select ".app-c-child-of-banner__link[href='#{admin_standard_edition_path(new_parent_edition)}']"
+    assert_select ".app-c-child-of-banner__link[href='#{child_pages_admin_standard_edition_path(new_parent_edition)}']"
   end
 
   view_test "GET edit renders access limiting fields when organisations are enabled" do

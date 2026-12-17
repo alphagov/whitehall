@@ -4,7 +4,7 @@
       <%= render "components/child_of_banner", {
         title: parent_edition.title,
         edition_type: parent_edition.display_type.downcase,
-        path: admin_edition_path(parent_edition),
+        path: child_pages_admin_standard_edition_path(parent_edition),
         margin_bottom: 8,
       } %>
     </div>
