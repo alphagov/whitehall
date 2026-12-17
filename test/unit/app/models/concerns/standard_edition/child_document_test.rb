@@ -56,7 +56,7 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
     child_edition.build_parent_relationship(parent_edition_id: 9999) # Non-existent parent edition
 
     assert_not child_edition.valid?
-    assert_includes child_edition.errors[:parent_edition_id], "must correspond to an existing StandardEdition"
+    assert_includes child_edition.errors[:parent_edition_id], "A child page must have a parent page"
   end
 
   test "validates parent_relationship is valid" do
@@ -225,10 +225,10 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
     child_edition.build_parent_relationship(parent_edition: parent_edition, child_document: child_edition.document)
 
     assert_not child_edition.parent_relationship.valid?
-    assert_includes child_edition.parent_relationship.errors[:parent_edition_id], "must be in a draft state in order to create a child page"
+    assert_includes child_edition.parent_relationship.errors[:parent_edition_id], "You must create a draft parent page before creating child pages."
 
     assert_not child_edition.valid?
-    assert_includes child_edition.errors[:parent_edition_id], "must be in a draft state in order to create a child page"
+    assert_includes child_edition.errors[:parent_edition_id], "You must create a draft parent page before creating child pages."
   end
 
   test "can edit and save existing child edition if parent has been published" do

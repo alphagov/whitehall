@@ -89,7 +89,7 @@ private
     return if parent_edition_id.blank?
     return if StandardEdition.exists?(parent_edition_id)
 
-    errors.add(:parent_edition_id, "must correspond to an existing StandardEdition")
+    errors.add(:parent_edition_id, "A child page must have a parent page")
   end
 
   def child_document_type_must_be_allowed_by_parent
@@ -99,7 +99,7 @@ private
     return if parent.nil? # handled by parent_edition_must_exist
     return if parent.type_instance.allows_child_document_type?(configurable_document_type)
 
-    errors.add(:parent_edition_id, "must be configured to allow this child document")
+    errors.add(:parent_edition_id, "You cannot add child pages to this type of document.")
   end
 
   def valid_parent_relationship

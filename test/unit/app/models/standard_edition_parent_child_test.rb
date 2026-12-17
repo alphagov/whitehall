@@ -14,7 +14,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     )
 
     assert_not edition.valid?
-    assert_includes edition.errors[:parent_edition_id], "must correspond to an existing StandardEdition"
+    assert_includes edition.errors[:parent_edition_id], "A child page must have a parent page"
   end
 
   test "is invalid if given a parent_edition_id that corresponds to an edition that is not a StandardEdition" do
@@ -30,7 +30,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     )
 
     assert_not edition.valid?
-    assert_includes edition.errors[:parent_edition_id], "must correspond to an existing StandardEdition"
+    assert_includes edition.errors[:parent_edition_id], "A child page must have a parent page"
   end
 
   test "creates ParentChildRelationship when given a valid parent_edition_id" do
@@ -70,7 +70,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     )
 
     assert_not child_edition.valid?
-    assert_includes child_edition.errors[:parent_edition_id], "must be configured to allow this child document"
+    assert_includes child_edition.errors[:parent_edition_id], "You cannot add child pages to this type of document."
   end
 
   test "is valid if the parent's type explicitly allows the child's configurable_document_type" do
