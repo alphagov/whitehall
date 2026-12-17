@@ -215,6 +215,6 @@ class Admin::AttachmentsControllerTest < ActionController::TestCase
     get :index, params: { edition_id: child_edition }
 
     assert_select ".app-c-child-of-banner__title", text: /New parent edition/
-    assert_select ".app-c-child-of-banner__link[href='#{admin_standard_edition_path(new_parent_edition)}']"
+    assert_select ".app-c-child-of-banner__link[href='#{child_pages_admin_standard_edition_path(new_parent_edition)}']"
   end
 end
