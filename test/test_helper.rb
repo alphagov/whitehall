@@ -55,6 +55,13 @@ class ActiveSupport::TestCase
 
   parallelize(workers: :number_of_processors)
 
+  # Rails' own parallelisation doesn't set TEST_ENV_NUMBER (only parallel_tests
+  # does), so without this every worker would share the same uploads directory
+  # and tests that clean it up would delete other workers' pending uploads.
+  parallelize_setup do |worker|
+    ENV["TEST_ENV_NUMBER"] = worker.to_s if ENV["TEST_ENV_NUMBER"].blank?
+  end
+
   attr_reader :feature_flags
 
   # Fix the merging of coverage reports from parallel processes when using
