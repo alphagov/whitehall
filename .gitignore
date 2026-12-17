@@ -5,6 +5,7 @@
 #   git config --global core.excludesfile '~/.gitignore_global'
 .byebug_history
 .idea
+.claude
 /.bundle
 /db/*.sqlite3
 /log/*.log*
