@@ -48,6 +48,21 @@ class Admin::OffsiteLinksControllerTest < ActionController::TestCase
     assert_select "div input[id=offsite_link_title][value='#{@offsite_link.title}']"
   end
 
+  view_test "GET :edit for a non-featured offsite link cancels back to the offsite links tab" do
+    get :edit, params: { world_location_news_id: @world_location_news.slug, id: @offsite_link.id }
+
+    assert_select "a.govuk-link[href=?]", features_admin_world_location_news_path(@world_location_news, anchor: "non_govuk_government_links_tab"), text: "Cancel"
+  end
+
+  view_test "GET :edit for a featured offsite link cancels back to the currently featured tab" do
+    feature_list = create(:feature_list, featurable: @world_location_news, locale: :en)
+    create(:feature, feature_list:, document: nil, offsite_link: @offsite_link)
+
+    get :edit, params: { world_location_news_id: @world_location_news.slug, id: @offsite_link.id }
+
+    assert_select "a.govuk-link[href=?]", features_admin_world_location_news_path(@world_location_news, anchor: "currently_featured_tab"), text: "Cancel"
+  end
+
   test "PUT :update updates current offsite link" do
     form_param = { title: "Updated title" }
 

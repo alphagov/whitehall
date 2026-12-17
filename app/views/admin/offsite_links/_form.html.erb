@@ -86,6 +86,7 @@
   <div class="govuk-button-group">
     <%= render "govuk_publishing_components/components/button", { text: "Save" } %>
 
-    <%= link_to "Cancel", polymorphic_path([:features, :admin, parent], anchor: "non_govuk_government_links_tab"), class: "govuk-link govuk-link--no-visited-state" %>
+    <% cancel_tab = offsite_link.features.any? ? "currently_featured_tab" : "non_govuk_government_links_tab" %>
+    <%= link_to "Cancel", polymorphic_path([:features, :admin, parent], anchor: cancel_tab), class: "govuk-link govuk-link--no-visited-state" %>
   </div>
 <% end %>
