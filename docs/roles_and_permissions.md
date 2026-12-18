@@ -64,6 +64,7 @@
 ### GDS Admin
 
 Everything a GDS Editor can do on editions, organisations and people, plus:
+- `activity#index` (the Activity dashboard, which shows what users have done across Whitehall, and its link in the main navigation)
 - `organisations#new`, `#create`, `#destroy`
 - `governments#*` (except `index`, which any user can see), including `close`
 - `edition_access_limited#*`

@@ -22,6 +22,25 @@ class Admin::BaseControllerTest < ActionController::TestCase
     assert_select ".govuk-service-navigation__item", text: "All users"
   end
 
+  view_test "shows the 'Activity' link after 'All users' to GDS Admins only" do
+    login_as :gds_admin
+    @controller = Admin::DashboardController.new
+
+    get :index
+
+    assert_select ".govuk-service-navigation__item:nth-last-child(1) a[href='/government/admin/activity']", text: "Activity"
+    assert_select ".govuk-service-navigation__item:nth-last-child(2)", text: "All users"
+  end
+
+  view_test "does not show the 'Activity' link to other users" do
+    login_as :gds_editor
+    @controller = Admin::DashboardController.new
+
+    get :index
+
+    assert_select ".govuk-service-navigation__item", text: "Activity", count: 0
+  end
+
   view_test "highlights the 'Dashboard' tab when it is the currently selected tab- Main navigation" do
     login_as :gds_editor
     @controller = Admin::DashboardController.new

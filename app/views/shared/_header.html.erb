@@ -30,6 +30,10 @@
           }]
       end),
     main_nav_item("All users", admin_users_path),
+    *(
+      if user_signed_in? && can?(:view, :activity)
+        [main_nav_item("Activity", admin_activity_path)]
+      end),
   ],
 } %>
 

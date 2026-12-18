@@ -46,6 +46,7 @@ Whitehall::Application.routes.draw do
       end
 
       resources :users, only: %i[index show edit update]
+      get "activity" => "activity#index", as: :activity
 
       scope :republishing do
         root to: "republishing#index", as: :republishing_index, via: :get

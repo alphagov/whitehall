@@ -12,6 +12,10 @@ module Whitehall::Authority::Rules
       actor.gds_admin?
     end
 
+    def can_for_activity?(_action)
+      actor.gds_admin?
+    end
+
     def can_for_retag_content?(_action)
       actor.gds_admin?
     end

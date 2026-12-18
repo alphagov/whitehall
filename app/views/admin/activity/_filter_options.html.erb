@@ -1,0 +1,70 @@
+<div class="app-view-filter govuk-!-margin-right-5 govuk-!-padding-5">
+  <%= form_with url: admin_activity_path, method: :get do %>
+    <%= render "govuk_publishing_components/components/heading", {
+      text: "Filter by",
+      margin_bottom: 4,
+    } %>
+
+    <%= render "govuk_publishing_components/components/input", {
+      label: {
+        text: "User's email address",
+        bold: true,
+      },
+      name: "email",
+      id: "email_filter",
+      value: @email,
+      type: "email",
+      error_message: ("No user found with that email address" if @user_not_found),
+    } %>
+
+    <%= render "govuk_publishing_components/components/select_with_search", {
+      label: "Activity",
+      id: "type_filter",
+      name: "type",
+      heading_size: "s",
+      grouped_options: [
+        ["", [{ text: "All", value: "", selected: @type.nil? }]],
+        *ActivityFeed::TYPE_GROUPS.map do |group, types|
+          [group, types.map { |value, text| { text:, value:, selected: @type == value } }]
+        end,
+      ],
+    } %>
+
+    <%= render "govuk_publishing_components/components/fieldset", {
+      legend_text: "Date",
+      heading_level: 3,
+      heading_size: "s",
+    } do %>
+      <%= render "govuk_publishing_components/components/input", {
+        label: {
+          text: "From",
+          bold: true,
+        },
+        name: "from_date",
+        id: "from_date",
+        value: @from_date,
+        hint: "For example, 23/07/2013",
+        error_message: ("The 'From date' is incorrect. It should be dd/mm/yyyy" if @invalid_dates[:from_date]),
+      } %>
+
+      <%= render "govuk_publishing_components/components/input", {
+        label: {
+          text: "To",
+          bold: true,
+        },
+        name: "to_date",
+        id: "to_date",
+        value: @to_date,
+        hint: "For example, 23/08/2013",
+        error_message: ("The 'To date' is incorrect. It should be dd/mm/yyyy" if @invalid_dates[:to_date]),
+      } %>
+    <% end %>
+
+    <%= render "govuk_publishing_components/components/button", {
+      text: "Search",
+      margin_bottom: 4,
+    } %>
+
+    <p class="govuk-body"><%= link_to "Reset all fields", admin_activity_path, class: "govuk-link" %></p>
+  <% end %>
+</div>

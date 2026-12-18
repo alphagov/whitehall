@@ -12,6 +12,14 @@ class GDSAdminTest < ActiveSupport::TestCase
 
   include AuthorityTestHelper
 
+  test "gds admin can view the activity log" do
+    assert enforcer_for(gds_admin, :activity).can?(:view)
+  end
+
+  test "non gds admin cannot view the activity log" do
+    assert_not enforcer_for(non_gds_admin, :activity).can?(:view)
+  end
+
   test "non gds admin cannot create a new organisation" do
     assert_not enforcer_for(non_gds_admin, Organisation).can?(:create)
   end
