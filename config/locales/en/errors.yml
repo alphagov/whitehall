@@ -27,6 +27,22 @@ en:
               missing_contact_reference: "- \"%{html_attachment_title}\" - embedded Contact (ID %{contact_id}) doesn't exist"
             unpublishing:
               invalid: "has an invalid redirect URL or reason"
+        standard_edition/nation_applicability/england:
+          attributes:
+            alternative_url:
+              format: "%{message}"
+        standard_edition/nation_applicability/scotland:
+          attributes:
+            alternative_url:
+              format: "%{message}"
+        standard_edition/nation_applicability/wales:
+          attributes:
+            alternative_url:
+              format: "%{message}"
+        standard_edition/nation_applicability/northern_ireland:
+          attributes:
+            alternative_url:
+              format: "%{message}"
         nation_inapplicability:
           attributes:
             alternative_url:
