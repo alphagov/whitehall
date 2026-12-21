@@ -561,6 +561,30 @@ class Admin::OrganisationsControllerTest < ActionController::TestCase
     assert_match(/You can feature up to [\d+] pages.*/, response.body)
   end
 
+  view_test "GET :features counts only the documents that can still be featured" do
+    organisation = create(:organisation)
+    feature_list = create(:feature_list, locale: :en, featurable: organisation)
+    featured = create(:published_publication, organisations: [organisation])
+    create(:feature, feature_list:, document: featured.document)
+    create(:published_publication, organisations: [organisation], title: "Unfeatured publication")
+
+    get :features, params: { id: organisation, locale: "en" }
+
+    assert_select "#js-result-count", text: "1 page"
+  end
+
+  view_test "GET :features shows no results when every document is already featured" do
+    organisation = create(:organisation)
+    feature_list = create(:feature_list, locale: :en, featurable: organisation)
+    featured = create(:published_publication, organisations: [organisation])
+    create(:feature, feature_list:, document: featured.document)
+
+    get :features, params: { id: organisation, locale: "en" }
+
+    assert_select "#js-result-count", text: "0 pages"
+    assert_select ".app-view-features-search-results__no_documents", text: /No pages found/
+  end
+
   view_test "GET :features shows actions to users who can edit the organisation" do
     organisation = create(:organisation)
     login_as(:writer, organisation)
