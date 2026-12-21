@@ -26,7 +26,6 @@ class PublicationType
     21 => "<p>Formal decisions by tribunals, regulators or adjudicators (including courts and Secretaries of State).</p>",
     22 => "<p>Regulations imposed by an independent regulatory authority only.</p><p>Do not use for: statutory guidance.</p>",
     23 => "<p>Publishing a formally agreed standard that sets out requirements, specifications, guidelines or patterns that can be consistently applied to products, processes and services within government.</p>",
-    999 => "<p>DO NOT USE. This is a legacy category for content created before sub-types existed.</p>",
     1000 => "<p>DO NOT USE. This is a holding category for content that has been imported automatically.</p>",
   }.to_json.freeze
 
@@ -37,7 +36,7 @@ class PublicationType
   end
 
   def self.ordered_by_prevalence
-    primary + less_common + use_discouraged + migration
+    primary + less_common + use_discouraged
   end
 
   def self.find_by_slug(slug)
@@ -54,10 +53,6 @@ class PublicationType
 
   def self.use_discouraged
     by_prevalence[:discouraged]
-  end
-
-  def self.migration
-    by_prevalence[:migration]
   end
 
   def self.statistical
@@ -96,7 +91,4 @@ class PublicationType
   Correspondence         = create!(id: 8, key: "correspondence", singular_name: "Correspondence", plural_name: "Correspondence", prevalence: :discouraged)
   PromotionalMaterial    = create!(id: 13, key: "promotional", singular_name: "Promotional material", plural_name: "Promotional material", prevalence: :discouraged)
   Regulation             = create!(id: 22, key: "regulation", singular_name: "Regulation", plural_name: "Regulations", prevalence: :discouraged)
-
-  # Temporary to allow migration
-  Unknown                = create!(id: 999, key: "publication", singular_name: "Publication", plural_name: "Publication", prevalence: :migration)
 end

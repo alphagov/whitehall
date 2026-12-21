@@ -23,7 +23,7 @@ module Admin::EditionActionsHelper
       ],
       [
         "Publication sub-types",
-        (PublicationType.ordered_by_prevalence - [PublicationType::Unknown]).map do |sub_type|
+        PublicationType.ordered_by_prevalence.map do |sub_type|
           {
             text: sub_type.singular_name,
             value: sub_type.key,

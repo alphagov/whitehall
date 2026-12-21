@@ -15,14 +15,12 @@ class PublicationTypeTest < ActiveSupport::TestCase
     primary = [stub("primary publication type")]
     less_common = [stub("less_common publication type")]
     use_discouraged = [stub("use_discouraged publication type")]
-    migration = [stub("migration publication type")]
 
     PublicationType.stubs(:primary).returns([primary])
     PublicationType.stubs(:less_common).returns([less_common])
     PublicationType.stubs(:use_discouraged).returns([use_discouraged])
-    PublicationType.stubs(:migration).returns([migration])
 
-    assert_equal [primary, less_common, use_discouraged, migration],
+    assert_equal [primary, less_common, use_discouraged],
                  PublicationType.ordered_by_prevalence
   end
 end

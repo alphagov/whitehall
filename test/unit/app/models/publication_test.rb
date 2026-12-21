@@ -81,11 +81,6 @@ class PublicationTest < ActiveSupport::TestCase
     assert_not publication.valid?
   end
 
-  test 'superseded publications are valid with the "unknown" publication_type' do
-    publication = build(:superseded_publication, publication_type: PublicationType::Unknown)
-    assert publication.valid?
-  end
-
   test ".in_chronological_order returns publications in ascending order of first_published_at" do
     jan = create(:publication, first_published_at: Date.parse("2011-01-01"))
     mar = create(:publication, first_published_at: Date.parse("2011-03-01"))

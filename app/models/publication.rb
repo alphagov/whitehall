@@ -19,7 +19,6 @@ class Publication < Edition
 
   before_validation :set_statistics_announcement
   validates :publication_type_id, presence: true
-  validate :only_publications_allowed_invalid_data_can_be_awaiting_type
   validate :attachment_required_before_moving_out_of_draft
   validate :statistics_announcement_is_matching_type, if: :statistics_announcement
 
@@ -152,12 +151,6 @@ private
   def attachment_required_before_moving_out_of_draft
     if %w[submitted scheduled published].include?(state) && !has_attachments?
       errors.add(:base, "Publications must have either a URL for off-site documents, an attachment or HTML version before being #{current_state}")
-    end
-  end
-
-  def only_publications_allowed_invalid_data_can_be_awaiting_type
-    if !can_have_some_invalid_data? && PublicationType.migration.include?(publication_type)
-      errors.add(:publication_type, "must be changed")
     end
   end
 end

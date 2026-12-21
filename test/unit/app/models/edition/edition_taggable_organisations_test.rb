@@ -33,8 +33,7 @@ class EditionTaggableOrganisationTestForWorldOrganisations < ActiveSupport::Test
 
   test "#can_be_tagged_to_worldwide_taxonomy? is false for other Publication types" do
     other_publication_types = PublicationType.all.reject do |publication_type|
-      [PublicationType::Guidance, PublicationType::Form].include?(publication_type) ||
-        publication_type.prevalence == :migration
+      [PublicationType::Guidance, PublicationType::Form].include?(publication_type)
     end
 
     other_publication_types.each_with_index do |publication_type, index|
