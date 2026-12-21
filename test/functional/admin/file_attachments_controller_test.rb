@@ -140,6 +140,23 @@ class Admin::FileAttachmentsControllerTest < ActionController::TestCase
     assert_equal "whitepaper.pdf", attachment.filename
   end
 
+  view_test "PUT :update with an invalid file keeps the file to replace in the re-rendered form" do
+    attachment = create(:file_attachment, attachable: @edition)
+    old_data = attachment.attachment_data
+
+    put :update,
+        params: {
+          edition_id: @edition,
+          id: attachment,
+          attachment: {
+            attachment_data_attributes: { to_replace_id: old_data.id, file: upload_fixture("dodgy.exe") },
+          },
+        }
+
+    assert_template :edit
+    assert_select "input[type='hidden'][name='attachment[attachment_data_attributes][to_replace_id]'][value='#{old_data.id}']"
+  end
+
   test "PUT :update with a file for a different attachment with the same name results in an error" do
     create(:file_attachment, attachable: @edition)
     another_attachment = create(:csv_attachment, attachable: @edition)

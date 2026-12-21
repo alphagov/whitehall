@@ -5,8 +5,11 @@
 %>
 
 <%= form.fields_for(:attachment_data, include_id: false) do |attachment_data_fields| %>
-  <% if attachment_data_fields.object.filename %>
+  <% if attachment_data_fields.object.to_replace_id.present? || attachment_data_fields.object.persisted? %>
     <%= hidden_field_tag "#{name}[attachment_data_attributes][to_replace_id]", attachment_data_fields.object.to_replace_id || attachment_data_fields.object.id %>
+  <% end %>
+
+  <% if attachment_data_fields.object.filename %>
     <p class="govuk-body">Current file: <%= link_to_attachment_data(attachment_data_fields.object) %></p>
   <% end %>
 
