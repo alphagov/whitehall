@@ -464,6 +464,7 @@ GEM
     mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -475,7 +476,7 @@ GEM
       ruby2_keywords (>= 0.0.5)
     msgpack (1.8.7)
     multi_json (1.21.2)
-    multi_test (1.1.0)
+    multi_test (2.0.0)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
     mysql2 (0.5.6)
@@ -493,6 +494,9 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.5)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
@@ -1044,7 +1048,7 @@ DEPENDENCIES
   minitest-mock
   minitest-stub-const
   mocha
-  multi_test (~> 1.1)
+  multi_test (~> 2.0)
   mysql2
   nokogiri
   pdf-reader
