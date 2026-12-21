@@ -13,9 +13,9 @@
     <%= table(nil, live) %>
   </div>
 <% else %>
-  <p class="govuk-body">
-    There are currently no featured pages.
-  </p>
+  <%= render "govuk_publishing_components/components/inset_text", {
+    text: "There are currently no featured pages.",
+  } %>
 <% end %>
 
 <% if remaining.present? %>
