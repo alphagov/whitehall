@@ -23,11 +23,14 @@
 <%= render "govuk_publishing_components/components/heading", {
   text: @locale.english? ? "Featured" : "Featured (#{@locale.native_language_name})",
   font_size: "l",
+  margin_bottom: 4,
 } %>
 
-<%= render "govuk_publishing_components/components/inset_text", {
-  text: "You can feature up to #{@edition.featured_documents_display_limit} items. These can be child pages, other GOV.UK pages or from external sites.",
-} %>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <p class="govuk-body govuk-!-margin-bottom-8">You can feature up to <%= @edition.featured_documents_display_limit %> items. These can be published child pages, other GOV.UK pages or external site links.</p>
+  </div>
+</div>
 
 <%= render "govuk_publishing_components/components/tabs", {
   disable_ga4: true,
