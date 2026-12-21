@@ -22,7 +22,7 @@ private
 
     return if parent_edition.pre_publication?
 
-    errors.add(:parent_edition_id, "must be in a draft state in order to create a child page")
+    errors.add(:parent_edition_id, "You must create a draft parent page before creating child pages.")
   end
 
   def only_descended_from_one_parent

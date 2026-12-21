@@ -83,7 +83,7 @@ module DocumentTypesConcern
       "mini_site_landing" => {
         "klass" => StandardEdition,
         "hint_text" => ConfigurableDocumentType.find("mini_site_landing").description,
-        "label" => ConfigurableDocumentType.find("mini_site_landing").label,
+        "label" => ConfigurableDocumentType.find("mini_site_landing").new_document_label,
         "configurable_document_type" => "mini_site_landing",
         "redirect" => new_admin_standard_edition_path(configurable_document_type: "mini_site_landing"),
         "requires_feature_flag" => :mini_sites,

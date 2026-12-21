@@ -73,6 +73,7 @@ class ConfigurableDocumentType
   def initialize(type)
     @key = type["key"]
     @title = type["title"]
+    @new_document_label = type["new_document_label"]
     @description = type["description"]
     @forms = type["forms"] || {}
     @presenters = type["presenters"] || {}
@@ -82,6 +83,10 @@ class ConfigurableDocumentType
 
   def label
     @title
+  end
+
+  def new_document_label
+    @new_document_label || label
   end
 
   def properties

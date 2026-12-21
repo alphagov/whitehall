@@ -1041,6 +1041,11 @@ class EditionTest < ActiveSupport::TestCase
     assert_equal [], publication.invalid_tab_messages
   end
 
+  test "non-standard editions cannot be converted into another document type" do
+    publication = create(:publication)
+    assert_not publication.can_be_converted_to_another_type?
+  end
+
   def decoded_token_payload(token)
     payload, _header = JWT.decode(
       token,

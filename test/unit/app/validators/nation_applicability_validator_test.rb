@@ -143,4 +143,25 @@ class NationApplicabilityValidatorTest < ActiveSupport::TestCase
     assert_includes block_content.errors[:nation_applicability], "- you cannot select all UK nations and also exclude nations"
     assert_not_empty block_content.errors[:"nation_applicability.wales.alternative_url"]
   end
+
+  test "uses the correct nation demonym in an invalid URL error message" do
+    block_content = NationApplicabilityValidatorTestClass.new
+    block_content.nation_applicability = {
+      "selected" => %w[england wales scotland northern_ireland],
+      "wales" => { "alternative_url" => "not-a-url" },
+      "scotland" => { "alternative_url" => "not-a-url" },
+      "england" => { "alternative_url" => "not-a-url" },
+      "northern_ireland" => { "alternative_url" => "not-a-url" },
+    }
+
+    @validator.validate(block_content)
+
+    assert_equal ["Enter a valid URL for corresponding Welsh content, starting with http:// or https://"], block_content.errors[:"nation_applicability.wales.alternative_url"]
+
+    assert_equal ["Enter a valid URL for corresponding English content, starting with http:// or https://"], block_content.errors[:"nation_applicability.england.alternative_url"]
+
+    assert_equal ["Enter a valid URL for corresponding Scottish content, starting with http:// or https://"], block_content.errors[:"nation_applicability.scotland.alternative_url"]
+
+    assert_equal ["Enter a valid URL for corresponding Northern Irish content, starting with http:// or https://"], block_content.errors[:"nation_applicability.northern_ireland.alternative_url"]
+  end
 end

@@ -33,7 +33,7 @@ Then(/^I should see a banner that displays the current parent edition$/) do
 end
 
 And(/^I should see an error message describing the corrupt parent edition ID$/) do
-  expect(page).to have_content("Parent edition must correspond to an existing StandardEdition")
+  expect(page).to have_content("A child page must have a parent page")
 end
 
 When(/^I view the summary page of a child document of that edition$/) do

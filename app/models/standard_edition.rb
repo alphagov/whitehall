@@ -153,6 +153,12 @@ class StandardEdition < Edition
     required_field_paths.include?(ConfigurableContentBlocks::Path.new("world_location_ids"))
   end
 
+  def can_be_converted_to_another_type?
+    return false if ConfigurableDocumentType.convertible_from(configurable_document_type).blank?
+
+    is_in_valid_state_for_type_conversion?
+  end
+
   def is_in_valid_state_for_type_conversion?
     %w[draft submitted rejected].include?(state)
   end

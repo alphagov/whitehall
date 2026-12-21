@@ -31,6 +31,15 @@ class UriValidatorTest < ActiveSupport::TestCase
     assert_equal ["is not a valid URI. Make sure it starts with http(s)"], feature_link.errors[:url]
   end
 
+  test "non-http(s) URL error messages use the optional error message if present" do
+    uri_validator = UriValidator.new(attributes: [:url], message: "This is the custom error message")
+    feature_link =  PromotionalFeatureLink.new(url: "www.example.com")
+
+    uri_validator.validate(feature_link)
+
+    assert_equal ["This is the custom error message"], feature_link.errors[:url]
+  end
+
   test "invalid urls get an error if they aren't https/http and are poorly formatted" do
     feature_link = validate(PromotionalFeatureLink.new(url: "mailto://example.com"))
     assert_equal ["is not a valid URI."], feature_link.errors[:url]

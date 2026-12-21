@@ -4,6 +4,12 @@ class NationApplicabilityValidator < ActiveModel::Validator
   ALL_NATIONS = "all".freeze
   NATIONS = %w[england scotland wales northern_ireland].freeze
   VALID_VALUES = ([ALL_NATIONS] + NATIONS).freeze
+  NATION_DEMONYMS = {
+    "england" => "English",
+    "scotland" => "Scottish",
+    "wales" => "Welsh",
+    "northern_ireland" => "Northern Irish",
+  }.freeze
 
   def initialize(opts = {})
     @attributes = opts[:attributes]
@@ -54,7 +60,13 @@ private
       next if url.blank?
 
       attribute = :"#{attribute_name}.#{entry['nation']}.alternative_url"
-      UriValidator.new(attributes: [attribute]).validate_each(record, attribute, url)
+      message = build_error_message(entry["nation"])
+
+      UriValidator.new(attributes: [attribute], message:).validate_each(record, attribute, url)
     end
+  end
+
+  def build_error_message(nation)
+    "Enter a valid URL for corresponding #{NATION_DEMONYMS[nation]} content, starting with http:// or https://"
   end
 end

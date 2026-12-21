@@ -1,6 +1,7 @@
 {
   "key": "mini_site_landing",
-  "title": "Mini site",
+  "title": "Mini site landing",
+  "new_document_label": "Mini site",
   "description": "Use this to create a mini site landing page with optional child pages.",
   "forms": {
     "documents": {
@@ -33,6 +34,7 @@
           "block": "default_checkboxes",
           "attribute_path": ["block_content", "nation_applicability"],
           "translatable": false,
+          "required": true,
           "items": [
             {
               "label": "Applies to all UK nations",
@@ -208,7 +210,7 @@
     },
     "validations": {
       "presence": {
-        "attributes": ["body"]
+        "attributes": ["body", "nation_applicability"]
       },
       "length": {
         "attributes": ["body"],

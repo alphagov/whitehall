@@ -441,4 +441,25 @@ class ConfigurableDocumentTypeTest < ActiveSupport::TestCase
 
     assert_not document_type.allows_child_document_type?("some_other_type")
   end
+
+  test "#new_document_label returns the new_document_label attribute if present" do
+    type_config = build_configurable_document_type("test_type", {
+      "title" => "Test Type Title",
+      "new_document_label" => "Test Type on new document screen",
+    })
+    ConfigurableDocumentType.setup_test_types(type_config)
+    document_type = ConfigurableDocumentType.find("test_type")
+
+    assert_equal "Test Type on new document screen", document_type.new_document_label
+  end
+
+  test "#new_document_label returns the title attribute gif new_document_label absent" do
+    type_config = build_configurable_document_type("test_type", {
+      "title" => "Test Type Title",
+    })
+    ConfigurableDocumentType.setup_test_types(type_config)
+    document_type = ConfigurableDocumentType.find("test_type")
+
+    assert_equal "Test Type Title", document_type.new_document_label
+  end
 end

@@ -18,7 +18,11 @@ class UriValidator < ActiveModel::EachValidator
     if uri.blank?
       record.errors.add(attribute, failure_message)
     elsif allowed_protocols.exclude?(uri.scheme)
-      record.errors.add(attribute, "is not a valid URI. Make sure it starts with http(s)")
+      if options[:message].present?
+        record.errors.add(attribute, options[:message])
+      else
+        record.errors.add(attribute, "is not a valid URI. Make sure it starts with http(s)")
+      end
     end
   rescue URI::Error
     record.errors.add(attribute, failure_message)

@@ -277,9 +277,9 @@ module Admin::EditionsHelper
 
     case edition.configurable_document_type
     when "mini_site_landing"
-      "Access limits only applies to this page. Set access separately for each child page"
+      "Access limits only apply to this page. Set access separately for each child page"
     when "mini_site_child"
-      "Access limits only applies to this page. Set access separately for other mini site pages"
+      "Access limits only apply to this page. Set access separately for other mini site pages"
     end
   end
 end
