@@ -24,6 +24,13 @@ class WhitehallTest < ActiveSupport::TestCase
     ENV["TEST_ENV_NUMBER"] = before
   end
 
+  test "Whitehall.uploads_root segregates per parallel test worker" do
+    worker = ActiveSupport::TestCase.parallel_worker_id
+    skip "not running in a parallel test worker" if worker.nil?
+
+    assert_equal Rails.root.join("tmp/test/env_#{worker}").to_s, Whitehall.uploads_root
+  end
+
   test "Whitehall.image_kinds is populated with defaults from config" do
     assert_pattern do
       Whitehall.image_kinds["default"] => {
