@@ -1,8 +1,9 @@
 <% read_only ||= false %>
+<% total_count = featurable_editions_total_count(paginator, featurable_editions) %>
 
-<p id="js-result-count" class="govuk-heading-s govuk-!-margin-bottom-3"><%= pluralize(number_with_delimiter(paginator.total_count), "page") %></p>
+<p id="js-result-count" class="govuk-heading-s govuk-!-margin-bottom-3"><%= pluralize(number_with_delimiter(total_count), "page") %></p>
 
-<% if paginator.blank? %>
+<% if total_count.zero? %>
   <div class="govuk-body app-view-features-search-results__no_documents">
     No pages found
   </div>

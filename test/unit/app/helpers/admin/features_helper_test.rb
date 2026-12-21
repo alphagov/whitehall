@@ -119,4 +119,26 @@ class Admin::FeaturesHelperTest < ActionView::TestCase
       assert_equal with_locale(:de) { unfeatured_edition.title }, featurable_editions_for_feature_list.first.title
     end
   end
+
+  context "#featurable_editions_total_count" do
+    test "returns the number of featurable editions when all results fit on one page" do
+      paginator = stub(total_pages: 1, total_count: 3)
+      featurable_editions = [build(:edition), build(:edition)]
+
+      assert_equal 2, featurable_editions_total_count(paginator, featurable_editions)
+    end
+
+    test "returns zero when every result on the only page is already featured" do
+      paginator = stub(total_pages: 1, total_count: 1)
+
+      assert_equal 0, featurable_editions_total_count(paginator, [])
+    end
+
+    test "returns the paginator's total count when results span several pages" do
+      paginator = stub(total_pages: 2, total_count: 20)
+      featurable_editions = [build(:edition)]
+
+      assert_equal 20, featurable_editions_total_count(paginator, featurable_editions)
+    end
+  end
 end
