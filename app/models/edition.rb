@@ -469,6 +469,10 @@ class Edition < ApplicationRecord
     []
   end
 
+  def can_be_converted_to_another_type?
+    false
+  end
+
 private
 
   def date_for_government

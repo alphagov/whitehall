@@ -1187,4 +1187,45 @@ class StandardEditionTest < ActiveSupport::TestCase
       assert_includes @edition.invalid_tab_messages, "Extra tab is invalid"
     end
   end
+
+  describe "#can_be_converted_to_another_type?" do
+    context "when there are no other types it can be converted to" do
+      it "returns false when there are no other types it can be converted to" do
+        ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+
+        ConfigurableDocumentType.stub(:convertible_from, nil) do
+          edition = create(:draft_standard_edition)
+          assert_not edition.can_be_converted_to_another_type?
+        end
+      end
+    end
+
+    context "when there are other types it can be converted to" do
+      it "returns true when the edition is in an allowed state" do
+        ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+
+        other_doc_types = [
+          ConfigurableDocumentType.find("test_type"),
+        ]
+
+        ConfigurableDocumentType.stub(:convertible_from, other_doc_types) do
+          edition = create(:draft_standard_edition)
+          assert edition.can_be_converted_to_another_type?
+        end
+      end
+    end
+
+    it "returns false when the edition is in a disallowed state" do
+      ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+
+      other_doc_types = [
+        ConfigurableDocumentType.find("test_type"),
+      ]
+
+      ConfigurableDocumentType.stub(:convertible_from, other_doc_types) do
+        edition = create(:published_standard_edition)
+        assert_not edition.can_be_converted_to_another_type?
+      end
+    end
+  end
 end
