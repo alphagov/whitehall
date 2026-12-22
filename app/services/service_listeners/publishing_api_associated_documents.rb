@@ -175,21 +175,31 @@ module ServiceListeners
       edition.deleted_associated_documents
     end
 
+    # An attachment only exists in its own locale, which needn't be one of the
+    # edition's translations. Anything else is removed from each translation.
+    def locales_to_remove(document)
+      if document.is_a?(Attachment)
+        [locale_for_document(document).to_s]
+      else
+        edition.translations.map { |translation| translation.locale.to_s }
+      end
+    end
+
     def do_publish(update_type)
-      edition.translations.each do |translation|
-        documents_to_remove.each do |document|
+      documents_to_remove.each do |document|
+        locales_to_remove(document).each do |locale|
           if document.respond_to?(:base_path) && document.base_path.present?
             PublishingApiRedirectJob.new.perform(
               document.content_id,
               edition.public_path,
-              translation.locale.to_s,
+              locale,
             )
           else
             PublishingApiGoneJob.new.perform(
               document.content_id,
               nil,
               nil,
-              translation.locale.to_s,
+              locale,
             )
           end
         end

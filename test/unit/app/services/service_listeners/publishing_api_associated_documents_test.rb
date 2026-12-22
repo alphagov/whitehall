@@ -205,6 +205,34 @@ module ServiceListeners
         call(new_edition)
       end
 
+      test "with a deleted html attachment in a locale the edition isn't translated into it redirects the attachment in its own locale" do
+        publication = create(:published_publication)
+
+        deleted_attachment = create(:html_attachment, locale: "ar")
+
+        edition = publication.create_draft(create(:writer))
+        edition.attachments = [deleted_attachment]
+        edition.minor_change = true
+        edition.submit!
+        edition.publish!
+
+        new_edition = publication.create_draft(create(:writer))
+        deleted_attachment.destroy!
+        new_edition.attachments = [deleted_attachment]
+        new_edition.minor_change = true
+
+        new_edition.submit!
+        new_edition.publish!
+
+        PublishingApiRedirectJob.any_instance.expects(:perform).with(
+          deleted_attachment.content_id,
+          new_edition.base_path,
+          "ar",
+        )
+
+        call(new_edition)
+      end
+
       test "with a page with a translation both the page and its translation are published" do
         worldwide_organisation = create(:worldwide_organisation, :with_translated_page, translated_into: :fr)
         page = worldwide_organisation.pages.first
