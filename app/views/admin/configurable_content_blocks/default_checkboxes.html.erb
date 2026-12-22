@@ -1,3 +1,5 @@
+<%= hidden_field_tag "#{block.selected_path.form_control_name}[]", "" %>
+
 <%= render "govuk_publishing_components/components/checkboxes", {
   name: "#{block.selected_path.form_control_name}[]",
   id: block.selected_path.form_control_id,

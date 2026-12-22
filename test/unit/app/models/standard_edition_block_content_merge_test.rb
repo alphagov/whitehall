@@ -17,6 +17,7 @@ class StandardEditionBlockContentMergeTest < ActiveSupport::TestCase
             "test_attribute" => { "type" => "string" },
             "body" => { "type" => "string" },
             "count" => { "type" => "integer" },
+            "nation_applicability" => { "type" => "object" },
           },
         },
       },
@@ -30,6 +31,7 @@ class StandardEditionBlockContentMergeTest < ActiveSupport::TestCase
         "test_attribute" => "Hello",
         "body" => "# Heading",
         "some_old_field" => "this should be deleted", # invalid per schema
+        "nation_applicability" => { "selected" => %w[all] },
       },
     )
   end
@@ -177,5 +179,29 @@ class StandardEditionBlockContentMergeTest < ActiveSupport::TestCase
     assert_nil bc["unknown"]
     assert_nil bc["invalid_nested"]
     assert_nil bc["not_in_schema"]
+  end
+
+  test "checkboxes: an empty selection replaces the stored selection" do
+    @edition.update!(block_content: { "nation_applicability" => { "selected" => [] } })
+
+    assert_equal [], @edition.reload.block_content["nation_applicability"]["selected"]
+  end
+
+  test "checkboxes: blank strings are ignored and not persisted" do
+    @edition.update!(block_content: { "nation_applicability" => { "selected" => ["foo", ""] } })
+
+    assert_equal %w[foo], @edition.reload.block_content["nation_applicability"]["selected"]
+  end
+
+  test "checkboxes: a missing selection keeps the existing selection" do
+    @edition.update!(block_content: { "nation_applicability" => {} })
+
+    assert_equal %w[all], @edition.reload.block_content["nation_applicability"]["selected"]
+  end
+
+  test "checkboxes: a blank selection actually selects nothing" do
+    @edition.update!(block_content: { "nation_applicability" => { "selected" => [] } })
+
+    assert_equal [], @edition.reload.block_content["nation_applicability"]["selected"]
   end
 end
