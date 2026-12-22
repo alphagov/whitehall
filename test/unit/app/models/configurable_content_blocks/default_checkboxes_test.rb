@@ -67,6 +67,13 @@ class ConfigurableContentBlocks::DefaultCheckboxesRenderingTest < ActionView::Te
     assert_dom "input[type=checkbox][value='three']:not(#edition_choices)"
   end
 
+  test "it renders a hidden input to ensure that an empty array is submitted when no checkboxes are checked" do
+    render @block
+    name = "edition[block_content][choices][selected][]"
+
+    assert_dom "input[type=hidden][name='#{name}'][value='']"
+  end
+
   test "it renders the required label" do
     render @block
 
