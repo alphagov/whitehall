@@ -2407,7 +2407,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     view_test "GET :show warns that the parent must be published first when the parent is not published" do
       get :show, params: { id: child_edition }
 
-      assert_select ".app-view-summary__sidebar-notices", /You need to publish the parent test type before you can publish this page./
+      assert_select ".app-view-summary__sidebar-notices", /You need to publish the test type before you can publish this child page./
     end
 
     view_test "GET :show warns that the parent must be unwithdrawn first when the parent is withdrawn" do
@@ -2415,7 +2415,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
       get :show, params: { id: child_edition }
 
-      assert_select ".app-view-summary__sidebar-notices", /You need to unwithdraw the parent test type before you can publish this page./
+      assert_select ".app-view-summary__sidebar-notices", /You need to unwithdraw the test type before you can publish this child page./
 
       refute_select ".govuk-button", text: "Force publish"
     end
@@ -2429,7 +2429,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
         get :show, params: { id: child_edition }
 
-        assert_select ".app-view-summary__sidebar-notices", /You need to unwithdraw the parent test type before you can publish this page./
+        assert_select ".app-view-summary__sidebar-notices", /You need to unwithdraw the test type before you can publish this child page./
 
         refute_select '.govuk-button[type="submit"]', text: "Schedule"
       end
@@ -2440,7 +2440,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
         get :show, params: { id: child_edition }
 
-        refute_select ".app-view-summary__sidebar-notices", text: /You need to unwithdraw the parent test type before you can publish this page./
+        refute_select ".app-view-summary__sidebar-notices", text: /You need to unwithdraw the test type before you can publish this child page./
 
         assert_select '.govuk-button[type="submit"]', text: "Schedule"
       end
@@ -2450,7 +2450,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
         get :show, params: { id: child_edition }
 
-        refute_select ".app-view-summary__sidebar-notices", text: /You need to publish the parent/
+        refute_select ".app-view-summary__sidebar-notices", text: /You need to publish the/
 
         assert_select ".govuk-button", text: "Publish"
       end
