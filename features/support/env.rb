@@ -4,10 +4,12 @@
 # instead of editing this one. Cucumber will automatically load all features/**/*.rb
 # files.
 
-require "simplecov"
-SimpleCov.start "rails"
-SimpleCov.command_name "Cucumber"
-SimpleCov.merge_timeout 3600
+if ENV["COVERAGE"]
+  require "simplecov"
+  SimpleCov.start "rails"
+  SimpleCov.command_name "Cucumber"
+  SimpleCov.merge_timeout 3600
+end
 
 require "cucumber/rails"
 
