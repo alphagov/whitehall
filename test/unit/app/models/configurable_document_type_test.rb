@@ -279,6 +279,96 @@ class ConfigurableDocumentTypeTest < ActiveSupport::TestCase
     assert_equal [], document_type.dynamic_tabs
   end
 
+  test "#hardcoded_tabs returns forms declaring a hardcoded_tab, in the order they are defined" do
+    configurable_document_type = build_configurable_document_type(
+      "test_type",
+      {
+        "forms" => {
+          "documents" => {
+            "fields" => {
+              "body" => { "title" => "Body", "block" => "govspeak" },
+            },
+          },
+          "images" => { "hardcoded_tab" => "images" },
+          "social_media_accounts" => {
+            "label" => "Social media accounts",
+            "dynamic" => true,
+            "fields" => {
+              "social_media_links" => { "title" => "Social media links", "block" => "default_string" },
+            },
+          },
+          "child_pages" => { "hardcoded_tab" => "child_pages" },
+        },
+      },
+    )
+    ConfigurableDocumentType.setup_test_types(configurable_document_type)
+    document_type = ConfigurableDocumentType.find("test_type")
+
+    assert_equal [
+      { "id" => "images", "hardcoded_tab" => "images" },
+      { "id" => "child_pages", "hardcoded_tab" => "child_pages" },
+    ], document_type.hardcoded_tabs
+  end
+
+  test "#ordered_tabs returns dynamic and hardcoded tabs in the order they are defined" do
+    configurable_document_type = build_configurable_document_type(
+      "test_type",
+      {
+        "forms" => {
+          "documents" => {
+            "fields" => {
+              "body" => { "title" => "Body", "block" => "govspeak" },
+            },
+          },
+          "child_pages" => { "hardcoded_tab" => "child_pages" },
+          "social_media_accounts" => {
+            "label" => "Social media accounts",
+            "dynamic" => true,
+            "fields" => {
+              "social_media_links" => { "title" => "Social media links", "block" => "default_string" },
+            },
+          },
+          "images" => { "hardcoded_tab" => "images" },
+        },
+      },
+    )
+    ConfigurableDocumentType.setup_test_types(configurable_document_type)
+    document_type = ConfigurableDocumentType.find("test_type")
+
+    assert_equal [
+      { "id" => "child_pages", "hardcoded_tab" => "child_pages" },
+      { "id" => "social_media_accounts", "label" => "Social media accounts" },
+      { "id" => "images", "hardcoded_tab" => "images" },
+    ], document_type.ordered_tabs
+  end
+
+  test "mini site landing tabs are ordered as child pages, navigation, featured, images, then social media" do
+    type_config = JSON.parse(File.read(Rails.root.join("app/models/configurable_document_types/mini_site_landing.json")))
+
+    assert_equal %w[child_pages navigation features images social_media_accounts], ConfigurableDocumentType.new(type_config).ordered_tabs.pluck("id")
+  end
+
+  test "#form_keys and #form exclude hardcoded tabs, as they have no fields" do
+    configurable_document_type = build_configurable_document_type(
+      "test_type",
+      {
+        "forms" => {
+          "documents" => {
+            "fields" => {
+              "body" => { "title" => "Body", "block" => "govspeak" },
+            },
+          },
+          "images" => { "hardcoded_tab" => "images" },
+        },
+      },
+    )
+    ConfigurableDocumentType.setup_test_types(configurable_document_type)
+    document_type = ConfigurableDocumentType.find("test_type")
+
+    assert_equal %w[documents], document_type.form_keys
+    assert_equal %w[field_attribute body], document_type.form["fields"].keys
+  end
+
   test "#schema_for_fields returns only the specified fields attributes and validations" do
     configurable_document_type = build_configurable_document_type(
       "test_type",

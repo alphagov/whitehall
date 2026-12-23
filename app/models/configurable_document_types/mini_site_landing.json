@@ -92,6 +92,18 @@
         }
       }
     },
+    "child_pages": {
+      "hardcoded_tab": "child_pages"
+    },
+    "navigation": {
+      "hardcoded_tab": "navigation"
+    },
+    "features": {
+      "hardcoded_tab": "features"
+    },
+    "images": {
+      "hardcoded_tab": "images"
+    },
     "social_media_accounts": {
       "dynamic": true,
       "label": "Social media accounts",

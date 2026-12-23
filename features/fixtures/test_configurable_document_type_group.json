@@ -14,6 +14,12 @@
             "translatable": true
           }
         }
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {
@@ -74,6 +80,12 @@
             "translatable": true
           }
         }
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {
@@ -150,6 +162,15 @@
             }
           }
         }
+      },
+      "child_pages": {
+        "hardcoded_tab": "child_pages"
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {

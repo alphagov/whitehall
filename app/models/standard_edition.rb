@@ -83,7 +83,7 @@ class StandardEdition < Edition
   end
 
   def allows_lead_image?
-    type_instance.form("images").present?
+    type_instance.form_keys.include?("images")
   end
 
   def allows_image_attachments?

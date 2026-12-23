@@ -40,6 +40,28 @@ These are the settings available for configurable document types.
 | requires_parent              | N        | Whether documents of this type can only be created as a child of another document. Defaults to false.                                                                                                                                                                   |
 | navigation_enabled           | Y        | Whether the navigation tab and routes are available for this document type.  Allows users to add a navigation and associated items when `true`                                                                                                                          | 
 
+### Tabs
+
+The tabs shown for a standard edition come entirely from `forms`, in the order they are defined, after the always-first "Document" tab (the `documents` form). A form is one of:
+
+- a form with `fields`, which is rendered inline. Add `"dynamic": true` and a `label` to give it its own tab.
+- a hardcoded tab, declared with `"hardcoded_tab"` instead of `fields`. The tab's UI is owned by an existing controller. The allowed values are `attachments`, `child_pages`, `features`, `images` and `navigation`. Hardcoded tabs have no fields, so they are never rendered or validated as a form (each controller owns its own validation).
+
+For example, this gives the tabs Document | Child pages | Navigation | Featured | Images | Social media accounts:
+
+```json
+"forms": {
+  "documents": { "fields": {} },
+  "child_pages": { "hardcoded_tab": "child_pages" },
+  "navigation": { "hardcoded_tab": "navigation" },
+  "features": { "hardcoded_tab": "features" },
+  "images": { "hardcoded_tab": "images" },
+  "social_media_accounts": { "dynamic": true, "label": "Social media accounts", "fields": {} }
+}
+```
+
+Declaring a hardcoded tab only adds the tab to the navigation. The corresponding `settings` (e.g. `images`, `features`, `navigation_enabled`, `allowed_child_document_types`) must still be configured for the feature to work.
+
 ## Content Blocks
 
 Each attribute in `schema.attributes` holds the data type for its corresponding content block. The block's `type` is used for automatic type casting in the [block content model](../app/models/standard_edition/block_content.rb).
@@ -98,7 +120,7 @@ The default object block is a recursive block type, as it can contain other **ob
 }
 ```
 The rendering process would be as follows:
-- Renders a tab view, whose rendering is typically controller by some config-driven setting, or is always rendered, such as the edition "Documents" tab.
+- Renders a tab view, which is either a dynamic tab, a hardcoded tab (see [Tabs](#tabs)), or the always-rendered edition "Documents" tab.
 - Renders a `DefaultObject` block using the `_default_object.html.erb` partial. We pass in the `forms.form_corresponding_to_a_tab` schema.
 - Loops through the `fields` properties:
   - Renders `leaf_property_one` which is a `Govspeak` block (using the `_govspeak.html.erb` partial)

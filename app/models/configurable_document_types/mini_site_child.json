@@ -31,6 +31,9 @@
           "inherit_from_parent": true
         }
       }
+    },
+    "images": {
+      "hardcoded_tab": "images"
     }
   },
   "schema": {

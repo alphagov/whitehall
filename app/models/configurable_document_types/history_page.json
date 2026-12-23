@@ -21,6 +21,9 @@
           "translatable": true
         }
       }
+    },
+    "images": {
+      "hardcoded_tab": "images"
     }
   },
   "schema": {
