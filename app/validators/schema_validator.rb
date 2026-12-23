@@ -84,6 +84,8 @@ private
   def required_form_fields
     required_paths = []
     (@document["forms"] || [])&.keys&.flat_map do |key|
+      next [] if @document.dig("forms", key, "hardcoded_tab") # hardcoded tabs have no fields
+
       obj_dig(@document, "fields", ["forms", key]) do |parent_obj, path|
         if parent_obj.present? && parent_obj["required"]
           required_paths << path.last
@@ -94,7 +96,11 @@ private
   end
 
   def form_fields
-    (@document["forms"] || [])&.keys&.flat_map { |key| obj_dig(@document, "fields", ["forms", key]) }
+    (@document["forms"] || [])&.keys&.flat_map do |key|
+      next [] if @document.dig("forms", key, "hardcoded_tab") # hardcoded tabs have no fields
+
+      obj_dig(@document, "fields", ["forms", key])
+    end
   end
 
   def obj_dig(obj, attr, keys, &visitor)
