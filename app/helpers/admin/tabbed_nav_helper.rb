@@ -180,7 +180,7 @@ module Admin::TabbedNavHelper
   def social_media_nav_items(edition, current_path)
     [
       {
-        label: "Social media accounts",
+        label: "Social media",
         href: admin_edition_social_media_accounts_path(edition),
         current: current_path == admin_edition_social_media_accounts_path(edition),
       },

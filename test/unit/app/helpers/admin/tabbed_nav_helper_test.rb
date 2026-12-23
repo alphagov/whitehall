@@ -416,7 +416,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
         current: false,
       },
       {
-        label: "Social media accounts",
+        label: "Social media",
         href: admin_edition_social_media_accounts_path(edition),
         current: false,
       },

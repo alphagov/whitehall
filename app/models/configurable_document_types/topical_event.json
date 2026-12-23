@@ -35,7 +35,7 @@
     },
     "social_media_accounts": {
       "dynamic": true,
-      "label": "Social media accounts",
+      "label": "Social media",
       "fields": {
         "social_media_links": {
           "title": "Social media accounts",
