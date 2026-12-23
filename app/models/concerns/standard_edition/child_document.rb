@@ -79,8 +79,8 @@ private
   def issues_with_parent_preventing_publishing
     return [] if parent_edition.blank?
 
-    return ["You need to unwithdraw the parent #{parent_edition.format_name} before you can publish this page."] if parent_edition.document.withdrawn_edition.present?
-    return ["You need to publish the parent #{parent_edition.format_name} before you can publish this page."] unless parent_publication_requirement_met?
+    return ["You need to unwithdraw the #{parent_edition.format_name} before you can publish this child page."] if parent_edition.document.withdrawn_edition.present?
+    return ["You need to publish the #{parent_edition.format_name} before you can publish this child page."] unless parent_publication_requirement_met?
 
     []
   end
