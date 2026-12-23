@@ -276,8 +276,7 @@
       },
       "additionalProperties": {
         "type": "object",
-        "required": ["fields"],
-        "description": "Definition of a group of form fields to group.",
+        "description": "Definition of a group of form fields to group, or a hardcoded tab.",
         "properties": {
           "dynamic": {
             "type": "boolean",
@@ -295,8 +294,23 @@
                 "$ref": "#/$defs/form_field"
               }
             }
+          },
+          "hardcoded_tab": {
+            "type": "string",
+            "description": "Declares a tab whose UI is owned by an existing controller, rather than being rendered from fields. Mutually exclusive with fields. The position of the form in the config determines the position of the tab.",
+            "enum": [
+              "attachments",
+              "child_pages",
+              "features",
+              "images",
+              "navigation"
+            ]
           }
-        }
+        },
+        "oneOf": [
+          { "required": ["fields"] },
+          { "required": ["hardcoded_tab"] }
+        ]
       }
     },
     "presenters": {
@@ -475,10 +489,6 @@
           "type": "boolean",
           "description": "Whether history mode is enabled for this document type. This controls whether the document can be marked as political."
         },
-        "file_attachments_enabled": {
-          "type": "boolean",
-          "description": "Whether file attachments are allowed for this document type. When enabled, it renders the Attachments tab."
-        },
         "navigation_enabled": {
           "type": "boolean",
           "description": "Whether the navigation tab and routes are available for this document type.  When enabled, it renders the Navigation tab and allows users to add a navigation and associated items."
@@ -549,7 +559,6 @@
         "organisations",
         "backdating_enabled",
         "history_mode_enabled",
-        "file_attachments_enabled",
         "taxon",
         "translations_enabled"
       ]

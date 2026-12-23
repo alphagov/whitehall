@@ -202,7 +202,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for other persisted edition types with no attachments or images" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true, "images" => { "enabled" => true } } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
 
     %i[detailed_guide publication standard_edition].each do |type|
       if type == :corporate_information_page
@@ -235,7 +235,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for standard editions with features enabled" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "features" => { "enabled" => true } } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "features" => { "enabled" => true } }, "forms" => { "features" => { "hardcoded_tab" => "features" } } }))
 
     edition = build_stubbed(:standard_edition, primary_locale: "cy")
 
@@ -256,7 +256,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for other persisted edition types with attachments and images" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true, "images" => { "enabled" => true } } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
 
     %i[detailed_guide publication standard_edition].each do |type|
       if type == :corporate_information_page
@@ -416,7 +416,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
         current: false,
       },
       {
-        label: "Social media accounts",
+        label: "Social media",
         href: admin_edition_social_media_accounts_path(edition),
         current: false,
       },
@@ -434,6 +434,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
             "body" => { "title" => "Body", "block" => "govspeak" },
           },
         },
+        "images" => { "hardcoded_tab" => "images" },
         "social_media_accounts" => {
           "dynamic" => true,
           "label" => "Social media accounts",
@@ -565,8 +566,24 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
     assert_equal expected_output, secondary_navigation_tabs_items(edition, base_url)
   end
 
+  test "#secondary_navigation_tabs_items for standard editions does not infer tabs from settings" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => {
+        "allowed_child_document_types" => [{ "document_type" => "child_type" }],
+        "navigation_enabled" => true,
+        "features" => { "enabled" => true },
+        "images" => { "enabled" => true },
+      },
+    }))
+
+    edition = build_stubbed(:standard_edition)
+    base_url = tab_url_for_edition(edition)
+
+    assert_equal [{ label: "Document", href: base_url, current: true }], secondary_navigation_tabs_items(edition, base_url)
+  end
+
   test "#secondary_navigation_tabs_items for standard editions with child document configured" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "allowed_child_document_types" => [{ "document_type" => "child_type" }] } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "allowed_child_document_types" => [{ "document_type" => "child_type" }] }, "forms" => { "child_pages" => { "hardcoded_tab" => "child_pages" } } }))
 
     edition = build_stubbed(:standard_edition)
 
@@ -587,7 +604,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for standard editions with navigation configured" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "navigation_enabled" => "true" } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "navigation_enabled" => "true" }, "forms" => { "navigation" => { "hardcoded_tab" => "navigation" } } }))
 
     edition = build_stubbed(:standard_edition)
 
@@ -605,5 +622,118 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
     ]
 
     assert_equal expected_output, secondary_navigation_tabs_items(edition, tab_url_for_edition(edition))
+  end
+
+  test "#secondary_navigation_tabs_items for StandardEdition with hardcoded tabs orders every tab as defined in the config" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => {
+        "allowed_child_document_types" => [{ "document_type" => "child_type" }],
+        "navigation_enabled" => true,
+        "features" => { "enabled" => true },
+        "images" => { "enabled" => true },
+      },
+      "forms" => {
+        "documents" => {
+          "fields" => {
+            "body" => { "title" => "Body", "block" => "govspeak" },
+          },
+        },
+        "child_pages" => { "hardcoded_tab" => "child_pages" },
+        "navigation" => { "hardcoded_tab" => "navigation" },
+        "features" => { "hardcoded_tab" => "features" },
+        "images" => { "hardcoded_tab" => "images" },
+        "social_media_accounts" => {
+          "dynamic" => true,
+          "label" => "Social media accounts",
+          "fields" => {
+            "social_media_links" => { "title" => "Social media links", "block" => "default_string" },
+          },
+        },
+      },
+    }))
+
+    edition = build_stubbed(:standard_edition)
+    base_url = tab_url_for_edition(edition)
+
+    expected_output = [
+      { label: "Document", href: base_url, current: true },
+      { label: "Child pages", href: child_pages_admin_standard_edition_path(edition), current: false },
+      { label: "Navigation", href: navigation_admin_standard_edition_path(edition), current: false },
+      { label: "Featured", href: features_admin_standard_edition_path(edition, locale: edition.primary_locale), current: false },
+      { label: "Images ", href: admin_edition_images_path(edition), current: false },
+      { label: "Social media accounts", href: "#{base_url}?current_tab=social_media_accounts", current: false },
+    ]
+
+    assert_equal expected_output, secondary_navigation_tabs_items(edition, base_url)
+  end
+
+  test "#secondary_navigation_tabs_items for StandardEdition with hardcoded tabs only shows the tabs declared in the config" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "settings" => {
+        "features" => { "enabled" => true },
+        "images" => { "enabled" => true },
+      },
+      "forms" => {
+        "documents" => {
+          "fields" => {
+            "body" => { "title" => "Body", "block" => "govspeak" },
+          },
+        },
+        "images" => { "hardcoded_tab" => "images" },
+      },
+    }))
+
+    edition = build_stubbed(:standard_edition)
+    base_url = tab_url_for_edition(edition)
+
+    expected_output = [
+      { label: "Document", href: base_url, current: true },
+      { label: "Images ", href: admin_edition_images_path(edition), current: false },
+    ]
+
+    assert_equal expected_output, secondary_navigation_tabs_items(edition, base_url)
+  end
+
+  test "#secondary_navigation_tabs_items for StandardEdition with hardcoded tabs highlights the hardcoded tab being viewed" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "forms" => {
+        "documents" => {
+          "fields" => {
+            "body" => { "title" => "Body", "block" => "govspeak" },
+          },
+        },
+        "features" => { "hardcoded_tab" => "features" },
+      },
+    }))
+
+    edition = build_stubbed(:standard_edition)
+    features_path = features_admin_standard_edition_path(edition, locale: edition.primary_locale)
+
+    result = secondary_navigation_tabs_items(edition, features_path)
+
+    assert_not result.find { |item| item[:label] == "Document" }[:current]
+    assert result.find { |item| item[:label] == "Featured" }[:current]
+  end
+
+  test "#secondary_navigation_tabs_items for StandardEdition with an attachments hardcoded tab includes the attachment count" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "forms" => {
+        "documents" => {
+          "fields" => {
+            "body" => { "title" => "Body", "block" => "govspeak" },
+          },
+        },
+        "attachments" => { "hardcoded_tab" => "attachments" },
+      },
+    }))
+
+    edition = build_stubbed(:standard_edition)
+    edition.stubs(:attachments).returns(stub(count: 2))
+
+    result = secondary_navigation_tabs_items(edition, tab_url_for_edition(edition))
+    attachments_tab = result.find { |item| item[:href] == admin_edition_attachments_path(edition) }
+
+    assert_includes attachments_tab[:label], "Attachments"
+    assert_includes attachments_tab[:label], ">2<"
   end
 end

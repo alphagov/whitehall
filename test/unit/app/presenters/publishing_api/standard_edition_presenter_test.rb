@@ -268,11 +268,9 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
     assert_not content[:details].key?(:change_history)
   end
 
-  test "it includes attachments in the details if file attachments are enabled" do
+  test "it includes attachments in the details if the attachments tab is declared" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
-      "settings" => {
-        "file_attachments_enabled" => true,
-      },
+      "forms" => { "attachments" => { "hardcoded_tab" => "attachments" } },
     }))
     page = create(:standard_edition)
     attachment = create(:file_attachment)
@@ -284,12 +282,8 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
     assert_equal attachment.title, content[:details][:attachments].first[:title]
   end
 
-  test "it does not include attachments in the details if file attachments are not enabled" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
-      "settings" => {
-        "file_attachments_enabled" => false,
-      },
-    }))
+  test "it does not include attachments in the details if the attachments tab is not declared" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
     page = create(:standard_edition)
     attachment = create(:file_attachment)
     page.stubs(attachments_ready_for_publishing: [attachment])

@@ -31,7 +31,6 @@ These are the settings available for configurable document types.
 | rendering_app                | Y        | The frontend application responsible for rendering this document type.                                                                                                                                                                                                  |
 | images_enabled               | Y        | Whether users can upload images for this document type. When enabled, it renders the Images tab.                                                                                                                                                                        |
 | send_change_history          | Y        | Whether to send change history to the Publishing API. The change history will allow users to see major change updates to the document. Most editionable types should have this enabled.                                                                                 |
-| file_attachments_enabled     | Y        | Whether file attachments are allowed for this document type. When enabled, it renders the Attachments tab.                                                                                                                                                              |
 | organisations                | Y        | An array of organisation content IDs. Only users from one of the listed organisations will be able to use the document type. Use "null" to allow all users to use the document type.                                                                                    |
 | backdating_enabled           | Y        | Whether backdating is allowed for this document type. This is required for documents representing past printed papers or documents from other digital sources outside Whitehall.                                                                                        |
 | history_mode_enabled         | Y        | Whether history mode is enabled for this document type. This controls whether the document can be marked as political.                                                                                                                                                  |
@@ -39,6 +38,28 @@ These are the settings available for configurable document types.
 | allowed_child_document_types | N        | An array of objects describing which document types (by their `key`) are allowed to be created as children of this document type. E.g. `[{ "document_type": "mini_site_child" }]`. Defaults to no allowed child types.                                                  |
 | requires_parent              | N        | Whether documents of this type can only be created as a child of another document. Defaults to false.                                                                                                                                                                   |
 | navigation_enabled           | Y        | Whether the navigation tab and routes are available for this document type.  Allows users to add a navigation and associated items when `true`                                                                                                                          | 
+
+### Tabs
+
+The tabs shown for a standard edition come entirely from `forms`, in the order they are defined, after the always-first "Document" tab (the `documents` form). A form is one of:
+
+- a form with `fields`, which is rendered inline. Add `"dynamic": true` and a `label` to give it its own tab.
+- a hardcoded tab, declared with `"hardcoded_tab"` instead of `fields`. The tab's UI is owned by an existing controller. The allowed values are `attachments`, `child_pages`, `features`, `images` and `navigation`. Hardcoded tabs have no fields, so they are never rendered or validated as a form (each controller owns its own validation).
+
+For example, this gives the tabs Document | Child pages | Navigation | Featured | Images | Social media accounts:
+
+```json
+"forms": {
+  "documents": { "fields": {} },
+  "child_pages": { "hardcoded_tab": "child_pages" },
+  "navigation": { "hardcoded_tab": "navigation" },
+  "features": { "hardcoded_tab": "features" },
+  "images": { "hardcoded_tab": "images" },
+  "social_media_accounts": { "dynamic": true, "label": "Social media accounts", "fields": {} }
+}
+```
+
+Declaring a hardcoded tab only adds the tab to the navigation. The corresponding `settings` (e.g. `images`, `features`, `navigation_enabled`, `allowed_child_document_types`) must still be configured for the feature to work.
 
 ## Content Blocks
 
@@ -98,7 +119,7 @@ The default object block is a recursive block type, as it can contain other **ob
 }
 ```
 The rendering process would be as follows:
-- Renders a tab view, whose rendering is typically controller by some config-driven setting, or is always rendered, such as the edition "Documents" tab.
+- Renders a tab view, which is either a dynamic tab, a hardcoded tab (see [Tabs](#tabs)), or the always-rendered edition "Documents" tab.
 - Renders a `DefaultObject` block using the `_default_object.html.erb` partial. We pass in the `forms.form_corresponding_to_a_tab` schema.
 - Loops through the `fields` properties:
   - Renders `leaf_property_one` which is a `Govspeak` block (using the `_govspeak.html.erb` partial)

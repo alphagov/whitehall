@@ -37,6 +37,12 @@
           "translatable": false
         }
       }
+    },
+    "attachments": {
+      "hardcoded_tab": "attachments"
+    },
+    "images": {
+      "hardcoded_tab": "images"
     }
   },
   "schema": {
@@ -100,7 +106,6 @@
       }
     },
     "send_change_history": true,
-    "file_attachments_enabled": true,
     "features": {
       "enabled": false
     },

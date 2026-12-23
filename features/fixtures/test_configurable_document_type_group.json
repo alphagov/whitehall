@@ -14,6 +14,12 @@
             "translatable": true
           }
         }
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {
@@ -55,7 +61,6 @@
         }
       },
       "send_change_history": true,
-      "file_attachments_enabled": true,
       "history_mode_enabled": true
     }
   },
@@ -74,6 +79,12 @@
             "translatable": true
           }
         }
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {
@@ -115,7 +126,6 @@
         }
       },
       "send_change_history": true,
-      "file_attachments_enabled": true,
       "history_mode_enabled": true
     }
   },
@@ -150,6 +160,15 @@
             }
           }
         }
+      },
+      "child_pages": {
+        "hardcoded_tab": "child_pages"
+      },
+      "attachments": {
+        "hardcoded_tab": "attachments"
+      },
+      "images": {
+        "hardcoded_tab": "images"
       }
     },
     "schema": {
@@ -199,7 +218,6 @@
         }
       },
       "send_change_history": true,
-      "file_attachments_enabled": true,
       "history_mode_enabled": true,
       "allowed_child_document_types": [
         {

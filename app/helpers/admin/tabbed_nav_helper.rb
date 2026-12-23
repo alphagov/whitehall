@@ -13,24 +13,28 @@ module Admin::TabbedNavHelper
     end
   end
 
+  HARDCODED_TAB_NAV_ITEMS = {
+    "attachments" => :attachments_nav_items,
+    "child_pages" => :child_pages_nav_items,
+    "features" => :features_nav_items,
+    "images" => :images_nav_items,
+    "navigation" => :navigation_nav_items,
+  }.freeze
+
   def edition_nav_items(edition, current_path, current_tab = nil)
+    return [] unless edition.persisted?
+    return config_driven_nav_items(edition, current_path, current_tab) if edition.is_a?(StandardEdition)
+
     nav_items = []
-    nav_items << standard_edition_nav_items(edition, current_path, current_tab) if edition.persisted?
-    nav_items << attachments_nav_items(edition, current_path) if edition.persisted? && edition.allows_attachments?
-    nav_items << images_nav_items(edition, current_path) if edition.persisted? && edition.allows_image_attachments?
-    nav_items << consultation_nav_items(edition, current_path) if edition.persisted? && edition.is_a?(Consultation)
-    nav_items << call_for_evidence_nav_items(edition, current_path) if edition.persisted? && edition.is_a?(CallForEvidence)
-    nav_items << document_collection_nav_items(edition, current_path) if edition.persisted? && edition.is_a?(DocumentCollection)
-    nav_items << worldwide_organisation_nav_items(edition, current_path) if edition.persisted? && edition.is_a?(WorldwideOrganisation)
-    nav_items << social_media_nav_items(edition, current_path) if edition.persisted? && edition.can_be_associated_with_social_media_accounts?
-    nav_items << features_nav_items(edition, current_path) if edition.persisted? && edition.is_a?(StandardEdition) && edition.allows_features?
+    nav_items << legacy_document_nav_items(edition, current_path)
+    nav_items << attachments_nav_items(edition, current_path) if edition.allows_attachments?
+    nav_items << images_nav_items(edition, current_path) if edition.allows_image_attachments?
+    nav_items << consultation_nav_items(edition, current_path) if edition.is_a?(Consultation)
+    nav_items << call_for_evidence_nav_items(edition, current_path) if edition.is_a?(CallForEvidence)
+    nav_items << document_collection_nav_items(edition, current_path) if edition.is_a?(DocumentCollection)
+    nav_items << worldwide_organisation_nav_items(edition, current_path) if edition.is_a?(WorldwideOrganisation)
+    nav_items << social_media_nav_items(edition, current_path) if edition.can_be_associated_with_social_media_accounts?
     nav_items.flatten
-  end
-
-  def standard_edition_nav_items(edition, current_path, current_tab)
-    return legacy_document_nav_items(edition, current_path) unless edition.is_a?(StandardEdition)
-
-    config_driven_nav_items(edition, current_path, current_tab)
   end
 
   def legacy_document_nav_items(edition, current_path)
@@ -46,31 +50,43 @@ module Admin::TabbedNavHelper
 
     document_tab = { label: "Document", href: base_url, current: on_default_tab }
 
-    if edition.allows_child_documents?
-      child_pages_tab = {
+    other_tabs = edition.type_instance.ordered_tabs.flat_map do |tab|
+      if tab["hardcoded_tab"]
+        send(HARDCODED_TAB_NAV_ITEMS.fetch(tab["hardcoded_tab"]), edition, current_path)
+      else
+        dynamic_tab_nav_item(tab, base_url, on_dynamic_tab, current_tab)
+      end
+    end
+
+    [document_tab, *other_tabs]
+  end
+
+  def dynamic_tab_nav_item(tab, base_url, on_dynamic_tab, current_tab)
+    {
+      label: tab["label"],
+      href: "#{base_url}?current_tab=#{tab['id']}",
+      current: on_dynamic_tab && current_tab == tab["id"],
+    }
+  end
+
+  def child_pages_nav_items(edition, current_path)
+    [
+      {
         label: "Child pages",
         href: child_pages_admin_standard_edition_path(edition),
         current: current_path == child_pages_admin_standard_edition_path(edition),
-      }
-    end
+      },
+    ]
+  end
 
-    if edition.allows_navigation?
-      navigation_tab = {
+  def navigation_nav_items(edition, current_path)
+    [
+      {
         label: "Navigation",
         href: navigation_admin_standard_edition_path(edition),
         current: current_path == navigation_admin_standard_edition_path(edition),
-      }
-    end
-
-    dynamic_tabs = edition.type_instance.dynamic_tabs.map do |tab|
-      {
-        label: tab["label"],
-        href: "#{base_url}?current_tab=#{tab['id']}",
-        current: on_dynamic_tab && current_tab == tab["id"],
-      }
-    end
-
-    [document_tab, child_pages_tab, navigation_tab, *dynamic_tabs].compact
+      },
+    ]
   end
 
   def features_nav_items(edition, current_path)
@@ -164,7 +180,7 @@ module Admin::TabbedNavHelper
   def social_media_nav_items(edition, current_path)
     [
       {
-        label: "Social media accounts",
+        label: "Social media",
         href: admin_edition_social_media_accounts_path(edition),
         current: current_path == admin_edition_social_media_accounts_path(edition),
       },

@@ -47,6 +47,28 @@ class ValidateConfigurableDocumentSchemasTest < ActiveSupport::TestCase
       end
     end
 
+    context "within `forms`" do
+      it "is valid when a form declares a known `hardcoded_tab` instead of `fields`" do
+        document["forms"]["images"] = { "hardcoded_tab" => "images" }
+        assert SchemaValidator.for(document).empty?
+      end
+
+      it "is invalid when `hardcoded_tab` is not a known tab" do
+        document["forms"]["images"] = { "hardcoded_tab" => "not_a_tab" }
+        assert_not SchemaValidator.for(document).empty?
+      end
+
+      it "is invalid when a form declares neither `fields` nor `hardcoded_tab`" do
+        document["forms"]["empty"] = { "label" => "Empty" }
+        assert_includes SchemaValidator.for(document), "object at `/forms/empty` is missing required properties: fields"
+      end
+
+      it "is invalid when a form declares both `fields` and `hardcoded_tab`" do
+        document["forms"]["both"] = { "hardcoded_tab" => "images", "fields" => {} }
+        assert_includes SchemaValidator.for(document), "value at `/forms/both` does not match exactly one `oneOf` schema"
+      end
+    end
+
     context "within `settings`" do
       %w[configurable_document_group publishing_api_schema_name publishing_api_document_type rendering_app].each do |key|
         it "validates `#{key}` has been assigned an enum value defined in the schema" do

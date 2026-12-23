@@ -30,9 +30,12 @@
         }
       }
     },
+    "child_pages": {
+      "hardcoded_tab": "child_pages"
+    },
     "social_media_accounts": {
       "dynamic": true,
-      "label": "Social media accounts",
+      "label": "Social media",
       "fields": {
         "social_media_links": {
           "title": "Social media accounts",
@@ -121,6 +124,12 @@
           }
         }
       }
+    },
+    "images": {
+      "hardcoded_tab": "images"
+    },
+    "features": {
+      "hardcoded_tab": "features"
     }
   },
   "schema": {
@@ -204,7 +213,6 @@
       }
     },
     "send_change_history": false,
-    "file_attachments_enabled": false,
     "features": {
       "enabled": true,
       "display_limit": 6
