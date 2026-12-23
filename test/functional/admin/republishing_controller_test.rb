@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::RepublishingControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     login_as :gds_admin
     create(:ministerial_role, name: "Prime Minister", cabinet_member: true)

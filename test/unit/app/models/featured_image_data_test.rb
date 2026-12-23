@@ -1,6 +1,8 @@
 require "test_helper"
 
 class FeaturedImageDataTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "rejects SVG logo uploads" do
     svg_image = File.open(Rails.root.join("test/fixtures/images/test-svg.svg"))
     image_data = build(:featured_image_data, file: svg_image)

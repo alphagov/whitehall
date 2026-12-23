@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::UploadsControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     @edition = create(:draft_publication, :with_alternative_format_provider, attachments: [])
     login_as :gds_editor

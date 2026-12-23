@@ -2,6 +2,8 @@ require "test_helper"
 require "capybara/rails"
 
 class AttachmentRedirectDueToUnpublishingIntegrationTest < ActionDispatch::IntegrationTest
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
   include Capybara::DSL
   include Rails.application.routes.url_helpers

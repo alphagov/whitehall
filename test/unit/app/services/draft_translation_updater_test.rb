@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DraftTranslationUpdaterTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "#perform! calls notify! without modifying the edition" do
     edition = create(:draft_edition)
     edition.freeze

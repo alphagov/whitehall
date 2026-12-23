@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PublishingApiHtmlAttachmentRedirectorTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   describe DataHygiene::PublishingApiHtmlAttachmentRedirector do

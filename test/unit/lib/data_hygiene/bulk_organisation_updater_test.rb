@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DataHygiene::BulkOrganisationUpdaterTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   def process(raw_csv)
     updater = DataHygiene::BulkOrganisationUpdater.new(raw_csv)
 

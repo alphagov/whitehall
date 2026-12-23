@@ -2,6 +2,8 @@ require "test_helper"
 require "rake"
 
 class RepublishDraftHtmlAttachmentsWithAssociatedResponsesRake < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "it republishes documents with an associated draft response which has an html attachment" do
     draft_consultation_with_outcome = create(:draft_consultation)
     draft_outcome = create(:consultation_outcome, consultation: draft_consultation_with_outcome)

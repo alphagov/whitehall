@@ -1,6 +1,8 @@
 require "test_helper"
 
 class CorporateInformationPageTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "creating a new corporate information page republishes the owning organisation" do
     test_object = create(:organisation)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once

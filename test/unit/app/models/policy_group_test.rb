@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PolicyGroupTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "should be invalid without a name" do
     policy_group = build(:policy_group, name: "")
     assert_not policy_group.valid?

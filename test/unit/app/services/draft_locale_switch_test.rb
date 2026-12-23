@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DraftLocaleSwitchTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "updates Publishing API when changing primary locale of a draft" do
     edition = create(:draft_document_collection, title: "English Title", primary_locale: "en")
     edition.primary_locale = "fr"
