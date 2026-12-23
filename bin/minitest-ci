@@ -3,6 +3,11 @@
 # This script is used during the GitHub Actions workflow
 # defined in .github/workflows/minitest.yml.
 
+# CI doesn't go through the Rakefile, so it misses the Rakefile's LOG_LEVEL=warn.
+# The default :debug test log is large and noticeably slows the run. Set
+# LOG_LEVEL if you need more detail.
+ENV["LOG_LEVEL"] ||= "warn"
+
 ASSET_REQUIRED_PREFIXES = ["test/functional/admin/", "test/integration/"].freeze
 SERIAL_TEST_FILES = ["test/integration/sidekiq_scheduled_set_integration_test.rb"].freeze
 

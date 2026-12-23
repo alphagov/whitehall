@@ -4,6 +4,11 @@
 # defined in .github/workflows/cucumber.yml.
 # It splits scenarios (not files) across CI matrix nodes.
 
+# CI doesn't go through the Rakefile, so it misses the Rakefile's LOG_LEVEL=warn.
+# The default :debug test log is large and noticeably slows the run. Set
+# LOG_LEVEL if you need more detail.
+ENV["LOG_LEVEL"] ||= "warn"
+
 node_index = ENV.fetch("CI_NODE_INDEX", "0").to_i
 total_nodes = ENV.fetch("CI_NODE_TOTAL", "1").to_i
 
