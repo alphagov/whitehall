@@ -169,7 +169,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select ".app-view-summary__other-child-documents" do
       assert_select "h2", text: "Other child pages"
       assert_select "a[href='#{child_pages_admin_standard_edition_path(parent_edition)}']", text: "Edit child pages"
-      assert_select "p", text: "No other child pages for this document"
+      assert_select ".govuk-inset-text", text: "No other child pages for this document"
     end
   end
 
@@ -221,7 +221,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select ".app-view-summary__child-documents" do
       assert_select "h2", text: "Child pages"
       assert_select "a[href='#{child_pages_admin_standard_edition_path(parent_edition)}']", text: "Add child pages"
-      assert_select "p", text: "No child pages for this document"
+      assert_select ".govuk-inset-text", text: "No child pages for this document"
     end
   end
 
@@ -237,7 +237,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select ".app-view-summary__child-documents" do
       assert_select "h2", text: "Child pages"
       assert_select "a[href='#{child_pages_admin_standard_edition_path(parent_edition)}']", text: "Add child pages", count: 0
-      assert_select "p", text: "No child pages for this document"
+      assert_select ".govuk-inset-text", text: "No child pages for this document"
     end
   end
 
@@ -366,7 +366,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
 
     get :show, params: { id: parent_edition.id }
 
-    assert_select ".app-view-summary__child-documents p", text: "No child pages for this document"
+    assert_select ".app-view-summary__child-documents .govuk-inset-text", text: "No child pages for this document"
   end
 
   view_test "GET show for an edition whose type does not allow child pages does not show a child pages section" do

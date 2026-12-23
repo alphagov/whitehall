@@ -46,6 +46,8 @@
       end,
     } %>
   <% else %>
-    <p class="govuk-body"><%= empty_message %></p>
+    <%= render "govuk_publishing_components/components/inset_text", {
+      text: empty_message,
+    } %>
   <% end %>
 </section>
