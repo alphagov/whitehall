@@ -284,7 +284,6 @@
       }
     },
     "send_change_history": false,
-    "file_attachments_enabled": false,
     "features": {
       "enabled": true,
       "display_limit": 12

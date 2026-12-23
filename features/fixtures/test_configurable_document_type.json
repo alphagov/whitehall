@@ -295,7 +295,6 @@
       "required": false
     },
     "translations_enabled": true,
-    "file_attachments_enabled": true,
     "features": {
       "enabled": true,
       "display_limit": 6

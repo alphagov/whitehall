@@ -202,7 +202,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for other persisted edition types with no attachments or images" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true, "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
 
     %i[detailed_guide publication standard_edition].each do |type|
       if type == :corporate_information_page
@@ -256,7 +256,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   test "#secondary_navigation_tabs_items for other persisted edition types with attachments and images" do
-    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true, "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "images" => { "enabled" => true } }, "forms" => { "attachments" => { "hardcoded_tab" => "attachments" }, "images" => { "hardcoded_tab" => "images" } } }))
 
     %i[detailed_guide publication standard_edition].each do |type|
       if type == :corporate_information_page
@@ -571,7 +571,6 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
       "settings" => {
         "allowed_child_document_types" => [{ "document_type" => "child_type" }],
         "navigation_enabled" => true,
-        "file_attachments_enabled" => true,
         "features" => { "enabled" => true },
         "images" => { "enabled" => true },
       },
@@ -671,7 +670,6 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   test "#secondary_navigation_tabs_items for StandardEdition with hardcoded tabs only shows the tabs declared in the config" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
       "settings" => {
-        "file_attachments_enabled" => true,
         "features" => { "enabled" => true },
         "images" => { "enabled" => true },
       },

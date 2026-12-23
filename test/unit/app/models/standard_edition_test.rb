@@ -216,23 +216,14 @@ class StandardEditionTest < ActiveSupport::TestCase
     assert_not StandardEdition.new(configurable_document_type: "test_type").allows_lead_image?
   end
 
-  test "it allows file attachments if the configurable document type settings permit them" do
+  test "it allows file attachments if the configurable document type has an attachments tab" do
     test_type_with_file_attachments =
       build_configurable_document_type(
         "test_type_with_file_attachments", {
-          "settings" => {
-            "file_attachments_enabled" => true,
-          },
+          "forms" => { "attachments" => { "hardcoded_tab" => "attachments" } },
         }
       )
-    test_type_without_file_attachments =
-      build_configurable_document_type(
-        "test_type_without_file_attachments", {
-          "settings" => {
-            "file_attachments_enabled" => false,
-          },
-        }
-      )
+    test_type_without_file_attachments = build_configurable_document_type("test_type_without_file_attachments")
 
     ConfigurableDocumentType.setup_test_types(test_type_with_file_attachments.merge(test_type_without_file_attachments))
     page_with_file_attachments = StandardEdition.new(configurable_document_type: "test_type_with_file_attachments")

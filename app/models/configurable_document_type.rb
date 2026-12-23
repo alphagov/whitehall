@@ -130,6 +130,10 @@ class ConfigurableDocumentType
     end
   end
 
+  def hardcoded_tab?(name)
+    hardcoded_tabs.any? { |tab| tab["hardcoded_tab"] == name }
+  end
+
   def ordered_tabs
     @ordered_tabs ||= (hardcoded_tabs + dynamic_tabs).sort_by { |tab| @forms.keys.index(tab["id"]) }
   end

@@ -1226,8 +1226,8 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     assert_select "legend", text: "Political"
   end
 
-  view_test "GET edit renders Attachments tab and alternative format provider select when file attachments are enabled" do
-    configurable_document_type = build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true } })
+  view_test "GET edit renders Attachments tab and alternative format provider select when the attachments tab is declared" do
+    configurable_document_type = build_configurable_document_type("test_type", { "forms" => { "attachments" => { "hardcoded_tab" => "attachments" } } })
     ConfigurableDocumentType.setup_test_types(configurable_document_type)
 
     edition = create(:draft_standard_edition, :with_organisations)
