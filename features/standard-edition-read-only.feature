@@ -14,7 +14,7 @@ Feature: Standard Editions - read-only mode
     And there is no sidebar
 
   Scenario: Viewing a dynamic tab of the published edition
-    When I view the "Social media accounts" tab
+    When I view the "Social media" tab
     Then the tab navigation is still visible
     And I see the "read-only view" message
     And the form is wrapped inside a disabled fieldset
