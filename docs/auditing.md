@@ -5,7 +5,7 @@ Some content types in Whitehall are versioned so that we are able to explain how
 - Document Editions
 - Worldwide Organisations
 
-Versioning behaviour is implemented in the [audit trail module](../app/models/audit_trail.rb).
+Versioning behaviour is implemented in the [audit trail module](../app/models/concerns/audit_trail.rb).
 
 Every time an auditable model is created or updated, the audit trail module adds a new record to the versions table. The version data includes the type and ID of the auditable model, the user ID of the user who triggered the event, if available (for updates performed via Rake tasks or queue jobs this may not be possible), the new state of the model, and a timestamp. Note that user IDs are tracked in the `whodunnit` column, which is an idea borrowed from the [Paper Trail rails gem](https://github.com/paper-trail-gem/paper_trail).
 
