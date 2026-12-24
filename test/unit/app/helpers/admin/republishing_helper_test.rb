@@ -125,12 +125,12 @@ class Admin::RepublishingHelperTest < ActionView::TestCase
   end
 
   test "#confirm_documents_by_content_ids_edition_rows returns rows containing the title/link, state, and content ID for given documents' republishable editions" do
-    document_a = create(:document, content_id: "abc-123")
-    document_b = create(:document, content_id: "def-456")
+    document_a = build_stubbed(:document, content_id: "abc-123")
+    document_b = build_stubbed(:document, content_id: "def-456")
 
-    edition_with_url_1 = create(:published_edition, title: "I belong to the first document")
-    edition_with_url_2 = create(:published_edition, title: "I belong to the second document")
-    edition_without_url = create(:draft_edition, title: "I belong to the first document and I'm new and cool")
+    edition_with_url_1 = build_stubbed(:published_edition, title: "I belong to the first document")
+    edition_with_url_2 = build_stubbed(:published_edition, title: "I belong to the second document")
+    edition_without_url = build_stubbed(:draft_edition, title: "I belong to the first document and I'm new and cool")
 
     document_a.stubs(:republishable_editions).returns([edition_with_url_1, edition_without_url])
     document_b.stubs(:republishable_editions).returns([edition_with_url_2])

@@ -21,7 +21,7 @@ class HomePageListTest < ActiveSupport::TestCase
   end
 
   test "is invalid if the owner already has a list with that name" do
-    o = create(:organisation)
+    o = build_stubbed(:organisation)
     _list1 = create(:home_page_list, owner: o, name: "contacts")
     list2 = build(:home_page_list, owner: o, name: "contacts")
     assert_not list2.valid?
@@ -69,8 +69,8 @@ class HomePageListTest < ActiveSupport::TestCase
   end
 
   test "#add_item will put the supplied item onto the list" do
-    list = create(:home_page_list)
-    contact = create(:contact)
+    list = build_stubbed(:home_page_list)
+    contact = build_stubbed(:contact)
     list.add_item(contact)
 
     assert list.home_page_list_items.where(item_id: contact.id, item_type: contact.class.to_s).any?
@@ -87,7 +87,7 @@ class HomePageListTest < ActiveSupport::TestCase
 
   test "#add_item will persist the list" do
     list = build(:home_page_list)
-    contact = create(:contact)
+    contact = build_stubbed(:contact)
     list.add_item(contact)
 
     assert list.persisted?
@@ -103,22 +103,22 @@ class HomePageListTest < ActiveSupport::TestCase
   end
 
   test "#remove_item won't complain if the supplied item isn't already on the list" do
-    list = create(:home_page_list)
-    contact = create(:contact)
+    list = build_stubbed(:home_page_list)
+    contact = build_stubbed(:contact)
     assert_nothing_raised { list.remove_item(contact) }
   end
 
   test "#remove_item will persist the list" do
     list = build(:home_page_list)
-    contact = create(:contact)
+    contact = build_stubbed(:contact)
     list.remove_item(contact)
 
     assert list.persisted?
   end
 
   test ".get will return the list for the supplied owned_by: and called: params" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
+    organisation2 = build_stubbed(:organisation)
 
     create(:home_page_list, owner: organisation1, name: "donkeys")
     create(:home_page_list, owner: organisation2, name: "cats")
@@ -138,7 +138,7 @@ class HomePageListTest < ActiveSupport::TestCase
   end
 
   test ".get will not build a new list if told not to" do
-    o = create(:organisation)
+    o = build_stubbed(:organisation)
 
     list = HomePageList.get(owned_by: o, called: "cats", build_if_missing: false)
     assert_nil list
@@ -146,7 +146,7 @@ class HomePageListTest < ActiveSupport::TestCase
 
   test ".get will raise ArgumentError if owned_by: and called: are not both present" do
     assert_raise(ArgumentError) { HomePageList.get }
-    assert_raise(ArgumentError) { HomePageList.get(owned_by: create(:organisation)) }
+    assert_raise(ArgumentError) { HomePageList.get(owned_by: build_stubbed(:organisation)) }
     assert_raise(ArgumentError) { HomePageList.get(called: "cates") }
   end
 
@@ -193,7 +193,7 @@ class HomePageListTest < ActiveSupport::TestCase
 
   test "#reorder_items! will persist the list" do
     list = build(:home_page_list)
-    contact = create(:contact)
+    contact = build_stubbed(:contact)
     list.reorder_items!([contact])
 
     assert list.persisted?

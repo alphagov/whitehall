@@ -17,7 +17,7 @@ class SitewideSettingTest < ActiveSupport::TestCase
   end
 
   test "disabling reshuffle mode republishes ministers index and how government work pages" do
-    setting = create(:sitewide_setting, key: :minister_reshuffle_mode, on: false)
+    setting = build_stubbed(:sitewide_setting, key: :minister_reshuffle_mode, on: false)
 
     PresentPageToPublishingApiJob.expects(:perform_async).with("PublishingApi::HowGovernmentWorksPresenter").once
     Services.publishing_api.expects(:publish).with(@content_id, nil, locale: "en").once

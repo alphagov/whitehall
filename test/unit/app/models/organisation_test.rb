@@ -139,7 +139,7 @@ class OrganisationTest < ActiveSupport::TestCase
 
   test "should be valid with a blank alternative_format_contact_email if the org is closed" do
     organisation = create(:closed_organisation, alternative_format_contact_email: "alternative@example.com")
-    create(:draft_publication, alternative_format_provider: organisation)
+    build_stubbed(:draft_publication, alternative_format_provider: organisation)
     assert organisation.valid?
     organisation.alternative_format_contact_email = ""
     assert organisation.valid?
@@ -232,7 +232,7 @@ class OrganisationTest < ActiveSupport::TestCase
 
   test "#ministerial_roles excludes non-ministerial roles" do
     permanent_secretary = create(:board_member_role)
-    organisation = create(:organisation, roles: [permanent_secretary])
+    organisation = build_stubbed(:organisation, roles: [permanent_secretary])
     assert_equal [], organisation.ministerial_roles
   end
 
@@ -244,7 +244,7 @@ class OrganisationTest < ActiveSupport::TestCase
 
   test "#traffic_commissioner_roles excludes all non traffic commissioner roles" do
     permanent_secretary = create(:board_member_role)
-    organisation = create(:organisation, roles: [permanent_secretary])
+    organisation = build_stubbed(:organisation, roles: [permanent_secretary])
     assert_equal [], organisation.traffic_commissioner_roles
   end
 
@@ -256,7 +256,7 @@ class OrganisationTest < ActiveSupport::TestCase
 
   test "#management_roles excludes any ministerial roles" do
     minister = create(:ministerial_role)
-    organisation = create(:organisation, roles: [minister])
+    organisation = build_stubbed(:organisation, roles: [minister])
     assert_equal [], organisation.management_roles
   end
 
@@ -305,7 +305,7 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "featured links are returned in order of creation" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     link1 = create(:featured_link, linkable: organisation, title: "2 days ago", created_at: 2.days.ago)
     link2 = create(:featured_link, linkable: organisation, title: "12 days ago", created_at: 12.days.ago)
     link3 = create(:featured_link, linkable: organisation, title: "1 hour ago", created_at: 1.hour.ago)
@@ -341,10 +341,10 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "#visible_featured_links should return the correct number of featured links" do
-    news_organisation = create(:organisation, homepage_type: "news")
+    news_organisation = build_stubbed(:organisation, homepage_type: "news")
     6.times { create(:featured_link, linkable: news_organisation) }
 
-    service_organisation = create(:organisation, homepage_type: "service")
+    service_organisation = build_stubbed(:organisation, homepage_type: "service")
     11.times { create(:featured_link, linkable: service_organisation) }
 
     assert_equal 5, news_organisation.visible_featured_links.count
@@ -413,16 +413,16 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "should not be destroyable if there are associated roles" do
-    organisation = create(:organisation)
-    role = create(:role)
+    organisation = build(:organisation)
+    role = build_stubbed(:role)
     organisation.roles << role
     assert_not organisation.destroyable?
     assert_raises(ActiveRecord::RecordNotDestroyed) { organisation.destroy! }
   end
 
   test "should not be destroyable if there are associated child orgs" do
-    organisation = create(:organisation)
-    child_org = create(:organisation)
+    organisation = build(:organisation)
+    child_org = build(:organisation)
     organisation.child_organisations << child_org
     assert_not organisation.destroyable?
     assert_raises(ActiveRecord::RecordNotDestroyed) { organisation.destroy! }
@@ -444,13 +444,13 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "#for_slug returns nil if the given page doesn't exist" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     tor = CorporateInformationPageType::TermsOfReference
     assert_nil organisation.corporate_information_pages.for_slug(tor.slug)
   end
 
   test "#for_slug! raises if the given page doesn't exist" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     tor = CorporateInformationPageType::TermsOfReference
     assert_raise ActiveRecord::RecordNotFound do
       organisation.corporate_information_pages.for_slug!(tor.slug)
@@ -458,7 +458,7 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "can report whether any published publications of a particular type are available" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     assert_not organisation.has_published_publications_of_type?(PublicationType::FoiRelease)
     create(:published_publication, :foi_release, organisations: [organisation])
     assert organisation.has_published_publications_of_type?(PublicationType::FoiRelease)
@@ -518,9 +518,9 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "knows that its FOI contacts are on the home page, even if it's not explicitly in the list" do
-    organisation = create(:organisation)
-    contact1 = create(:contact, contactable: organisation, contact_type: ContactType::FOI)
-    contact2 = create(:contact, contact_type: ContactType::FOI)
+    organisation = build_stubbed(:organisation)
+    contact1 = build_stubbed(:contact, contactable: organisation, contact_type: ContactType::FOI)
+    contact2 = build_stubbed(:contact, contact_type: ContactType::FOI)
 
     assert organisation.contact_shown_on_home_page?(contact1), "expected FOI contact that belongs to org to be shown_on_home_page?, but it wasn't"
     assert_not organisation.contact_shown_on_home_page?(contact2), "expected FOI contact that doesn't belong to org to not be shown_on_home_page?, but it was"
@@ -606,7 +606,7 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "#organisation_brand_colour fetches the brand colour" do
-    org = create(:organisation, organisation_brand_colour_id: 1)
+    org = build_stubbed(:organisation, organisation_brand_colour_id: 1)
     assert_equal org.organisation_brand_colour, OrganisationBrandColour::AttorneyGeneralsOffice
   end
 
@@ -636,8 +636,8 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "#statistics_announcements returns all statistics_announcements associated with the organisation" do
-    organisation = create(:organisation)
-    create_list(:statistics_announcement, 2, organisation_ids: [organisation.id])
+    organisation = build(:organisation)
+    build_stubbed_list(:statistics_announcement, 2, organisation_ids: [organisation.id])
 
     assert_equal organisation.statistics_announcements, StatisticsAnnouncementOrganisation.all.map(&:statistics_announcement)
   end
@@ -738,21 +738,21 @@ class OrganisationTest < ActiveSupport::TestCase
   end
 
   test "organisations have the correct path generated" do
-    org = create(:organisation)
+    org = build_stubbed(:organisation)
 
     assert_equal "/government/organisations/#{org.slug}", org.public_path
     assert_equal "https://www.test.gov.uk/government/organisations/#{org.slug}", org.public_url
   end
 
   test "courts have the correct path generated" do
-    court = create(:court)
+    court = build_stubbed(:court)
 
     assert_equal "/courts-tribunals/#{court.slug}", court.public_path
     assert_equal "https://www.test.gov.uk/courts-tribunals/#{court.slug}", court.public_url
   end
 
   test "HMCTS tribunals have the correct path generated" do
-    tribunal = create(:hmcts_tribunal)
+    tribunal = build_stubbed(:hmcts_tribunal)
 
     assert_equal "/courts-tribunals/#{tribunal.slug}", tribunal.public_path
     assert_equal "https://www.test.gov.uk/courts-tribunals/#{tribunal.slug}", tribunal.public_url

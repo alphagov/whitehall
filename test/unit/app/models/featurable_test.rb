@@ -6,7 +6,7 @@ class FeaturableTest < ActiveSupport::TestCase
     french = build(:feature_list, locale: :fr)
 
     world_location_news = build(:world_location_news, feature_lists: [english, french])
-    create(:world_location, world_location_news:)
+    build_stubbed(:world_location, world_location_news:)
     assert_equal english, world_location_news.feature_list_for_locale(:en)
     assert_equal french, world_location_news.feature_list_for_locale(:fr)
     arabic = world_location_news.feature_list_for_locale(:ar)
@@ -17,7 +17,7 @@ class FeaturableTest < ActiveSupport::TestCase
 
   test "#feature_list_for_locale should only build one feature list for a given locale when called multiple times" do
     world_location_news = build(:world_location_news)
-    create(:world_location, world_location_news:)
+    build_stubbed(:world_location, world_location_news:)
     world_location_news.feature_list_for_locale(:en)
     world_location_news.feature_list_for_locale(:en)
 

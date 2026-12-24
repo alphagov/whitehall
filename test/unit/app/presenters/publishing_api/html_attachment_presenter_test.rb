@@ -6,7 +6,7 @@ class PublishingApi::HtmlAttachmentPresenterTest < ActiveSupport::TestCase
   end
 
   test "HtmlAttachment presentation includes the correct values" do
-    government = create(:government)
+    government = build(:government)
     edition = create(
       :publication,
       :with_html_attachment,

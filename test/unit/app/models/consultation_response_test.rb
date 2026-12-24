@@ -135,9 +135,9 @@ class ConsultationResponseTest < ActiveSupport::TestCase
   end
 
   test "delegates lead_organisations and supporting_organisations to the parent" do
-    lead_organisation = create(:organisation)
-    supporting_organisation = create(:organisation)
-    consultation = create(:consultation, lead_organisations: [lead_organisation], supporting_organisations: [supporting_organisation])
+    lead_organisation = build(:organisation)
+    supporting_organisation = build(:organisation)
+    consultation = build(:consultation, lead_organisations: [lead_organisation], supporting_organisations: [supporting_organisation])
     response = build(:consultation_outcome, consultation:)
 
     assert_equal [lead_organisation], response.lead_organisations

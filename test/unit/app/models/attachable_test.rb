@@ -225,7 +225,7 @@ class AttachableTest < ActiveSupport::TestCase
       attachments: [file_attachment, html_attachment],
     )
 
-    draft = publication.create_draft(create(:writer))
+    draft = publication.create_draft(build_stubbed(:writer))
 
     assert_equal 2, draft.attachments.size
 
@@ -251,7 +251,7 @@ class AttachableTest < ActiveSupport::TestCase
     )
     file_attachment.save!(validate: false)
 
-    draft = publication.create_draft(create(:writer))
+    draft = publication.create_draft(build_stubbed(:writer))
     assert_equal 1, draft.reload.attachments.size
     assert draft.attachments[0].persisted?
   end
@@ -284,7 +284,7 @@ class AttachableTest < ActiveSupport::TestCase
   end
 
   test "#deleted_html_attachments doesn't return undeleted attachments" do
-    publication = create(
+    publication = build_stubbed(
       :draft_publication,
       attachments: [
         build(:html_attachment, title: "First"),
@@ -310,7 +310,7 @@ class AttachableTest < ActiveSupport::TestCase
   end
 
   test "#deleted_attachments doesn't return undeleted attachments" do
-    publication = create(
+    publication = build_stubbed(
       :draft_publication,
       :with_file_attachment,
       attachments: [

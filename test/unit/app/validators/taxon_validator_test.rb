@@ -30,7 +30,7 @@ class TaxonValidatorTest < ActiveSupport::TestCase
   end
 
   test "is valid when edition has been tagged to a taxon" do
-    edition = create(:draft_edition)
+    edition = build_stubbed(:draft_edition)
 
     stub_publishing_api_has_links(
       {

@@ -3,7 +3,7 @@ require "test_helper"
 class HostContentUpdateEventTest < ActiveSupport::TestCase
   extend Minitest::Spec::DSL
 
-  let(:document) { create(:document) }
+  let(:document) { build_stubbed(:document) }
   let(:user) { create(:user) }
 
   describe ".all_for_date_window" do

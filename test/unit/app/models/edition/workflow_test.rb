@@ -4,7 +4,7 @@ class Edition::WorkflowTest < ActiveSupport::TestCase
   test "indicates pre-publication status" do
     pre, post = Edition.state_machine.states.map(&:name).partition do |state|
       if state == :deleted
-        create(:edition, state:)
+        build_stubbed(:edition, state:)
       else
         build(:edition, state:)
       end.pre_publication?
@@ -71,7 +71,7 @@ class Edition::WorkflowTest < ActiveSupport::TestCase
 
   %i[draft submitted rejected].each do |state|
     test "should be editable when #{state}" do
-      edition = create("#{state}_edition")
+      edition = build("#{state}_edition")
       edition.title = "new-title"
       edition.body = "new-body"
       assert edition.valid?
@@ -90,28 +90,28 @@ class Edition::WorkflowTest < ActiveSupport::TestCase
   end
 
   test "should be able to change major_change_published_at and first_published_at when scheduled" do
-    edition = create(:edition, :scheduled)
+    edition = build(:edition, :scheduled)
     edition.first_published_at = Time.zone.now
     edition.major_change_published_at = Time.zone.now
     assert edition.valid?
   end
 
   test "#save_as saves the edition" do
-    edition = create(:publication)
+    edition = build_stubbed(:publication)
     edition.expects(:save)
-    edition.save_as(create(:user))
+    edition.save_as(build_stubbed(:user))
   end
 
   test "#save_as passes options to save" do
-    edition = create(:publication)
+    edition = build_stubbed(:publication)
     edition.expects(:save).with(validate: false)
-    edition.save_as(create(:user), validate: false)
+    edition.save_as(build_stubbed(:user), validate: false)
   end
 
   test "#save_as records the new creator if save succeeds" do
     edition = create(:publication)
     edition.stubs(:save).returns(true)
-    user = create(:user)
+    user = build(:user)
     edition.save_as(user)
     assert_equal 2, edition.edition_authors.count
     assert_equal user, edition.edition_authors.last.user
@@ -127,15 +127,15 @@ class Edition::WorkflowTest < ActiveSupport::TestCase
   end
 
   test "#save_as returns true if save succeeds" do
-    edition = create(:publication)
+    edition = build_stubbed(:publication)
     edition.stubs(:save).returns(true)
-    assert edition.save_as(create(:user))
+    assert edition.save_as(build_stubbed(:user))
   end
 
   test "#save_as returns false if save fails" do
-    edition = create(:publication)
+    edition = build_stubbed(:publication)
     edition.stubs(:save).returns(false)
-    assert_not edition.save_as(create(:user))
+    assert_not edition.save_as(build_stubbed(:user))
   end
 
   test "#supersede! on a depended-upon edition destroys its dependencies" do
@@ -167,7 +167,7 @@ class Edition::WorkflowTest < ActiveSupport::TestCase
   end
 
   test "#has_workflow? returns true" do
-    edition = create(:publication)
+    edition = build_stubbed(:publication)
     assert edition.has_workflow?
   end
 end

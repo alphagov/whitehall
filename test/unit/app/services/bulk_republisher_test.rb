@@ -22,8 +22,8 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     test "doesn't queue non-editionable content" do
       BulkRepublisher.any_instance.stubs(:non_editionable_content_types).returns(%w[Contact Role])
 
-      Whitehall::PublishingApi.expects(:bulk_republish_async).with(create(:contact)).never
-      Whitehall::PublishingApi.expects(:bulk_republish_async).with(create(:role)).never
+      Whitehall::PublishingApi.expects(:bulk_republish_async).with(build_stubbed(:contact)).never
+      Whitehall::PublishingApi.expects(:bulk_republish_async).with(build_stubbed(:role)).never
 
       Contact.any_instance.stubs(:can_publish_to_publishing_api?).returns(true)
       Role.any_instance.stubs(:can_publish_to_publishing_api?).returns(true)
@@ -68,7 +68,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     end
 
     test "doesn't queue documents without pre-publication editions for republishing" do
-      document = create(:document, editions: [build(:published_edition)])
+      document = build_stubbed(:document, editions: [build(:published_edition)])
 
       PublishingApiDocumentRepublishingJob
         .expects(:perform_async_in_queue)
@@ -110,7 +110,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     end
 
     test "doesn't queue documents republishing when there are pre-publication editions but none have HTML attachments" do
-      document = create(:document, editions: [build(:published_edition), build(:draft_edition)])
+      document = build_stubbed(:document, editions: [build(:published_edition), build(:draft_edition)])
 
       PublishingApiDocumentRepublishingJob
         .expects(:perform_async_in_queue)
@@ -152,7 +152,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     end
 
     test "doesn't queue documents republishing when there are publicly-visible editions but none have attachments" do
-      document = create(:document, editions: [build(:published_edition), build(:draft_edition)])
+      document = build_stubbed(:document, editions: [build(:published_edition), build(:draft_edition)])
 
       PublishingApiDocumentRepublishingJob
         .expects(:perform_async_in_queue)
@@ -194,7 +194,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     end
 
     test "doesn't queue documents republishing when there are publicly-visible editions but none have HTML attachments" do
-      document = create(:document, editions: [build(:published_edition), build(:draft_edition)])
+      document = build_stubbed(:document, editions: [build(:published_edition), build(:draft_edition)])
 
       PublishingApiDocumentRepublishingJob
         .expects(:perform_async_in_queue)
@@ -229,7 +229,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
 
     test "doesn't queue documents" do
       2.times do
-        document = create(:document)
+        document = build_stubbed(:document)
 
         PublishingApiDocumentRepublishingJob
           .expects(:perform_async_in_queue)
@@ -243,8 +243,8 @@ class BulkRepublisherTest < ActiveSupport::TestCase
     test "doesn't queue non-editionable content" do
       BulkRepublisher.any_instance.stubs(:non_editionable_content_types).returns(%w[Contact Role])
 
-      Whitehall::PublishingApi.expects(:bulk_republish_async).with(create(:contact)).never
-      Whitehall::PublishingApi.expects(:bulk_republish_async).with(create(:role)).never
+      Whitehall::PublishingApi.expects(:bulk_republish_async).with(build_stubbed(:contact)).never
+      Whitehall::PublishingApi.expects(:bulk_republish_async).with(build_stubbed(:role)).never
 
       Contact.any_instance.stubs(:can_publish_to_publishing_api?).returns(true)
       Role.any_instance.stubs(:can_publish_to_publishing_api?).returns(true)
@@ -268,7 +268,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
 
     test "doesn't queue documents" do
       2.times do
-        document = create(:document)
+        document = build_stubbed(:document)
 
         PublishingApiDocumentRepublishingJob
           .expects(:perform_async_in_queue)
@@ -439,7 +439,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
   describe "#republish_all_documents_by_organisation" do
     context "with a given organisation" do
       test "republishes each of the organisation's documents" do
-        organisation = create(:organisation)
+        organisation = build_stubbed(:organisation)
         documents = create_list(:document, 3)
 
         documents.each do |document|
@@ -454,8 +454,8 @@ class BulkRepublisherTest < ActiveSupport::TestCase
       end
 
       test "doesn't republish editions for other organisations" do
-        organisation = create(:organisation)
-        other_organisation = create(:organisation)
+        organisation = build_stubbed(:organisation)
+        other_organisation = build_stubbed(:organisation)
         documents = create_list(:document, 3)
 
         documents.each do |document|
@@ -473,7 +473,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
 
     context "when the organisation argument is not an organisation" do
       test "raises an error" do
-        edition = create(:edition)
+        edition = build_stubbed(:edition)
 
         assert_raises(StandardError, match: "Argument must be an organisation") do
           BulkRepublisher.new.republish_all_documents_by_organisation(edition)
@@ -487,7 +487,7 @@ class BulkRepublisherTest < ActiveSupport::TestCase
       ids = [1, 2, 3, 4, 5]
 
       ids.each do |id|
-        create(:document, id:)
+        build_stubbed(:document, id:)
 
         PublishingApiDocumentRepublishingJob
           .expects(:perform_async_in_queue)

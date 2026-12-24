@@ -13,7 +13,7 @@ class AttachmentsHelperTest < ActionView::TestCase
   end
 
   test "upload success message specifies each successful upload when there are five successful uploads" do
-    attachments = create_list(:file_attachment, 5)
+    attachments = build_list(:file_attachment, 5)
     notice_message = upload_success_notice_message(attachments)
     attachments.each do |attachment|
       assert notice_message =~ /#{attachment.title}/
@@ -21,7 +21,7 @@ class AttachmentsHelperTest < ActionView::TestCase
   end
 
   test "upload success notice message specifies the number of successful uploads when there are more than five successful uploads" do
-    attachments = create_list(:file_attachment, 6)
+    attachments = build_stubbed_list(:file_attachment, 6)
     notice_message = upload_success_notice_message(attachments)
     assert notice_message =~ /6 attachments successfully saved/
   end

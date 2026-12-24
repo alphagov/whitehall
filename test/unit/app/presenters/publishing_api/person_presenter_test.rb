@@ -61,7 +61,7 @@ class PublishingApi::PersonPresenterTest < ActiveSupport::TestCase
   end
 
   test "accepts people without an image" do
-    person = create(
+    person = build_stubbed(
       :person,
       title: "Sir",
       forename: "Winston",
@@ -77,7 +77,7 @@ class PublishingApi::PersonPresenterTest < ActiveSupport::TestCase
   end
 
   test "presents the correct routes for a person with a translation" do
-    person = create(
+    person = build_stubbed(
       :person,
       translated_into: {
         cy: {
@@ -110,7 +110,7 @@ class PublishingApi::PersonPresenterTest < ActiveSupport::TestCase
   end
 
   test "it filters out images with missing assets" do
-    person = create(:person, :with_image)
+    person = build_stubbed(:person, :with_image)
     person.image.assets.destroy_all
 
     presented_item = present(person)

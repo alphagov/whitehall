@@ -78,37 +78,37 @@ class SpeechTest < ActiveSupport::TestCase
   test "creating a new draft should not associate speech with duplicate organisations" do
     organisation = create(:organisation)
     ministerial_role = create(:ministerial_role, organisations: [organisation])
-    person = create(:person)
+    person = build_stubbed(:person)
     role_appointment = create(:role_appointment, role: ministerial_role, person:)
     speech = create(:published_speech, role_appointment:)
-    new_draft = speech.create_draft(create(:user))
+    new_draft = speech.create_draft(build_stubbed(:user))
     assert_equal 1, new_draft.edition_organisations.count
   end
 
   test "#person should return the person who gave the speech" do
-    organisation = create(:organisation)
-    ministerial_role = create(:ministerial_role, organisations: [organisation])
-    person = create(:person)
-    role_appointment = create(:role_appointment, role: ministerial_role, person:)
-    speech = create(:speech, role_appointment:)
+    organisation = build_stubbed(:organisation)
+    ministerial_role = build_stubbed(:ministerial_role, organisations: [organisation])
+    person = build_stubbed(:person)
+    role_appointment = build_stubbed(:role_appointment, role: ministerial_role, person:)
+    speech = build_stubbed(:speech, role_appointment:)
 
     assert_equal person, speech.person
   end
 
   test "#person should return the person who gave the speech when person_override is set" do
     person = "The Queen"
-    speech = create(:speech, role_appointment: nil, person_override: person)
+    speech = build_stubbed(:speech, role_appointment: nil, person_override: person)
 
     assert_equal person, speech.person_override
   end
 
   test "#person should return the person who gave the speech even if they are no longer in the same role" do
-    organisation = create(:organisation)
-    ministerial_role = create(:ministerial_role, organisations: [organisation])
-    person = create(:person)
-    role_appointment = create(:role_appointment, role: ministerial_role, person:, started_at: 10.days.ago, ended_at: 2.days.ago)
-    speech = create(:speech, role_appointment:)
-    _subsequent_role_appointment = create(:role_appointment, role: ministerial_role, started_at: 1.day.ago)
+    organisation = build_stubbed(:organisation)
+    ministerial_role = build_stubbed(:ministerial_role, organisations: [organisation])
+    person = build_stubbed(:person)
+    role_appointment = build_stubbed(:role_appointment, role: ministerial_role, person:, started_at: 10.days.ago, ended_at: 2.days.ago)
+    speech = build_stubbed(:speech, role_appointment:)
+    _subsequent_role_appointment = build_stubbed(:role_appointment, role: ministerial_role, started_at: 1.day.ago)
 
     assert_equal person, speech.person
   end
@@ -142,20 +142,20 @@ class SpeechTest < ActiveSupport::TestCase
   test "#government returns the government active on the delivered_on date" do
     create(:current_government)
     previous_government = create(:previous_government)
-    speech = create(:speech, first_published_at: 1.day.ago, delivered_on: 4.years.ago)
+    speech = build_stubbed(:speech, first_published_at: 1.day.ago, delivered_on: 4.years.ago)
 
     assert_equal previous_government, speech.government
   end
 
   test "#government returns the current government for an speech delivered at an unspecified time" do
     current_government = create(:current_government)
-    speech = create(:deleted_speech, delivered_on: nil)
+    speech = build_stubbed(:deleted_speech, delivered_on: nil)
     assert_equal current_government, speech.government
   end
 
   test "#government returns the current government for an speech in the future" do
     current_government = create(:current_government)
-    speech = create(:speech, delivered_on: 2.weeks.from_now)
+    speech = build_stubbed(:speech, delivered_on: 2.weeks.from_now)
     assert_equal current_government, speech.government
   end
 

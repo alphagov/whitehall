@@ -222,7 +222,7 @@ class AssetManager::AttachmentUpdaterTest < ActiveSupport::TestCase
             create(:unpublished_publication, :with_image)
           end
         end
-        let(:draft_edition) { edition.create_draft(create(:user)) }
+        let(:draft_edition) { edition.create_draft(build_stubbed(:user)) }
         let(:attachment) do
           if asset_data_type == "AttachmentData"
             draft_edition.attachments.first

@@ -4,7 +4,7 @@ class PublishingApi::FatalityNoticePresenterTest < ActiveSupport::TestCase
   setup do
     @fatality_notice = create(
       :fatality_notice,
-      document: create(:document, id: 12_345),
+      document: build(:document, id: 12_345),
       title: "Fatality Notice title",
       summary: "Fatality Notice summary",
       first_published_at: @first_published_at = Time.zone.now,
@@ -92,7 +92,7 @@ end
 class PublishingApi::FatalityNoticePresenterWithPublicTimestampTest < ActiveSupport::TestCase
   setup do
     @expected_time = Time.zone.parse("10/01/2016")
-    @fatality_notice = create(
+    @fatality_notice = build(
       :fatality_notice,
     )
     @fatality_notice.public_timestamp = @expected_time
@@ -107,7 +107,7 @@ end
 class PublishingApi::DraftFatalityBelongingToPublishedDocumentNoticePresenter < ActiveSupport::TestCase
   test "it presents the Fatality Notice's first_public_at" do
     presented_notice = PublishingApi::FatalityNoticePresenter.new(
-      create(:published_fatality_notice) do |fatality_notice|
+      build(:published_fatality_notice) do |fatality_notice|
         fatality_notice.stubs(:first_published_at).returns(Date.new(2015, 4, 10))
       end,
     )
@@ -228,7 +228,7 @@ end
 class PublishingApi::FatalityNoticePresenterUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_fatality_notice = PublishingApi::FatalityNoticePresenter.new(
-      create(:fatality_notice, minor_change: false),
+      build_stubbed(:fatality_notice, minor_change: false),
     )
   end
 
@@ -240,7 +240,7 @@ end
 class PublishingApi::FatalityNoticePresenterMinorUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_fatality_notice = PublishingApi::FatalityNoticePresenter.new(
-      create(:fatality_notice, minor_change: true),
+      build_stubbed(:fatality_notice, minor_change: true),
     )
   end
 
@@ -252,7 +252,7 @@ end
 class PublishingApi::FatalityNoticePresenterUpdateTypeArgumentTest < ActiveSupport::TestCase
   setup do
     @presented_fatality_notice = PublishingApi::FatalityNoticePresenter.new(
-      create(:fatality_notice, minor_change: true),
+      build_stubbed(:fatality_notice, minor_change: true),
       update_type: "major",
     )
   end

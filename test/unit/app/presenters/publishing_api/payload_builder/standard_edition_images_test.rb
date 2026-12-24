@@ -26,7 +26,7 @@ module PublishingApi
 
         embeddable_image = create(:image, :jpg, usage: "govspeak_embed")
         non_embeddable_image = create(:image, :svg, usage: "non_embeddable_usage", caption: "A non-embeddable image")
-        page = create(:standard_edition, images: [embeddable_image, non_embeddable_image])
+        page = build_stubbed(:standard_edition, images: [embeddable_image, non_embeddable_image])
 
         result = PayloadBuilder::StandardEditionImages.for(page)[:images]
 
@@ -52,7 +52,7 @@ module PublishingApi
 
         allowed_image = create(:image, :svg, usage: "allowed_non_embeddable_usage")
         image_with_usage_not_allowed_in_schema = create(:image, :svg, usage: "usage_not_in_schema")
-        page = create(:standard_edition, images: [allowed_image, image_with_usage_not_allowed_in_schema])
+        page = build_stubbed(:standard_edition, images: [allowed_image, image_with_usage_not_allowed_in_schema])
 
         result = PayloadBuilder::StandardEditionImages.for(page)[:images]
 
@@ -79,7 +79,7 @@ module PublishingApi
         uncropped_image = create(:image, :jpg, usage: "non_embeddable_usage")
         uncropped_image.image_data.stubs(:requires_crop?).returns(true)
         image_without_assets = create(:image, :with_no_assets, usage: "non_embeddable_usage")
-        page = create(:standard_edition, images: [uncropped_image, image_without_assets])
+        page = build_stubbed(:standard_edition, images: [uncropped_image, image_without_assets])
 
         assert_not PayloadBuilder::StandardEditionImages.for(page)[:images]
       end
@@ -101,7 +101,7 @@ module PublishingApi
 
         image = create(:image, :jpg, usage: "allowed_non_embeddable_usage")
         another_image = create(:image, :svg, usage: "allowed_non_embeddable_usage")
-        page = create(:standard_edition, images: [image, another_image])
+        page = build_stubbed(:standard_edition, images: [image, another_image])
 
         result = PayloadBuilder::StandardEditionImages.for(page)[:images]
 
@@ -155,7 +155,7 @@ module PublishingApi
             },
           },
         }))
-        page = create(:standard_edition, images: [create(:image, usage: "govspeak_embed")])
+        page = build_stubbed(:standard_edition, images: [build_stubbed(:image, usage: "govspeak_embed")])
         result = PayloadBuilder::StandardEditionImages.for(page)
 
         assert_equal({}, result)
@@ -205,7 +205,7 @@ module PublishingApi
         }))
 
         image = create(:image, :svg, usage: "non_embeddable_usage", caption: "Should be included")
-        page = create(:standard_edition, images: [image])
+        page = build_stubbed(:standard_edition, images: [image])
 
         result = PayloadBuilder::StandardEditionImages.for(page)[:images]
 

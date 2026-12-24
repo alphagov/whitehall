@@ -36,7 +36,7 @@ class EditionAuthBypassAssetPropagatorTest < ActiveSupport::TestCase
     end
 
     test "updates images with the edition's auth_bypass_id" do
-      edition = create(:draft_fatality_notice, :with_auth_bypass_id)
+      edition = build_stubbed(:draft_fatality_notice, :with_auth_bypass_id)
       image = create(:image, edition:)
       expected_attributes = { "auth_bypass_ids" => [edition.auth_bypass_id] }
 
@@ -51,7 +51,7 @@ class EditionAuthBypassAssetPropagatorTest < ActiveSupport::TestCase
     end
 
     test "does not attempt to update html attachments" do
-      edition = create(:draft_edition)
+      edition = build_stubbed(:draft_edition)
       create(:html_attachment, attachable: edition)
 
       AssetManagerUpdateAssetJob.expects(:perform_async_in_queue).never

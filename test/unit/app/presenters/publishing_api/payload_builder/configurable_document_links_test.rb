@@ -25,7 +25,7 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
 
   test "includes the selected content IDs for government links" do
     government = create(:government)
-    edition = create(:standard_edition, government_id: government.id)
+    edition = build(:standard_edition, government_id: government.id)
 
     links = PublishingApi::PayloadBuilder::ConfigurableDocumentLinks.for(edition)
     assert_equal [government.content_id], links[:government]
@@ -68,7 +68,7 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
   end
 
   test "it sends no primary publishing organisation if there are no lead organisations" do
-    organisations = create_list(:organisation, 2)
+    organisations = build_stubbed_list(:organisation, 2)
     edition = create(:draft_standard_edition)
     edition.edition_organisations.create([{ organisation: organisations.first, lead: false }, { organisation: organisations.last, lead: false }])
 
@@ -77,7 +77,7 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
   end
 
   test "it sorts the organisaton links by lead order with supporting organisations last" do
-    organisations = create_list(:organisation, 4)
+    organisations = build_stubbed_list(:organisation, 4)
     edition = create(:draft_standard_edition)
     edition.edition_organisations.create([
       { organisation: organisations.first, lead: false },
@@ -97,7 +97,7 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
   end
 
   test "it sorts the emphasised organisation links by lead order" do
-    organisations = create_list(:organisation, 2)
+    organisations = build_stubbed_list(:organisation, 2)
     edition = create(:draft_standard_edition)
     edition.edition_organisations.create([
       { organisation: organisations.first, lead: true, lead_ordering: 1 },
@@ -113,8 +113,8 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
   end
 
   test "it presents the selected world location links" do
-    world_locations = create_list(:world_location, 3, active: true)
-    edition = create(:draft_standard_edition, { world_locations: [world_locations.first, world_locations.last] })
+    world_locations = build_stubbed_list(:world_location, 3, active: true)
+    edition = build(:draft_standard_edition, { world_locations: [world_locations.first, world_locations.last] })
 
     links = PublishingApi::PayloadBuilder::ConfigurableDocumentLinks.for(edition)
     expected_links = [world_locations.first.content_id, world_locations.last.content_id]
@@ -134,7 +134,7 @@ class PublishingApi::PayloadBuilder::ConfigurableDocumentLinksTest < ActiveSuppo
 
   test "it presents the selected topical event links" do
     topical_event_documents = create_list(:standard_edition, 3, configurable_document_type: "topical_event")
-    edition = create(:draft_standard_edition, {
+    edition = build(:draft_standard_edition, {
       topical_event_documents: [topical_event_documents.first.document, topical_event_documents.last.document],
     })
 

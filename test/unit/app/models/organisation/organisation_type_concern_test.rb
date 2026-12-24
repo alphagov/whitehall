@@ -164,19 +164,19 @@ class OrganisationTypeConcernTest < ActiveSupport::TestCase
   end
 
   test "should publish Organisations to Publishing API" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     assert organisation.can_publish_to_publishing_api?
   end
 
   test "should publish Courts to Publishing API" do
-    court = create(:court)
+    court = build_stubbed(:court)
     assert court.can_publish_to_publishing_api?
   end
 
   test "#hmcts_tribunal? should be true if it's an HMCTS tribunal only" do
     hmcts_tribunal = create(:hmcts_tribunal)
     tribunal = create(:organisation, organisation_type_key: :tribunal)
-    hmcts_child = create(
+    hmcts_child = build_stubbed(
       :organisation,
       parent_organisations: [Organisation.find_by(slug: "hm-courts-and-tribunals-service")],
     )

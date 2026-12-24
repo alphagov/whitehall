@@ -66,7 +66,7 @@ class WorldwideOfficeTest < ActiveSupport::TestCase
 
   test "removes itself from any home page lists when it is destroyed" do
     office = create(:worldwide_office)
-    list = create(:home_page_list)
+    list = build_stubbed(:home_page_list)
     list.add_item(office)
 
     office.destroy!

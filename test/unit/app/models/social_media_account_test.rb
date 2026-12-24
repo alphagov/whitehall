@@ -18,7 +18,7 @@ class SocialMediaAccountTest < ActiveSupport::TestCase
   end
 
   test "updating an existing social media account republishes the linked socialable if it's an Organisation" do
-    test_object = create(:organisation)
+    test_object = build_stubbed(:organisation)
     social_media_account = create(:social_media_account, socialable: test_object)
     social_media_account.title = "Test"
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
@@ -26,16 +26,16 @@ class SocialMediaAccountTest < ActiveSupport::TestCase
   end
 
   test "deleting a social media account republishes the linked socialable if it's an Organisation" do
-    test_object = create(:organisation)
-    social_media_account = create(:social_media_account, socialable: test_object)
+    test_object = build_stubbed(:organisation)
+    social_media_account = build(:social_media_account, socialable: test_object)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     social_media_account.destroy!
   end
 
   test "creating a new social media account does not republish the linked socialable if it's not an Organisation" do
-    test_object = create(:world_location)
+    test_object = build_stubbed(:world_location)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).never
-    create(:social_media_account, socialable: test_object)
+    build_stubbed(:social_media_account, socialable: test_object)
   end
 
   # moved from duplicate file
@@ -46,18 +46,18 @@ class SocialMediaAccountTest < ActiveSupport::TestCase
   end
 
   test "should be invalid with a malformed url" do
-    account = build(:social_media_account, url: "invalid-url", social_media_service: create(:social_media_service))
+    account = build(:social_media_account, url: "invalid-url", social_media_service: build_stubbed(:social_media_service))
     assert_not account.valid?
     assert_includes account.errors.full_messages, "Url is not a valid URI. Make sure it starts with http(s)"
   end
 
   test "should be valid with a url with HTTP protocol" do
-    account = create(:social_media_account, url: "http://example.com")
+    account = build_stubbed(:social_media_account, url: "http://example.com")
     assert account.valid?
   end
 
   test "should be valid with a url with HTTPS protocol" do
-    account = create(:social_media_account, url: "https://example.com")
+    account = build_stubbed(:social_media_account, url: "https://example.com")
     assert account.valid?
   end
 

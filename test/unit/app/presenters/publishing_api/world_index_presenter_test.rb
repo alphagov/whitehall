@@ -93,8 +93,8 @@ class PublishingApi::WorldIndexPresenterTest < ActiveSupport::TestCase
   end
 
   test "sorts correctly where special characters are used anywhere other than the first character" do
-    world_location_1 = create(:world_location, name: "Cow")
-    world_location_2 = create(:world_location, name: "Côt")
+    world_location_1 = build_stubbed(:world_location, name: "Cow")
+    world_location_2 = build_stubbed(:world_location, name: "Côt")
     unsorted = [world_location_1, world_location_2]
 
     expected_order = [
@@ -108,8 +108,8 @@ class PublishingApi::WorldIndexPresenterTest < ActiveSupport::TestCase
   end
 
   test "sorts correctly where special characters are used as the first character" do
-    world_location_1 = create(:world_location, name: "England")
-    world_location_2 = create(:world_location, name: "Éire")
+    world_location_1 = build_stubbed(:world_location, name: "England")
+    world_location_2 = build_stubbed(:world_location, name: "Éire")
     unsorted = [world_location_1, world_location_2]
 
     expected_order = [
@@ -123,8 +123,8 @@ class PublishingApi::WorldIndexPresenterTest < ActiveSupport::TestCase
   end
 
   test "ignores `The` prefix when sorting" do
-    world_location_1 = create(:world_location, name: "Hungary")
-    world_location_2 = create(:world_location, name: "The Gambia")
+    world_location_1 = build_stubbed(:world_location, name: "Hungary")
+    world_location_2 = build_stubbed(:world_location, name: "The Gambia")
     unsorted = [world_location_1, world_location_2]
 
     expected_order = [
@@ -138,8 +138,8 @@ class PublishingApi::WorldIndexPresenterTest < ActiveSupport::TestCase
   end
 
   test "ignores case when sorting" do
-    world_location_1 = create(:world_location, name: "UK Mission to ASEAN")
-    world_location_2 = create(:world_location, name: "UK and the Commonwealth")
+    world_location_1 = build_stubbed(:world_location, name: "UK Mission to ASEAN")
+    world_location_2 = build_stubbed(:world_location, name: "UK and the Commonwealth")
     unsorted = [world_location_1, world_location_2]
 
     expected_order = [

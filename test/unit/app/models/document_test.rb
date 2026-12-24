@@ -62,7 +62,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#pre_publication_edition returns the edition in a pre-publication state" do
-    document = create(:document)
+    document = build(:document)
     create(:deleted_edition, document:)
     create(:published_edition, document:)
     draft_edition = create(:draft_edition, document:)
@@ -81,7 +81,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#destroy also destroys relations to other editions" do
-    document = create(:document)
+    document = build(:document)
     relationship = create(:edition_relation, document:)
     document.destroy!
     assert_nil EditionRelation.find_by(id: relationship.id)
@@ -99,7 +99,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#destroy also destroys 'featured document' associations" do
-    document = create(:document)
+    document = build(:document)
     feature = create(:feature, document:)
     feature_list = create(:feature_list, features: [feature])
 
@@ -121,7 +121,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "returns change history" do
-    document = create(:document)
+    document = build_stubbed(:document)
     history = document.change_history
 
     assert_equal DocumentHistory, history.class
@@ -152,7 +152,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "has_many #editions in order of creation" do
-    document = create(:document)
+    document = build(:document)
     [
       # Create editions in a random order to prove we don't rely on insertion order (i.e. MySQL's auto-incremented IDs)
       one_hour_ago = build(:published_edition, document:, created_at: 1.hour.ago),
@@ -180,7 +180,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#withdrawals returns withdrawals that have happened on editions of the document" do
-    document = create(:document)
+    document = build(:document)
     create_list(:withdrawn_edition, 3, document:)
     create(:published_edition, document:)
 
@@ -192,7 +192,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#withdrawals are ordered by withdrawal date, ascending" do
-    document = create(:document)
+    document = build(:document)
     create_list(:withdrawn_edition, 10, document:) do |edition|
       # Assign random unpublished_at dates in the past
       random_date = rand(3.years.ago..1.week.ago)
@@ -268,13 +268,13 @@ class DocumentTest < ActiveSupport::TestCase
 
   Edition::FROZEN_STATES.each do |edition_state|
     test "#has_republishable_editions? returns false when there are only editions with a state #{edition_state}" do
-      document = create(:document, editions: [build(:"#{edition_state}_edition")])
+      document = build(:document, editions: [build(:"#{edition_state}_edition")])
       assert_equal document.has_republishable_editions?, false
     end
   end
 
   test "#has_republishable_editions? returns false when there are no editions" do
-    document = create(:document, editions: [])
+    document = build(:document, editions: [])
     assert_equal document.has_republishable_editions?, false
   end
 
@@ -287,7 +287,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#latest_unpublished_edition returns nil when there are no unpublished editions" do
-    document = create(:document, editions: [build(:draft_edition)])
+    document = build_stubbed(:document, editions: [build(:draft_edition)])
 
     assert_nil document.latest_unpublished_edition
   end
@@ -301,7 +301,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#published_edition returns nil when there is no published edition" do
-    document = create(:document, editions: [build(:draft_edition)])
+    document = build(:document, editions: [build(:draft_edition)])
 
     assert_nil document.published_edition
   end
@@ -315,7 +315,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "#withdrawn_edition returns nil when there is no withdrawn edition" do
-    document = create(:document, editions: [build(:draft_edition)])
+    document = build(:document, editions: [build(:draft_edition)])
 
     assert_nil document.withdrawn_edition
   end
@@ -481,7 +481,7 @@ class DocumentTest < ActiveSupport::TestCase
 
   describe "#remarks_by_ids" do
     it "returns all the remarks keyed by ID" do
-      document = create(:document)
+      document = build(:document)
       edition1 = create(:published_edition, document: document)
       edition2 = create(:published_edition, document: document)
       edition3 = create(:published_edition, document: document)
@@ -505,7 +505,7 @@ class DocumentTest < ActiveSupport::TestCase
 
   describe "#decorated_edition_versions_by_ids" do
     it "returns all the versions, presented as Document::PaginatedTimeline::VersionDecorator items" do
-      document = create(:document)
+      document = build(:document)
       edition1 = create(:published_edition, document: document)
       edition2 = create(:published_edition, document: document)
       edition3 = create(:published_edition, document: document)
@@ -557,7 +557,7 @@ class DocumentTest < ActiveSupport::TestCase
 
   describe "#first_edition_id" do
     it "returns the ID of the first edition" do
-      document = create(:document)
+      document = build(:document)
       edition1 = create(:published_edition, document: document)
       _edition2 = create(:published_edition, document: document)
 

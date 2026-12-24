@@ -31,12 +31,12 @@ class EmbassyTest < ActiveSupport::TestCase
 
   context "when there are only draft organisations" do
     before do
-      organisation = create(:draft_worldwide_organisation, world_locations: [world_location])
-      contact = create(:contact_with_country, country: world_location)
-      create(:worldwide_office,
-             contact:,
-             edition: organisation,
-             worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
+      organisation = build_stubbed(:draft_worldwide_organisation, world_locations: [world_location])
+      contact = build_stubbed(:contact_with_country, country: world_location)
+      build_stubbed(:worldwide_office,
+                    contact:,
+                    edition: organisation,
+                    worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
     end
 
     it "returns false for #can_assist_british_nationals?" do

@@ -2,7 +2,7 @@ require "test_helper"
 
 class UnmodifiableValidatorTest < ActiveSupport::TestCase
   test "allows auth_bypass_id to be changed when the edition was scheduled" do
-    edition = create(:scheduled_edition, :with_auth_bypass_id)
+    edition = build(:scheduled_edition, :with_auth_bypass_id)
     edition.auth_bypass_id = SecureRandom.uuid
 
     assert edition.valid?

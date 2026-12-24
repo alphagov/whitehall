@@ -36,7 +36,7 @@ class Admin::StatisticsAnnouncementsHelperTest < ActionView::TestCase
 
     dates = [build(:statistics_announcement_date), build(:statistics_announcement_date, creator: user)]
 
-    statistics_announcement = create(:statistics_announcement, statistics_announcement_dates: dates)
+    statistics_announcement = build_stubbed(:statistics_announcement, statistics_announcement_dates: dates)
 
     result = statistics_announcements_history_list(statistics_announcement)
 

@@ -36,26 +36,26 @@ class ImageDataTest < ActiveSupport::TestCase
   end
 
   test "returns unique auth_bypass_ids from its image's editions" do
-    fatality_notice_1 = create(:fatality_notice, :with_auth_bypass_id)
-    fatality_notice_2 = create(:fatality_notice, :with_auth_bypass_id)
+    fatality_notice_1 = build_stubbed(:fatality_notice, :with_auth_bypass_id)
+    fatality_notice_2 = build_stubbed(:fatality_notice, :with_auth_bypass_id)
     images_from_first_edition = (1..3).map { |i| build(:image, id: i, edition: fatality_notice_1) }
     images_from_second_edition = (4..6).map { |i| build(:image, id: i, edition: fatality_notice_2) }
 
-    image_data = create(:image_data, images: images_from_first_edition + images_from_second_edition)
+    image_data = build_stubbed(:image_data, images: images_from_first_edition + images_from_second_edition)
 
     assert_equal [fatality_notice_1.auth_bypass_id, fatality_notice_2.auth_bypass_id], image_data.auth_bypass_ids
   end
 
   test "excludes editions that have no auth_bypass_id" do
-    edition_with_token = create(:fatality_notice, :with_auth_bypass_id)
-    edition_without_token = create(:fatality_notice)
+    edition_with_token = build_stubbed(:fatality_notice, :with_auth_bypass_id)
+    edition_without_token = build_stubbed(:fatality_notice)
     edition_without_token.auth_bypass_id = nil
     images = [
       build(:image, id: 1, edition: edition_with_token),
       build(:image, id: 2, edition: edition_without_token),
     ]
 
-    image_data = create(:image_data, images:)
+    image_data = build_stubbed(:image_data, images:)
 
     assert_equal [edition_with_token.auth_bypass_id], image_data.auth_bypass_ids
   end
@@ -115,7 +115,7 @@ class ImageDataTest < ActiveSupport::TestCase
 
   test "does not validate unique filename if validate_on_image is not assigned" do
     image_data = build_example("960x640_jpeg.jpg")
-    edition = create(:fatality_notice, images: [build(:image, image_data:)])
+    edition = build_stubbed(:fatality_notice, images: [build(:image, image_data:)])
     build(:image, image_data:, edition:)
 
     assert image_data.valid?
@@ -123,7 +123,7 @@ class ImageDataTest < ActiveSupport::TestCase
 
   test ".attachable returns edition of last image in images" do
     image_data = build_example("960x640_jpeg.jpg")
-    edition = create(:fatality_notice, images: [build(:image, image_data:)])
+    edition = build_stubbed(:fatality_notice, images: [build(:image, image_data:)])
     build(:image, image_data:, edition:)
 
     assert image_data.attachable, edition
@@ -138,7 +138,7 @@ class ImageDataTest < ActiveSupport::TestCase
 
   test ".attachments returns list of images" do
     image_data = build_example("960x640_jpeg.jpg")
-    edition = create(:fatality_notice, images: [build(:image, image_data:)])
+    edition = build_stubbed(:fatality_notice, images: [build(:image, image_data:)])
     image = build(:image, image_data:, edition:)
 
     assert image_data.attachments, [image]

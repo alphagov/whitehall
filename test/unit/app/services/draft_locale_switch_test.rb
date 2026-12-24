@@ -20,7 +20,7 @@ class DraftLocaleSwitchTest < ActiveSupport::TestCase
       locale: "en",
     )
 
-    DraftEditionUpdater.new(edition, current_user: create(:user)).perform!
+    DraftEditionUpdater.new(edition, current_user: build_stubbed(:user)).perform!
   end
 
   test "does not discard translation when primary locale is unchanged" do
@@ -39,6 +39,6 @@ class DraftLocaleSwitchTest < ActiveSupport::TestCase
 
     Whitehall::PublishingApi.expects(:discard_translation_async).never
 
-    DraftEditionUpdater.new(edition, current_user: create(:user)).perform!
+    DraftEditionUpdater.new(edition, current_user: build_stubbed(:user)).perform!
   end
 end

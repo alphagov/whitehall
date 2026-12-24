@@ -6,9 +6,9 @@ class AttachmentDataVisibilityTest < ActiveSupport::TestCase
   describe "Attachment data visibility" do
     let(:organisation) { create(:organisation) }
     let(:user) { create(:writer, organisation:) }
-    let(:user_in_same_organisation) { create(:writer, organisation:) }
+    let(:user_in_same_organisation) { build_stubbed(:writer, organisation:) }
     let(:another_organisation) { create(:organisation) }
-    let(:user_in_another_organisation) { create(:writer, organisation: another_organisation) }
+    let(:user_in_another_organisation) { build_stubbed(:writer, organisation: another_organisation) }
     let(:anonymous_user) { nil }
 
     context "given an attachment" do

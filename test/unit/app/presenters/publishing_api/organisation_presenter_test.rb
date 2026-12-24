@@ -186,7 +186,7 @@ class PublishingApi::OrganisationPresenterTest < ActionView::TestCase
     promotional_feature2 = create(:promotional_feature)
     promotional_feature_item2 = create(:promotional_feature_item_with_youtube_video_url, promotional_feature: promotional_feature2)
 
-    organisation = create(
+    organisation = build_stubbed(
       :organisation,
       organisation_type: OrganisationType.executive_office,
       promotional_features: [
@@ -229,7 +229,7 @@ class PublishingApi::OrganisationPresenterTest < ActionView::TestCase
     promotional_feature_item_with_missing_assets.assets = []
     promotional_feature_item_with_missing_assets.save!
 
-    organisation = create(
+    organisation = build_stubbed(
       :organisation,
       organisation_type: OrganisationType.civil_service,
       promotional_features: [promotional_feature],
@@ -279,7 +279,7 @@ class PublishingApi::OrganisationPresenterTest < ActionView::TestCase
   end
 
   test "uses the about page body for courts and tribunals" do
-    organisation = create(
+    organisation = build_stubbed(
       :court,
       name: "Court and bowled",
     )

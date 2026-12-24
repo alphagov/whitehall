@@ -46,7 +46,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
     default_lead_image = build(:featured_image_data)
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
     lead_image = create(:image, usage: "lead", caption: "Lead image caption")
-    edition = create(:standard_edition, images: [lead_image], organisations: [create(:organisation, default_news_image: default_lead_image)])
+    edition = build_stubbed(:standard_edition, images: [lead_image], organisations: [build_stubbed(:organisation, default_news_image: default_lead_image)])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -67,8 +67,8 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
 
   test "#lead_image_payload sends a placeholder image if an svg is provided as lead (svgs not allowed as lead)" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    lead_image = create(:image, :svg, usage: "lead", caption: "Lead image caption")
-    edition = create(:standard_edition, images: [lead_image])
+    lead_image = build(:image, :svg, usage: "lead", caption: "Lead image caption")
+    edition = build(:standard_edition, images: [lead_image])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -90,7 +90,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
   test "#lead_image_payload builds the default lead image payload if there is no custom lead image" do
     default_lead_image = build(:featured_image_data)
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    edition = create(:standard_edition, images: [], organisations: [create(:organisation, default_news_image: default_lead_image)])
+    edition = build_stubbed(:standard_edition, images: [], organisations: [build_stubbed(:organisation, default_news_image: default_lead_image)])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -115,7 +115,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
     lead_image.image_data.assets = []
     lead_image.image_data.save!
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    edition = create(:standard_edition, images: [lead_image], organisations: [create(:organisation, default_news_image: default_lead_image)])
+    edition = build_stubbed(:standard_edition, images: [lead_image], organisations: [build_stubbed(:organisation, default_news_image: default_lead_image)])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -139,7 +139,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
     default_lead_image.assets = []
     default_lead_image.save!
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    edition = create(:standard_edition, images: [], organisations: [create(:organisation, default_news_image: default_lead_image)])
+    edition = build_stubbed(:standard_edition, images: [], organisations: [build_stubbed(:organisation, default_news_image: default_lead_image)])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -160,7 +160,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
 
   test "#lead_image_payload returns the placeholder image url if there is no custom lead, and no default" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    edition = create(:standard_edition, images: [], organisations: [create(:organisation, default_news_image: nil)])
+    edition = build(:standard_edition, images: [], organisations: [build(:organisation, default_news_image: nil)])
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     expected_payload = {
@@ -181,7 +181,7 @@ class StandardEdition::LeadImageTest < ActiveSupport::TestCase
 
   test "#lead_image_payload returns nil if image display option is set to no_image" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", lead_image_usage_test_type))
-    edition = create(:standard_edition, images: [create(:image, usage: "lead")], image_display_option: "no_image")
+    edition = build_stubbed(:standard_edition, images: [build_stubbed(:image, usage: "lead")], image_display_option: "no_image")
     lead_usage = edition.permitted_image_usages.find { |usage| usage.key == "lead" }
 
     assert_nil edition.lead_image_payload(lead_usage)
