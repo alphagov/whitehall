@@ -5,7 +5,6 @@ class CallForEvidence < Edition
   include Edition::AlternativeFormatProvider
   include Edition::TopicalEvents
   include Edition::HasOpeningAndClosingDates
-  include Edition::HasDocumentCollections
   include Edition::Organisations
   include Edition::TaggableOrganisations
 

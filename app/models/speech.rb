@@ -1,6 +1,5 @@
 class Speech < Edition
   include Edition::Appointment
-  include Edition::HasDocumentCollections
   include Edition::Images
   include Edition::Organisations
   include Edition::TaggableOrganisations
