@@ -1,6 +1,6 @@
 # Whitehall JavaScript
 
-Should be read in conjunction with the [GDS Way JS styleguide](https://gds-way.cloudapps.digital/manuals/programming-languages/js.html)
+Should be read in conjunction with the [GDS Way JS styleguide](https://gds-way.digital.cabinet-office.gov.uk/manuals/programming-languages/js.html)
 
 ## File structure and namespacing
 

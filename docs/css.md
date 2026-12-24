@@ -2,7 +2,7 @@
 
 To be read in conjunction with the following:
 
-- [GDS Way CSS styleguide](https://gds-way.cloudapps.digital/manuals/programming-languages/css.html)
+- [GDS Way CSS styleguide](https://gds-way.digital.cabinet-office.gov.uk/manuals/programming-languages/css.html)
 - [GOV.UK Component Conventions](https://github.com/alphagov/govuk_publishing_components/blob/main/docs/component_conventions.md)
 
 ## Namespacing
