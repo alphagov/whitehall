@@ -1,6 +1,8 @@
 require "test_helper"
 require "rake"
 class RepublishHistoricallyPoliticalHtmlAttachmentsRake < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "it republishes documents with historically political HtmlAttachments" do
     create(:government, start_date: 5.years.ago, end_date: 1.year.ago - 1.day)
     create(:government, start_date: 1.year.ago)

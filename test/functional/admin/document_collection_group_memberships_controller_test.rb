@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::DocumentCollectionGroupMembershipsControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     @collection = create(:document_collection, :with_group)
     @group = @collection.groups.first

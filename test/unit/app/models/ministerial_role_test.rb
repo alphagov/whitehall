@@ -1,6 +1,8 @@
 require "test_helper"
 
 class MinisterialRoleTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "should set a slug from the ministerial role name" do
     role = create(:ministerial_role, name: "Prime Minister, Cabinet Office")
     assert_equal "prime-minister-cabinet-office", role.slug

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::RolesControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     login_as(:gds_editor)
   end

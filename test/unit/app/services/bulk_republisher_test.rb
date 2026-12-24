@@ -1,6 +1,8 @@
 require "test_helper"
 
 class BulkRepublisherTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   describe "#republish_all_documents" do

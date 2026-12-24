@@ -1,6 +1,8 @@
 require "test_helper"
 
 class RoleAppointmentTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "should be invalid with no started_at" do
     role_appointment = build(:role_appointment, started_at: nil)
     assert_not role_appointment.valid?

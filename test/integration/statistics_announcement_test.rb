@@ -2,6 +2,8 @@ require "test_helper"
 require "gds_api/test_helpers/publishing_api"
 
 class StatisticsAnnouncementTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   # Similar methods to these exist in `gds_api/test_helpers/publishing_api`.
   # To avoid clashes between v1 and v2 helpers, we've reimplemented them here,
   # as `publish_intents` only exist in v1 and there's no plan to reimplement them

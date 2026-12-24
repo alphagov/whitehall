@@ -1,6 +1,8 @@
 require "test_helper"
 
 class CallForEvidenceTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   include ActionDispatch::TestProcess
 
   should_allow_image_attachments

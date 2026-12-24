@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StatisticsAnnouncementTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "can set publication type using an ID" do
     announcement = StatisticsAnnouncement.new(publication_type_id: PublicationType::OfficialStatistics.id)
 

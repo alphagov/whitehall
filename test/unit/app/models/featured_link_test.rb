@@ -1,6 +1,8 @@
 require "test_helper"
 
 class FeaturedLinkTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   # These tests use organisations as a candidate, but any object with this module
   # can be used here. Ideally a seperate stub ActiveRecord object would be used.
   test "creating a new featured link republishes the linked linkable if it's an Organisation" do

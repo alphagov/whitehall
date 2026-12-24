@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StandardEditionTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   test "does not require some of the standard edition fields" do

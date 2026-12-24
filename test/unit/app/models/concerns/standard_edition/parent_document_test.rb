@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StandardEdition::ParentDocumentTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "child_relationships returns array of ParentChildRelationship objects" do
     test_type = build_configurable_document_type("test_type")
     ConfigurableDocumentType.setup_test_types(test_type)
