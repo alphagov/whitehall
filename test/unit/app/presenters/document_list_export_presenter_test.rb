@@ -85,7 +85,7 @@ class DocumentListExportPresenterTest < ActiveSupport::TestCase
   end
 
   test "#state returns `force published` when a document is force published" do
-    publication = create(:published_publication, force_published: true)
+    publication = build_stubbed(:published_publication, force_published: true)
 
     pub = DocumentListExportPresenter.new(publication)
     assert_equal "force published", pub.state
@@ -99,19 +99,19 @@ class DocumentListExportPresenterTest < ActiveSupport::TestCase
   end
 
   test "#primary_language returns the language of the main edition" do
-    french_edition = create(:edition, primary_locale: "fr")
+    french_edition = build_stubbed(:edition, primary_locale: "fr")
     presenter = DocumentListExportPresenter.new(french_edition)
     assert_equal "French", presenter.primary_language
   end
 
   test '#translations_available returns "none" when a document is only available in english' do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
     presenter = DocumentListExportPresenter.new(edition)
     assert_equal "none", presenter.translations_available
   end
 
   test '#translations_available returns "none" when a document is only available in a foreign language' do
-    french_edition = with_locale(:fr) { create(:edition, primary_locale: "fr") }
+    french_edition = with_locale(:fr) { build_stubbed(:edition, primary_locale: "fr") }
     presenter = DocumentListExportPresenter.new(french_edition)
     assert_equal "none", presenter.translations_available
   end

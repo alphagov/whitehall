@@ -87,7 +87,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "presents mission statement as an empty string when it is nil" do
     world_location_news_without_mission_statement = build(:world_location_news, mission_statement: nil)
-    create(:world_location, world_location_news: world_location_news_without_mission_statement)
+    build_stubbed(:world_location, world_location_news: world_location_news_without_mission_statement)
 
     presented_content = present(world_location_news_without_mission_statement).content
 
@@ -139,7 +139,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it does not include contact details for world locations" do
     world_location_news = build(:world_location_news)
-    create(:world_location, :with_worldwide_organisations, world_location_news:)
+    build_stubbed(:world_location, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 
@@ -148,7 +148,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it does not include contact details for international delegation where location has no main office" do
     world_location_news = build(:world_location_news)
-    create(:international_delegation, :with_worldwide_organisations, world_location_news:)
+    build_stubbed(:international_delegation, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 
@@ -167,7 +167,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it does not include links to sponsoring organisations for world locations" do
     world_location_news = build(:world_location_news)
-    create(:world_location, :with_worldwide_organisations, world_location_news:)
+    build_stubbed(:world_location, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 
@@ -176,7 +176,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it includes a link to sponsoring organisations for international delegation" do
     world_location_news = build(:world_location_news)
-    create(:international_delegation, :with_worldwide_organisations, world_location_news:)
+    build_stubbed(:international_delegation, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 
@@ -185,7 +185,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it does not include links to worldwide organisations for world locations" do
     world_location_news = build(:world_location_news)
-    create(:world_location, :with_worldwide_organisations, world_location_news:)
+    build_stubbed(:world_location, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 
@@ -194,7 +194,7 @@ class PublishingApi::WorldLocationNewsPresenterTest < ActiveSupport::TestCase
 
   test "it includes a link to worldwide organisations for international delegation" do
     world_location_news = build(:world_location_news)
-    world_location = create(:international_delegation, :with_worldwide_organisations, world_location_news:)
+    world_location = build_stubbed(:international_delegation, :with_worldwide_organisations, world_location_news:)
 
     presented_links = present(world_location_news).links
 

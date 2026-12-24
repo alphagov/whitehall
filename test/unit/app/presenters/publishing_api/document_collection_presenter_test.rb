@@ -80,7 +80,7 @@ class PublishingApi::DocumentCollectionPresenterTest < ActiveSupport::TestCase
   end
 
   test "it includes headers when headers are present in body" do
-    document_collection = create(
+    document_collection = build(
       :document_collection,
       title: "Some document collection",
       summary: "Some summary",
@@ -101,7 +101,7 @@ class PublishingApi::DocumentCollectionPresenterTest < ActiveSupport::TestCase
   end
 
   test "it does not include headers when headers are not present in body" do
-    document_collection = create(
+    document_collection = build(
       :published_document_collection,
       title: "Some document collection",
       summary: "Some summary",
@@ -117,7 +117,7 @@ end
 class PublishingApi::DocumentCollectionPresenterWithPublicTimestampTest < ActiveSupport::TestCase
   setup do
     @expected_time = Time.zone.parse("10/01/2016")
-    @document_collection = create(
+    @document_collection = build(
       :document_collection,
     )
     @document_collection.public_timestamp = @expected_time
@@ -132,7 +132,7 @@ end
 class PublishingApi::DraftDocumentCollectionBelongingToPublishedDocumentNoticePresenter < ActiveSupport::TestCase
   test "it presents the Document Collection's first_published_at as first_public_at" do
     presented_notice = PublishingApi::DocumentCollectionPresenter.new(
-      create(:published_document_collection) do |document_collection|
+      build(:published_document_collection) do |document_collection|
         document_collection.stubs(:first_published_at).returns(Date.new(2015, 4, 10))
       end,
     )
@@ -185,7 +185,7 @@ end
 
 class PublishingApi::DocumentCollectionPresenterDocumentLinksTestCase < ActiveSupport::TestCase
   setup do
-    document_collection = create(:document_collection)
+    document_collection = build(:document_collection)
     document_collection.stubs(:content_ids).returns(%w[faf afa])
 
     @presented_links = PublishingApi::DocumentCollectionPresenter.new(
@@ -240,7 +240,7 @@ end
 
 class PublishingApi::PublishedDocumentCollectionPresenterLinksTest < ActiveSupport::TestCase
   setup do
-    @document_collection = create(:document_collection)
+    @document_collection = build_stubbed(:document_collection)
     presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(@document_collection)
     @presented_links = presented_document_collection.links
   end
@@ -277,7 +277,7 @@ end
 
 class PublishingApi::PublishedDocumentCollectionPresenterDuplicateDocumentsTest < ActiveSupport::TestCase
   setup do
-    @document_collection = create(:document_collection)
+    @document_collection = build(:document_collection)
     @document_collection.stubs(:content_ids).returns(%w[test test ers])
     presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(@document_collection)
     @presented_edition_links = presented_document_collection.content[:links]
@@ -329,7 +329,7 @@ end
 class PublishingApi::DocumentCollectionPresenterUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
-      create(:document_collection, minor_change: false),
+      build_stubbed(:document_collection, minor_change: false),
     )
   end
 
@@ -341,7 +341,7 @@ end
 class PublishingApi::DocumentCollectionPresenterMinorUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
-      create(:document_collection, minor_change: true),
+      build_stubbed(:document_collection, minor_change: true),
     )
   end
 
@@ -353,7 +353,7 @@ end
 class PublishingApi::DocumentCollectionPresenterUpdateTypeArgumentTest < ActiveSupport::TestCase
   setup do
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
-      create(:document_collection, minor_change: true),
+      build_stubbed(:document_collection, minor_change: true),
       update_type: "major",
     )
   end
@@ -373,7 +373,7 @@ class PublishingApi::DocumentCollectionPresenterCurrentGovernmentTest < ActiveSu
       slug: "the-current-government",
     )
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
-      create(:document_collection),
+      build_stubbed(:document_collection),
     )
   end
 
@@ -396,7 +396,7 @@ class PublishingApi::DocumentCollectionPresenterPreviousGovernmentTest < ActiveS
       slug: "a-previous-government",
     )
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
-      create(
+      build_stubbed(
         :document_collection,
         first_published_at: @previous_government.start_date + 1.day,
       ),
@@ -413,7 +413,7 @@ end
 
 class PublishingApi::DocumentCollectionPresenterPoliticalTest < ActiveSupport::TestCase
   setup do
-    document_collection = create(:document_collection)
+    document_collection = build(:document_collection)
     document_collection.stubs(:political?).returns(true)
     @presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(
       document_collection,
@@ -467,7 +467,7 @@ class PublishingApi::DocumentCollectionWithTaxonomyTopicEmailOverrideTest < Acti
   end
 
   test "does not present the taxonomy_topic_email_override if it is nil" do
-    document_collection = create(:document_collection)
+    document_collection = build_stubbed(:document_collection)
     presented_document_collection = PublishingApi::DocumentCollectionPresenter.new(document_collection)
 
     assert_not presented_document_collection.links.key?(:taxonomy_topic_email_override)

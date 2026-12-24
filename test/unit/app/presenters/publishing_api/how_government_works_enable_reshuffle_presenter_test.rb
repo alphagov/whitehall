@@ -4,19 +4,19 @@ class PublishingApi::HowGovernmentWorksEnableReshufflePresenterTest < ActiveSupp
   extend Minitest::Spec::DSL
 
   setup do
-    @current_pm = create(:person)
-    pm_role = create(:prime_minister_role)
-    create(:role_appointment, person: @current_pm, role: pm_role)
+    @current_pm = build_stubbed(:person)
+    pm_role = build_stubbed(:prime_minister_role)
+    build_stubbed(:role_appointment, person: @current_pm, role: pm_role)
 
-    create(:role_appointment, person: create(:person), role: create(:ministerial_role, cabinet_member: true))
-    create(:role_appointment, person: create(:person), role: create(:ministerial_role, cabinet_member: true))
-    create(:role_appointment, person: create(:person), role: create(:ministerial_role))
-    create(:role_appointment, person: create(:person), role: create(:ministerial_role))
-    create(:role_appointment, person: create(:person), role: create(:ministerial_role))
+    build_stubbed(:role_appointment, person: build_stubbed(:person), role: build_stubbed(:ministerial_role, cabinet_member: true))
+    build_stubbed(:role_appointment, person: build_stubbed(:person), role: build_stubbed(:ministerial_role, cabinet_member: true))
+    build_stubbed(:role_appointment, person: build_stubbed(:person), role: build_stubbed(:ministerial_role))
+    build_stubbed(:role_appointment, person: build_stubbed(:person), role: build_stubbed(:ministerial_role))
+    build_stubbed(:role_appointment, person: build_stubbed(:person), role: build_stubbed(:ministerial_role))
 
-    create(:ministerial_department)
-    create(:non_ministerial_department)
-    create(:executive_agency)
+    build_stubbed(:ministerial_department)
+    build_stubbed(:non_ministerial_department)
+    build_stubbed(:executive_agency)
   end
 
   test "presents a valid content item with minimal details and links" do

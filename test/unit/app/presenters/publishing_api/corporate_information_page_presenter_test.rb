@@ -159,7 +159,7 @@ module PublishingApi::CorporateInformationPagePresenterTest
     end
 
     test "organisation details" do
-      organisation = create(:organisation, content_id: "7bcea45b-57b1-4200-b35f-29d8324e9a68")
+      organisation = build(:organisation, content_id: "7bcea45b-57b1-4200-b35f-29d8324e9a68")
 
       corporate_information_page
         .stubs(organisation:)
@@ -389,7 +389,7 @@ module PublishingApi::CorporateInformationPagePresenterTest
 
   class CorporateInformationPageWithMajorChange < TestCase
     setup do
-      self.corporate_information_page = create(
+      self.corporate_information_page = build_stubbed(
         :corporate_information_page,
         minor_change: false,
       )
@@ -420,7 +420,7 @@ module PublishingApi::CorporateInformationPagePresenterTest
 
   class CorporateInformationPageWithMinorChange < TestCase
     setup do
-      self.corporate_information_page = create(
+      self.corporate_information_page = build_stubbed(
         :corporate_information_page,
         minor_change: true,
       )
@@ -433,7 +433,7 @@ module PublishingApi::CorporateInformationPagePresenterTest
 
   class CorporateInformationPageWithoutMinorChange < TestCase
     setup do
-      self.corporate_information_page = create(
+      self.corporate_information_page = build_stubbed(
         :corporate_information_page,
         minor_change: false,
       )

@@ -16,7 +16,7 @@ module PublishingApi
       end
 
       test "it returns access limiting organisations if access limiting is set to 'organisations'" do
-        organisation = create(:organisation)
+        organisation = build_stubbed(:organisation)
         item = build_item(
           access_limiting_organisations?: true,
           access_limiting_organisations: [organisation],

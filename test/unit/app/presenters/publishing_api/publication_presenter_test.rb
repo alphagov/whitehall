@@ -6,7 +6,7 @@ class PublishingApi::PublicationPresenterTest < ActiveSupport::TestCase
   end
 
   test "presents the edition's auth_bypass_id" do
-    publication = create(:publication)
+    publication = build(:publication)
     publication.auth_bypass_id = "auth-bypass-id"
 
     presenter = PublishingApi::PublicationPresenter.new(publication)
@@ -142,7 +142,7 @@ class PublishingApi::PublicationPresenterTest < ActiveSupport::TestCase
   end
 
   test "it uses the PayloadBuilder::FirstPublishedAt helper" do
-    publication = create(:publication)
+    publication = build(:publication)
     PublishingApi::PayloadBuilder::FirstPublishedAt.stubs(:for).with(publication).returns(first_published_at: "test")
     PublishingApi::PayloadBuilder::FirstPublicAt.stubs(:for).with(publication).returns(first_public_at: "test")
     presented_publication = PublishingApi::PublicationPresenter.new(publication)
@@ -225,7 +225,7 @@ class PublishingApi::PublicationPresenterTest < ActiveSupport::TestCase
   end
 
   test "file attachments are correctly filtered for locale" do
-    publication = create(:published_publication)
+    publication = build(:published_publication)
     publication.stubs(:attachments).returns(
       [
         build(:csv_attachment, id: 1, title: "en one", locale: "en"),
@@ -252,7 +252,7 @@ class PublishingApi::PublicationPresenterTest < ActiveSupport::TestCase
   end
 
   test "accessibility metadata is included" do
-    publication = create(
+    publication = build(
       :published_publication,
       :with_alternative_format_provider,
       attachments: [
@@ -271,7 +271,7 @@ class PublishingApi::PublicationPresenterTest < ActiveSupport::TestCase
   end
 
   test "csv attachments get a preview URL" do
-    publication = create(
+    publication = build(
       :published_publication,
       :with_alternative_format_provider,
       attachments: [

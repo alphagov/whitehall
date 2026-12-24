@@ -61,13 +61,13 @@ module PublishingApi::WorldwideOrganisationPagePresenterTest
       end
 
       test "presents the auth bypass id" do
-        self.page = create(:worldwide_organisation_page, edition: create(:worldwide_organisation, :with_auth_bypass_id))
+        self.page = build_stubbed(:worldwide_organisation_page, edition: build_stubbed(:worldwide_organisation, :with_auth_bypass_id))
 
         assert_equal [page.edition.auth_bypass_id], presented_page.content[:auth_bypass_ids]
       end
 
       test "presents the correct routes for a Worldwide Organisation Page with a translation" do
-        self.page = create(:worldwide_organisation_page, translated_into: [:fr])
+        self.page = build_stubbed(:worldwide_organisation_page, translated_into: [:fr])
 
         I18n.with_locale(:en) do
           presented_item = PublishingApi::WorldwideOrganisationPagePresenter.new(page)
@@ -91,7 +91,7 @@ module PublishingApi::WorldwideOrganisationPagePresenterTest
       end
 
       test "headers" do
-        self.page = create(
+        self.page = build_stubbed(
           :worldwide_organisation_page,
           title: "Some worldwide organisation page",
           summary: "Some summary",

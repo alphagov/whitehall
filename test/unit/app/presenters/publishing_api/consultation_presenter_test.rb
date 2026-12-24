@@ -559,7 +559,7 @@ module PublishingApi::ConsultationPresenterTest
 
   class ConsultationWithMajorChange < TestCase
     setup do
-      self.consultation = create(:consultation, minor_change: false)
+      self.consultation = build_stubbed(:consultation, minor_change: false)
       self.update_type = "major"
     end
 
@@ -570,7 +570,7 @@ module PublishingApi::ConsultationPresenterTest
 
   class ConsultationWithMinorChange < TestCase
     setup do
-      self.consultation = create(:consultation, minor_change: true)
+      self.consultation = build_stubbed(:consultation, minor_change: true)
     end
 
     test "update type" do
@@ -580,7 +580,7 @@ module PublishingApi::ConsultationPresenterTest
 
   class ConsultationWithoutMinorChange < TestCase
     setup do
-      self.consultation = create(:consultation, minor_change: false)
+      self.consultation = build_stubbed(:consultation, minor_change: false)
     end
 
     test "update type" do
@@ -590,7 +590,7 @@ module PublishingApi::ConsultationPresenterTest
 
   class ConsultationWithMinisterialRoleAppointments < TestCase
     setup do
-      self.consultation = create(
+      self.consultation = build(
         :consultation,
         role_appointments: create_list(:ministerial_role_appointment, 2),
       )

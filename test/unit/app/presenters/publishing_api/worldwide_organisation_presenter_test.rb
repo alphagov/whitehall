@@ -6,7 +6,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "presents the auth bypass id" do
-    worldwide_org = create(:worldwide_organisation, :with_auth_bypass_id)
+    worldwide_org = build(:worldwide_organisation, :with_auth_bypass_id)
 
     assert_equal [worldwide_org.auth_bypass_id], present(worldwide_org).content[:auth_bypass_ids]
   end
@@ -201,7 +201,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
 
   test "uses the title for the formatted_title when the locale is not en" do
     I18n.with_locale(:it) do
-      worldwide_org = create(:worldwide_organisation, title: "Consolato Generale Britannico Milano")
+      worldwide_org = build(:worldwide_organisation, title: "Consolato Generale Britannico Milano")
 
       presented_item = present(worldwide_org)
 
@@ -210,7 +210,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "uses the title for the formatted_title when the the logo_formatted_name is absent" do
-    worldwide_org = create(:worldwide_organisation, logo_formatted_name: nil)
+    worldwide_org = build(:worldwide_organisation, logo_formatted_name: nil)
 
     presented_item = present(worldwide_org)
 
@@ -218,7 +218,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "includes an empty array when there are no contacts" do
-    worldwide_org = create(:worldwide_organisation)
+    worldwide_org = build(:worldwide_organisation)
 
     presented_item = present(worldwide_org)
 
@@ -226,10 +226,10 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "maintains the user specified order of lead organisations" do
-    lead_organisation_1 = create(:organisation)
-    lead_organisation_2 = create(:organisation)
+    lead_organisation_1 = build_stubbed(:organisation)
+    lead_organisation_2 = build_stubbed(:organisation)
 
-    worldwide_org = create(:worldwide_organisation, lead_organisations: [lead_organisation_2, lead_organisation_1])
+    worldwide_org = build(:worldwide_organisation, lead_organisations: [lead_organisation_2, lead_organisation_1])
 
     presented_item = present(worldwide_org)
 
@@ -245,7 +245,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "default_news_image is not present when there is no image" do
-    worldwide_organisation = create(:worldwide_organisation, default_news_image: nil)
+    worldwide_organisation = build(:worldwide_organisation, default_news_image: nil)
     presented_item = present(worldwide_organisation)
 
     assert_not presented_item.content[:details].key? :default_news_image
@@ -254,7 +254,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   test "default_news_image is not present when variants are not uploaded" do
     featured_image = build(:featured_image_data)
     featured_image.assets.destroy_all
-    worldwide_organisation = create(:worldwide_organisation, default_news_image: featured_image)
+    worldwide_organisation = build(:worldwide_organisation, default_news_image: featured_image)
     presented_item = present(worldwide_organisation)
 
     assert_not presented_item.content[:details].key? :default_news_image
@@ -285,7 +285,7 @@ class PublishingApi::WorldwideOrganisationPresenterTest < ActiveSupport::TestCas
   end
 
   test "includes access limiting" do
-    worldwide_org = create(:worldwide_organisation)
+    worldwide_org = build(:worldwide_organisation)
     PublishingApi::PayloadBuilder::AccessLimitation.expects(:for)
                                                    .with(worldwide_org)
                                                    .returns(access_limited: { organisations: %w[abcdef12345] })
