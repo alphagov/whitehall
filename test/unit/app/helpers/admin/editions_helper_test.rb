@@ -218,13 +218,13 @@ class Admin::EditionsHelperTest < ActionView::TestCase
   end
 
   test "#access_limiting_hint_text is nil for documents that aren't standard editions" do
-    assert_nil access_limiting_hint_text(create(:draft_publication))
+    assert_nil access_limiting_hint_text(build_stubbed(:draft_publication))
   end
 
   test "#access_limiting_hint_text is nil for configurable document types that aren't mini site related" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
 
-    assert_nil access_limiting_hint_text(create(:draft_standard_edition))
+    assert_nil access_limiting_hint_text(build_stubbed(:draft_standard_edition))
   end
 
   test "#access_limiting_hint_text is correct for mini_site_landing pages" do
@@ -232,7 +232,7 @@ class Admin::EditionsHelperTest < ActionView::TestCase
       "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "mini_site_child" }] },
     }))
 
-    assert_equal "Access limits only apply to this page. Set access separately for each child page", access_limiting_hint_text(create(:draft_standard_edition, configurable_document_type: "mini_site_landing"))
+    assert_equal "Access limits only apply to this page. Set access separately for each child page", access_limiting_hint_text(build_stubbed(:draft_standard_edition, configurable_document_type: "mini_site_landing"))
   end
 
   test "#access_limiting_hint_text is correct for mini_site_child pages" do
@@ -240,6 +240,6 @@ class Admin::EditionsHelperTest < ActionView::TestCase
       "settings" => { "navigation_enabled" => true, "allowed_child_document_types" => [{ "document_type" => "mini_site_child" }] },
     }))
 
-    assert_equal "Access limits only apply to this page. Set access separately for other mini site pages", access_limiting_hint_text(create(:draft_standard_edition, configurable_document_type: "mini_site_child"))
+    assert_equal "Access limits only apply to this page. Set access separately for other mini site pages", access_limiting_hint_text(build_stubbed(:draft_standard_edition, configurable_document_type: "mini_site_child"))
   end
 end

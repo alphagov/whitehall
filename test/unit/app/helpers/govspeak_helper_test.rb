@@ -202,7 +202,7 @@ class GovspeakHelperTest < ActionView::TestCase
     embed_code = "[Image: minister-of-funk.960x640.jpg]"
     body = "#Heading\n\n#{embed_code}\n\n##Subheading"
     edition = build(:published_publication, images: [image], body:)
-    html_attachment = create(:html_attachment, attachable: edition, body:)
+    html_attachment = build_stubbed(:html_attachment, attachable: edition, body:)
 
     html = govspeak_html_attachment_to_html(html_attachment)
     refute_select_within_html html, ".govspeak figure.image.embedded img[src='#{edition.images.first.embed_url}']"
@@ -232,8 +232,8 @@ class GovspeakHelperTest < ActionView::TestCase
         :published_detailed_guide,
         body: document_body,
         attachments: [
-          create(:file_attachment, title: "First attachment"),
-          create(:csv_attachment, title: "Second attachment"),
+          build(:file_attachment, title: "First attachment"),
+          build(:csv_attachment, title: "Second attachment"),
         ],
       )
       html = govspeak_edition_to_html(document)
@@ -277,13 +277,13 @@ class GovspeakHelperTest < ActionView::TestCase
   end
 
   it "embeds images using !!number syntax" do
-    edition = create(:published_publication, images: [build(:image, usage: "govspeak_embed")], body: "!!1")
+    edition = build_stubbed(:published_publication, images: [build(:image, usage: "govspeak_embed")], body: "!!1")
     html = govspeak_edition_to_html(edition)
     assert_select_within_html html, ".govspeak figure.image.embedded img[src='#{edition.images.first.embed_url}']"
   end
 
   it "embeds images using [Image:] syntax" do
-    edition = create(:published_publication, images: [build(:image, usage: "govspeak_embed")], body: "[Image: minister-of-funk.960x640.jpg]")
+    edition = build_stubbed(:published_publication, images: [build(:image, usage: "govspeak_embed")], body: "[Image: minister-of-funk.960x640.jpg]")
     html = govspeak_edition_to_html(edition)
     assert_select_within_html html, ".govspeak figure.image.embedded img[src='#{edition.images.first.embed_url}']"
   end
@@ -399,34 +399,34 @@ class GovspeakHelperTest < ActionView::TestCase
   end
 
   it "should convert a HTML attachment" do
-    html_attachment = create(:html_attachment, body: "## A heading")
+    html_attachment = build(:html_attachment, body: "## A heading")
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, ".govspeak h2"
   end
 
   it "HTML attachments inherit images from their parent edition" do
-    edition = create(:published_publication, images: [build(:image, usage: "govspeak_embed")])
+    edition = build(:published_publication, images: [build(:image, usage: "govspeak_embed")])
     body = "[Image: minister-of-funk.960x640.jpg]"
-    html_attachment = create(:html_attachment, attachable: edition, body:)
+    html_attachment = build(:html_attachment, attachable: edition, body:)
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, ".govspeak figure.image.embedded img[src='#{edition.images.first.embed_url}']"
   end
 
   it "HTML attachments can embed images using !!number syntax" do
-    edition = create(:published_publication, images: [build(:image, usage: "govspeak_embed")])
-    html_attachment = create(:html_attachment, attachable: edition, body: "!!1")
+    edition = build(:published_publication, images: [build(:image, usage: "govspeak_embed")])
+    html_attachment = build(:html_attachment, attachable: edition, body: "!!1")
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, ".govspeak figure.image.embedded img[src='#{edition.images.first.embed_url}']"
   end
 
   it "HTML attachment with automatically numbered headings" do
-    html_attachment = create(:html_attachment, body: "## A heading", manually_numbered_headings: false)
+    html_attachment = build(:html_attachment, body: "## A heading", manually_numbered_headings: false)
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, ".govspeak h2", text: "1. A heading", count: 1
   end
 
   it "HTML attachment with manually numbered headings" do
-    html_attachment = create(:html_attachment, body: "## A heading", manually_numbered_headings: true)
+    html_attachment = build(:html_attachment, body: "## A heading", manually_numbered_headings: true)
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, ".govspeak h2", text: "A heading", count: 1
   end
@@ -441,7 +441,7 @@ class GovspeakHelperTest < ActionView::TestCase
       [Attachment:sample.csv]
     MARKDOWN
 
-    create(
+    build_stubbed(
       :published_publication,
       attachments: [
         build(:csv_attachment),
@@ -461,7 +461,7 @@ class GovspeakHelperTest < ActionView::TestCase
       [^1]: Description
     MARKDOWN
 
-    html_attachment = create(:html_attachment, body:, locale: "cy")
+    html_attachment = build(:html_attachment, body:, locale: "cy")
 
     html = govspeak_html_attachment_to_html(html_attachment)
     assert_select_within_html html, "a", text: "[troednodyn 1]", count: 1
@@ -531,7 +531,7 @@ class GovspeakHelperTest < ActionView::TestCase
 
     it "should rewrite link to published edition with a newer draft in admin preview" do
       publication = create(:published_publication)
-      new_draft = publication.create_draft(create(:writer))
+      new_draft = publication.create_draft(build_stubbed(:writer))
       html = govspeak_to_html("this and [that](#{admin_publication_path(publication)})", { preview: true })
       assert_select_within_html html, "a[href=?]", admin_publication_path(new_draft), text: "draft"
     end
@@ -564,7 +564,7 @@ class GovspeakHelperTest < ActionView::TestCase
 
     it "should allow attached images to be embedded in edition body" do
       image = build(:image, usage: "govspeak_embed")
-      edition = create(:published_publication, body: "!!1", images: [image])
+      edition = build_stubbed(:published_publication, body: "!!1", images: [image])
       html = govspeak_edition_to_html(edition, { preview: true })
       assert_select_within_html html, ".govspeak figure.image.embedded img[src=?]", image.embed_url
     end
