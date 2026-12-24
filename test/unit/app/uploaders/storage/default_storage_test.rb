@@ -11,7 +11,7 @@ class DefaultStorageTest < ActiveSupport::TestCase
   end
 
   test "store! stores the file in asset manager and returns a asset manager file object" do
-    asset = create(:featured_image_data)
+    asset = build_stubbed(:featured_image_data)
     uploader = ImageUploader.new(asset)
 
     storage = Storage::DefaultStorage.new(uploader)
@@ -32,7 +32,7 @@ class DefaultStorageTest < ActiveSupport::TestCase
   end
 
   test "retrieve! returns an asset manager file with the location of the file on disk" do
-    asset = create(:featured_image_data)
+    asset = build_stubbed(:featured_image_data)
     filename = "identifier.jpg"
     uploader = AttachmentUploader.new(asset)
     storage = Storage::DefaultStorage.new(uploader)

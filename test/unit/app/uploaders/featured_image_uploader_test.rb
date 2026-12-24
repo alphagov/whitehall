@@ -29,12 +29,12 @@ class FeaturedImageUploaderTest < ActiveSupport::TestCase
   end
 
   test "should store uploads in a directory that persists across deploys" do
-    uploader = FeaturedImageUploader.new(create(:featured_image_data), "mounted-as")
+    uploader = FeaturedImageUploader.new(build_stubbed(:featured_image_data), "mounted-as")
     assert_match %r{^system}, uploader.store_dir
   end
 
   test "should use default versions" do
-    uploader = FeaturedImageUploader.new(create(:featured_image_data), "mounted-as")
+    uploader = FeaturedImageUploader.new(build_stubbed(:featured_image_data), "mounted-as")
     assert_equal %i[s960 s712 s630 s465 s300 s216], uploader.versions.keys
   end
 

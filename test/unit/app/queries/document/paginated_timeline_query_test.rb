@@ -4,8 +4,8 @@ class Document::PaginatedTimelineQueryTest < ActiveSupport::TestCase
   extend Minitest::Spec::DSL
 
   before do
-    @user = create(:departmental_editor)
-    @user2 = create(:departmental_editor)
+    @user = build_stubbed(:departmental_editor)
+    @user2 = build_stubbed(:departmental_editor)
     seed_document_event_history
   end
 
@@ -65,7 +65,7 @@ class Document::PaginatedTimelineQueryTest < ActiveSupport::TestCase
 
   def seed_document_event_history
     acting_as(@user) do
-      @document = create(:document)
+      @document = build(:document)
       @first_edition = create(:draft_edition, document: @document, major_change_published_at: Time.zone.now)
       some_time_passes
       @first_edition.submit!

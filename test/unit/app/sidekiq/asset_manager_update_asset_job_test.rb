@@ -6,7 +6,7 @@ class AssetManagerUpdateAssetJobTest < ActiveSupport::TestCase
   let(:auth_bypass_id_attributes) do
     { "auth_bypass_ids" => [SecureRandom.uuid] }
   end
-  let(:attachment_data) { FactoryBot.create(:attachment_data, attachable: create(:draft_publication)) }
+  let(:attachment_data) { FactoryBot.create(:attachment_data, attachable: build(:draft_publication)) }
 
   test "updates a file attachment's original asset" do
     AssetManager::AssetUpdater.expects(:call).with("asset_manager_id", auth_bypass_id_attributes)
