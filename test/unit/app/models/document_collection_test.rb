@@ -46,7 +46,7 @@ class DocumentCollectionTest < ActiveSupport::TestCase
   end
 
   test "it should not create a group if it's already been given one" do
-    doc_collection = create(:document_collection, groups: [build(:document_collection_group, heading: "not documents")])
+    doc_collection = build_stubbed(:document_collection, groups: [build(:document_collection_group, heading: "not documents")])
     assert_equal 1, doc_collection.groups.length
     assert_not_equal "Documents", doc_collection.groups[0].heading
   end
@@ -69,7 +69,7 @@ class DocumentCollectionTest < ActiveSupport::TestCase
       ],
     )
 
-    draft = original.create_draft(create(:gds_editor))
+    draft = original.create_draft(build_stubbed(:gds_editor))
     assert_not_equal original.groups, draft.reload.groups
 
     assert_collection_groups_are_the_same(original, draft)
@@ -98,13 +98,13 @@ class DocumentCollectionTest < ActiveSupport::TestCase
       build(:document_collection_group, ordering: 1, documents: [doc]),
       build(:document_collection_group, ordering: 2, non_whitehall_links: [non_whitehall_link]),
     ]
-    doc_collection = create(:document_collection, groups:)
+    doc_collection = build_stubbed(:document_collection, groups:)
 
     assert_equal doc_collection.content_ids, [doc.content_id, non_whitehall_link.content_id]
   end
 
   test "#has_topic_level_notifications? returns true if taxonomy topic email override is present" do
-    doc = create(:document_collection, taxonomy_topic_email_override: "some_content_id")
+    doc = build_stubbed(:document_collection, taxonomy_topic_email_override: "some_content_id")
     assert doc.has_topic_level_notifications?
   end
 end

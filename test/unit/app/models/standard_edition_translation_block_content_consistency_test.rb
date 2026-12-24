@@ -23,7 +23,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
   test "creating a new draft from a published StandardEdition with translations should not duplicate old body field data" do
     translated_edition = create_standard_edition(translate_for: %w[cy])
 
-    new_draft = translated_edition.create_draft(create(:writer))
+    new_draft = translated_edition.create_draft(build_stubbed(:writer))
 
     english_translation = new_draft.translation_for(:en)
     welsh_translation = new_draft.translation_for(:cy)
@@ -47,7 +47,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
     assert_nil translated_edition.translation_for(:cy).block_content["image"],
                "Welsh translation should not have image key"
 
-    new_draft = translated_edition.create_draft(create(:writer))
+    new_draft = translated_edition.create_draft(build_stubbed(:writer))
 
     assert_nil new_draft.translation_for(:en).block_content["image"],
                "Draft English translation should not have image key"
@@ -70,7 +70,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
     assert_not_includes welsh_translation.block_content.keys, "image",
                         "Welsh translation should not have image key"
 
-    new_draft = standard_edition.create_draft(create(:writer))
+    new_draft = standard_edition.create_draft(build_stubbed(:writer))
 
     assert_equal image_id, new_draft.translation_for(:en).block_content["image"],
                  "Draft English translation should have image value"
@@ -91,7 +91,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
     welsh_translation = standard_edition.translation_for(:cy)
     image_id = welsh_translation.block_content["image"]
 
-    new_draft = standard_edition.create_draft(create(:writer))
+    new_draft = standard_edition.create_draft(build_stubbed(:writer))
 
     assert english_translation.block_content["image"].blank?,
            "Draft English translation should not have image value"
@@ -111,7 +111,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
     english_image_id = standard_edition.translation_for(:en).block_content["image"]
     welsh_image_id = standard_edition.translation_for(:cy).block_content["image"]
 
-    new_draft = standard_edition.create_draft(create(:writer))
+    new_draft = standard_edition.create_draft(build_stubbed(:writer))
 
     assert_equal english_image_id, new_draft.translation_for(:en).block_content["image"],
                  "Draft English translation should have image value"
@@ -138,7 +138,7 @@ class StandardEditionTranslationBlockContentConsistencyTest < ActiveSupport::Tes
     assert_not_equal english_image_id, french_image_id, "English and French should have different images"
     assert_not_equal welsh_image_id, french_image_id, "Welsh and French should have different images"
 
-    new_draft = standard_edition.create_draft(create(:writer))
+    new_draft = standard_edition.create_draft(build_stubbed(:writer))
 
     # Verify each locale retains its own image
     assert_equal english_image_id, new_draft.translation_for(:en).block_content["image"],

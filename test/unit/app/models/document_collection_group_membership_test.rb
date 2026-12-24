@@ -2,7 +2,7 @@ require "test_helper"
 
 class DocumentCollectionGroupMembershipTest < ActiveSupport::TestCase
   test "maintain ordering of documents in a group" do
-    group = create(:document_collection_group, document_collection: build(:document_collection))
+    group = build_stubbed(:document_collection_group, document_collection: build(:document_collection))
     documents = [build(:document), build(:document)]
     group.documents = documents
     assert_equal [0, 1], group.memberships.reload.map(&:ordering)
@@ -10,7 +10,7 @@ class DocumentCollectionGroupMembershipTest < ActiveSupport::TestCase
 
   test "it uses the ordering of the membership to set ordering" do
     membership = build(:document_collection_group_membership)
-    group = create(:document_collection_group)
+    group = build_stubbed(:document_collection_group)
     group.memberships = [
       build(:document_collection_group_membership),
       build(:document_collection_group_membership),

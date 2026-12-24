@@ -37,7 +37,7 @@ class PublicationTest < ActiveSupport::TestCase
   test "(on edit) is not valid if the publication type does not match the announcement type" do
     # statistics_announcement_id not available, statistics_announcement already set
     accredited_official_announcement = create(:statistics_announcement, publication_type_id: PublicationType::NationalStatistics.id)
-    accredited_official_publication = create(:draft_national_statistics, statistics_announcement_id: accredited_official_announcement.id)
+    accredited_official_publication = build(:draft_national_statistics, statistics_announcement_id: accredited_official_announcement.id)
 
     accredited_official_publication.publication_type_id = PublicationType::OfficialStatistics.id
 
@@ -61,7 +61,7 @@ class PublicationTest < ActiveSupport::TestCase
       publication_type_id: PublicationType::ResearchAndAnalysis.id,
     )
 
-    draft = published.create_draft(create(:writer))
+    draft = published.create_draft(build_stubbed(:writer))
 
     assert_kind_of Attachment, published.attachments.first
     assert_not_equal published.attachments, draft.attachments
@@ -144,12 +144,12 @@ class PublicationTest < ActiveSupport::TestCase
   end
 
   test "#path_name returns 'publication' by default" do
-    publication = create(:publication)
+    publication = build_stubbed(:publication)
     assert_equal publication.path_name, "publication"
   end
 
   test "#path_name returns 'statistic' for statistical types" do
-    statistics = create(:published_national_statistics)
+    statistics = build_stubbed(:published_national_statistics)
     assert_equal statistics.path_name, "statistic"
   end
 
@@ -163,7 +163,7 @@ class PublicationTest < ActiveSupport::TestCase
   test "#all_nation_applicability_selected? responds to all_nation_applicability once created" do
     published_publication = create(:publication)
     assert published_publication.all_nation_applicability_selected?
-    published_with_excluded = create(:published_publication_with_excluded_nations, nation_inapplicabilities: [create(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
+    published_with_excluded = build_stubbed(:published_publication_with_excluded_nations, nation_inapplicabilities: [build_stubbed(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
     assert_not published_with_excluded.all_nation_applicability_selected?
   end
 end

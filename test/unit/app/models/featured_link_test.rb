@@ -10,24 +10,24 @@ class FeaturedLinkTest < ActiveSupport::TestCase
   end
 
   test "updating an existing featured link republishes the linked linkable if it's an Organisation" do
-    test_object = create(:organisation)
-    featured_link = create(:featured_link, linkable: test_object)
+    test_object = build_stubbed(:organisation)
+    featured_link = build(:featured_link, linkable: test_object)
     featured_link.title = "Test"
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     featured_link.save!
   end
 
   test "deleting a featured link republishes the linked linkable if it's an Organisation" do
-    test_object = create(:organisation)
+    test_object = build_stubbed(:organisation)
     featured_link = create(:featured_link, linkable: test_object)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     featured_link.destroy!
   end
 
   test "creating a new featured link does not republish the linked linkable if it's not an Organisation" do
-    test_object = create(:world_location)
+    test_object = build_stubbed(:world_location)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).never
-    create(:featured_link, linkable: test_object)
+    build_stubbed(:featured_link, linkable: test_object)
   end
 
   # moved from duplicate file
@@ -52,7 +52,7 @@ class FeaturedLinkTest < ActiveSupport::TestCase
   end
 
   test "should accept multiple translations" do
-    link = create(:featured_link)
+    link = build(:featured_link)
 
     I18n.with_locale(:en) do
       link.update(url: "https://example.com", title: "Title in English")

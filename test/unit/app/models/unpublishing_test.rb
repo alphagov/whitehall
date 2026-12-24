@@ -165,7 +165,7 @@ class UnpublishingTest < ActiveSupport::TestCase
   test "Unpublishing.from_slug returns the most recent unpublishing" do
     fatality_notice     = create(:published_fatality_notice)
     _first_unpublishing = create(:unpublishing, edition: fatality_notice, slug: fatality_notice.slug)
-    new_edition         = fatality_notice.create_draft(create(:user))
+    new_edition         = fatality_notice.create_draft(build_stubbed(:user))
     second_unpublishing = create(:unpublishing, edition: new_edition, slug: new_edition.slug)
 
     assert_equal second_unpublishing, Unpublishing.from_slug(new_edition.slug, "FatalityNotice")
@@ -218,7 +218,7 @@ class UnpublishingTest < ActiveSupport::TestCase
   test "#document_path returns the URL path for the unpublished edition" do
     edition = create(:detailed_guide, :draft)
     original_path = edition.public_path
-    unpublishing = create(
+    unpublishing = build(
       :unpublishing,
       edition:,
       unpublishing_reason: UnpublishingReason::PublishedInError,
@@ -242,7 +242,7 @@ class UnpublishingTest < ActiveSupport::TestCase
   test "#document_url returns the URL for the unpublished edition" do
     edition = create(:detailed_guide, :draft)
     original_url = edition.public_url
-    unpublishing = create(
+    unpublishing = build(
       :unpublishing,
       edition:,
       unpublishing_reason: UnpublishingReason::PublishedInError,
@@ -269,7 +269,7 @@ class UnpublishingTest < ActiveSupport::TestCase
       edition.title = "Spanish title"
       edition.save!
     end
-    unpublishing = create(:unpublishing, edition:)
+    unpublishing = build_stubbed(:unpublishing, edition:)
 
     assert_equal %i[en es], unpublishing.translated_locales
   end

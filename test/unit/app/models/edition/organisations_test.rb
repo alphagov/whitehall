@@ -2,7 +2,7 @@ require "test_helper"
 
 class Edition::OrganisationsTest < ActiveSupport::TestCase
   test "#destroy removes relationship with organisation" do
-    edition = create(:draft_publication, organisations: [create(:organisation)])
+    edition = build(:draft_publication, organisations: [build(:organisation)])
     relation = edition.edition_organisations.first
     edition.destroy!
     assert_not EditionOrganisation.exists?(relation.id)
@@ -29,8 +29,8 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "reducing lead organisations from 2 to 1 (keeping the second) is ok" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
+    organisation2 = build_stubbed(:organisation)
     edition = create(
       :publication,
       create_default_organisation: false,
@@ -78,7 +78,7 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "validates lead organisations for presence for non-configurable types" do
-    edition = create(:publication)
+    edition = build(:publication)
     edition.lead_organisations = []
 
     assert_not edition.valid?
@@ -86,7 +86,7 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "does not validate supporting organisations for presence for non-configurable types" do
-    edition = create(:publication)
+    edition = build(:publication)
     edition.supporting_organisations = []
 
     assert edition.valid?
@@ -94,7 +94,7 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "does not validate lead and supporting organisations for presence when configured to not be required on a standard edition" do
-    edition = create(:standard_edition, lead_organisations: [], supporting_organisations: [])
+    edition = build(:standard_edition, lead_organisations: [], supporting_organisations: [])
     edition.stubs(:organisation_association_enabled?).returns(true)
     edition.stubs(:lead_organisation_association_required?).returns(false)
     edition.stubs(:supporting_organisation_association_required?).returns(false)
@@ -105,7 +105,7 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "validates lead organisations for presence when configured to be required on a standard edition" do
-    edition = create(:standard_edition, lead_organisations: [])
+    edition = build(:standard_edition, lead_organisations: [])
     edition.stubs(:organisation_association_enabled?).returns(true)
     edition.stubs(:lead_organisation_association_required?).returns(true)
 
@@ -114,7 +114,7 @@ class Edition::OrganisationsTest < ActiveSupport::TestCase
   end
 
   test "validates supporting organisations for presence when configured to be required on a standard edition" do
-    edition = create(:standard_edition, supporting_organisations: [])
+    edition = build(:standard_edition, supporting_organisations: [])
     edition.stubs(:organisation_association_enabled?).returns(true)
     edition.stubs(:supporting_organisation_association_required?).returns(true)
 

@@ -47,7 +47,7 @@ class Edition::WorldwideOrganisationTest < ActiveSupport::TestCase
   test "copies the data sets over to a create draft, for standard editions" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
     standard_edition = create(:published_standard_edition, worldwide_organisations:)
-    draft = standard_edition.create_draft(create(:user))
+    draft = standard_edition.create_draft(build_stubbed(:user))
 
     assert_equal worldwide_organisations.map(&:id).sort, draft.worldwide_organisations.map(&:id).sort
   end

@@ -38,14 +38,14 @@ class MinisterialRoleTest < ActiveSupport::TestCase
   end
 
   test "should not be destroyable when it is responsible for editions" do
-    ministerial_role = create(:ministerial_role)
-    create(:role_appointment, role: ministerial_role, editions: [create(:edition)])
+    ministerial_role = build(:ministerial_role)
+    build(:role_appointment, role: ministerial_role, editions: [build(:edition)])
     assert_not ministerial_role.destroyable?
     assert_equal false, ministerial_role.destroy
   end
 
   test "should be destroyable when it has no appointments, organisations or editions" do
-    ministerial_role = create(:ministerial_role_without_organisation, role_appointments: [], organisations: [])
+    ministerial_role = build(:ministerial_role_without_organisation, role_appointments: [], organisations: [])
     assert ministerial_role.destroyable?
     assert ministerial_role.destroy
   end
@@ -61,7 +61,7 @@ class MinisterialRoleTest < ActiveSupport::TestCase
   end
 
   test "#current_person_name should return the role name when vacant" do
-    role = create(:ministerial_role, name: "Minister of Importance", people: [])
+    role = build_stubbed(:ministerial_role, name: "Minister of Importance", people: [])
     assert_equal "Minister of Importance", role.current_person_name
   end
 
@@ -90,7 +90,7 @@ class MinisterialRoleTest < ActiveSupport::TestCase
 
   test "does not send the ministerial index pages to publishing api when a non-ministerial role is updated" do
     role = create(:non_ministerial_role_without_organisations)
-    create(:role_appointment, role:)
+    build_stubbed(:role_appointment, role:)
 
     PresentPageToPublishingApi.any_instance.expects(:publish).with(PublishingApi::HowGovernmentWorksPresenter).never
     PresentPageToPublishingApi.any_instance.expects(:publish).with(PublishingApi::MinistersIndexPresenter).never

@@ -9,7 +9,7 @@ class DetailedGuideTest < ActiveSupport::TestCase
   test "#published_related_detailed_guides returns latest published editions of related documents" do
     published_guide = create(:published_detailed_guide)
     related_guide = create(:published_detailed_guide)
-    related_guide.create_draft(create(:writer))
+    related_guide.create_draft(build_stubbed(:writer))
     create(:edition_relation, edition_id: published_guide.id, document: related_guide.document)
 
     assert_equal [related_guide], published_guide.reload.published_related_detailed_guides
@@ -197,7 +197,7 @@ class DetailedGuideTest < ActiveSupport::TestCase
 
     stub_publishing_api_has_lookups(lookup_hash)
 
-    detailed_guide = create(
+    detailed_guide = build_stubbed(
       :detailed_guide,
       related_mainstream_content_url: "http://www.gov.uk/mainstream-content",
       additional_related_mainstream_content_url: "http://www.gov.uk/another-mainstream-content",
@@ -264,7 +264,7 @@ class DetailedGuideTest < ActiveSupport::TestCase
   test "#all_nation_applicability_selected? responds to all_nation_applicability once created" do
     published_publication = create(:detailed_guide)
     assert published_publication.all_nation_applicability_selected?
-    published_with_excluded = create(:published_detailed_guide_with_excluded_nations, nation_inapplicabilities: [create(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
+    published_with_excluded = build_stubbed(:published_detailed_guide_with_excluded_nations, nation_inapplicabilities: [build_stubbed(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
     assert_not published_with_excluded.all_nation_applicability_selected?
   end
 end

@@ -30,7 +30,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
     Whitehall::PublishingApi.expects(:republish_document_async).with(other_organisation_standard_edition.document).never
     Whitehall::PublishingApi.expects(:republish_document_async).with(standard_edition_with_image.document).never
 
-    worldwide_organisation.create_draft(create(:writer))
+    worldwide_organisation.create_draft(build_stubbed(:writer))
   end
 
   %w[published superseded withdrawn unpublished].each do |post_publication_state|
@@ -197,7 +197,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
       :published,
       :with_social_media_account,
     )
-    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(build_stubbed(:writer))
 
     draft_worldwide_organisation.reload
 
@@ -220,7 +220,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
       )
     end
 
-    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(build_stubbed(:writer))
 
     draft_worldwide_organisation.reload
 
@@ -246,7 +246,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
     published_worldwide_organisation.main_office = office
     published_worldwide_organisation.save!(validate: false)
 
-    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(build_stubbed(:writer))
     published_worldwide_organisation.reload
 
     assert_equal published_worldwide_organisation.offices.first.attributes.except("id", "edition_id"),
@@ -281,7 +281,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
   test "should retain home page lists for offices when new draft of published edition is created" do
     published_worldwide_organisation = create(:worldwide_organisation, :published, :with_main_office, :with_home_page_offices)
 
-    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(build_stubbed(:writer))
     published_worldwide_organisation.reload
 
     assert_equal published_worldwide_organisation.home_page_offices.first.attributes.except("id", "edition_id"),
@@ -295,7 +295,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
       :with_default_news_image,
     )
 
-    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(build_stubbed(:writer))
 
     assert_equal published_worldwide_organisation.default_news_image.attributes.except("id", "featured_imageable_id"), draft_worldwide_organisation.default_news_image.attributes.except("id", "featured_imageable_id")
     published_worldwide_organisation.default_news_image.assets.each_with_index do |asset, index|
@@ -329,7 +329,7 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
   end
 
   test "when destroyed, will remove its home page list for storing offices" do
-    worldwide_organisation = create(:worldwide_organisation)
+    worldwide_organisation = build(:worldwide_organisation)
     h = worldwide_organisation.__send__(:home_page_offices_list)
     worldwide_organisation.destroy!
     assert_not HomePageList.exists?(h.id)

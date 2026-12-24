@@ -2,8 +2,8 @@ require "test_helper"
 
 class AuditTrailTest < ActiveSupport::TestCase
   def setup
-    @user = create(:user)
-    @user2 = create(:user)
+    @user = build_stubbed(:user)
+    @user2 = build_stubbed(:user)
   end
 
   test "#acting_as changes Current.user for the duration of the block, reverting to the original user afterwards" do

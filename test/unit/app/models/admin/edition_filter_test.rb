@@ -6,7 +6,7 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
   end
 
   test "should return limited access editions when the edition is published by the users organisation" do
-    user = create(:user)
+    user = build(:user)
     edition = create(:publication, :access_limited_by_organisations)
     edition.organisations.first.users << user
 
@@ -39,7 +39,7 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
 
   test "does not preload unpublishing data unless asked to" do
     publication = create(:publication)
-    create(:unpublishing, edition: publication)
+    build_stubbed(:unpublishing, edition: publication)
 
     editions = Admin::EditionFilter.new(Edition, @current_user).editions
     assert_equal publication, editions.first
@@ -73,7 +73,7 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
 
   test "does not preload link check report data unless asked to" do
     publication = create(:publication)
-    create(:link_checker_api_report, edition: publication)
+    build_stubbed(:link_checker_api_report, edition: publication)
 
     editions = Admin::EditionFilter.new(Edition, @current_user).editions
     assert_equal publication, editions.first
@@ -270,8 +270,8 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
     danger_link = create(:link_checker_api_report_link, uri: "https://www.gov.uk/danger-link", status: "danger")
     create(:link_checker_api_report, batch_id: 1, edition: edition_with_broken_link, links: [broken_link])
     create(:link_checker_api_report, batch_id: 2, edition: edition_with_caution_link, links: [caution_link])
-    create(:link_checker_api_report, batch_id: 3, edition: edition_with_ok_link, links: [ok_link])
-    create(:link_checker_api_report, batch_id: 4, edition: edition_with_pending_link, links: [pending_link])
+    build_stubbed(:link_checker_api_report, batch_id: 3, edition: edition_with_ok_link, links: [ok_link])
+    build_stubbed(:link_checker_api_report, batch_id: 4, edition: edition_with_pending_link, links: [pending_link])
     create(:link_checker_api_report, batch_id: 5, edition: edition_with_danger_link, links: [danger_link])
 
     assert_equal [edition_with_broken_link, edition_with_caution_link, edition_with_danger_link], Admin::EditionFilter.new(Edition, @current_user, only_broken_links: true).editions.sort_by(&:id)
@@ -362,7 +362,7 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
 
   test "should generate page title when filtering by my organisation" do
     organisation = create(:organisation)
-    user = create(:user, organisation:)
+    user = build(:user, organisation:)
     filter = Admin::EditionFilter.new(Edition, user, organisation: organisation.to_param)
     assert_equal "My department’s documents", filter.page_title
   end
@@ -479,7 +479,7 @@ class Admin::EditionFilterTest < ActiveSupport::TestCase
     parent_edition = create(:draft_standard_edition)
     published_child_edition = create(:published_standard_edition)
     ParentChildRelationship.create!(parent_edition:, child_document: published_child_edition.document)
-    draft_child_edition = published_child_edition.create_draft(create(:writer))
+    draft_child_edition = published_child_edition.create_draft(build_stubbed(:writer))
 
     editions = Admin::EditionFilter.new(Edition, @current_user, parent_edition:, state: "published").editions
 

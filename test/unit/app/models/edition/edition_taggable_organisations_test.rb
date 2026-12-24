@@ -37,7 +37,7 @@ class EditionTaggableOrganisationTestForWorldOrganisations < ActiveSupport::Test
     end
 
     other_publication_types.each_with_index do |publication_type, index|
-      edition = create(
+      edition = build_stubbed(
         :publication,
         :draft,
         title: "Title #{index}",
@@ -64,7 +64,7 @@ class EditionTaggableOrganisationTestForWorldOrganisations < ActiveSupport::Test
 
   # method will return `false` for all other edition types, we choose Speech as example
   test "#can_be_tagged_to_worldwide_taxonomy? is false for Speech" do
-    edition = create(:speech, organisations: [@lead_org])
+    edition = build_stubbed(:speech, organisations: [@lead_org])
 
     assert_not edition.can_be_tagged_to_worldwide_taxonomy?
   end
