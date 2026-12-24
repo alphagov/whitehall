@@ -69,21 +69,6 @@ module GovspeakHelper
     end
   end
 
-  def govspeak_header_hierarchy(govspeak)
-    headers = []
-    govspeak_headers(govspeak, 2..3).each do |header|
-      case header.level
-      when 2
-        headers << { header:, children: [] }
-      when 3
-        raise Govspeak::OrphanedHeadingError, header.text if headers.none?
-
-        headers.last[:children] << header
-      end
-    end
-    headers
-  end
-
   def preprocess_govspeak(govspeak, attachments, options)
     govspeak ||= ""
     govspeak = ContentBlock::FindAndReplaceEmbedCodesService.call(govspeak) if options[:preview]
