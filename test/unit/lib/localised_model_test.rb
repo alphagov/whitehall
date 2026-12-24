@@ -50,7 +50,7 @@ class LocalisedModelTest < ActiveSupport::TestCase
   end
 
   test "ActiveRecord has_many associations are localised" do
-    contact = create(:contact)
+    contact = build_stubbed(:contact)
     create(:contact_number, contact:)
 
     localised_model = LocalisedModel.new(contact, :es, [:contact_numbers])
@@ -58,8 +58,8 @@ class LocalisedModelTest < ActiveSupport::TestCase
   end
 
   test "ActiveRecord belongs_to associations are localised" do
-    contact = create(:contact)
-    number = create(:contact_number, contact:)
+    contact = build_stubbed(:contact)
+    number = build_stubbed(:contact_number, contact:)
 
     localised_model = LocalisedModel.new(number, :es, [:contact])
     assert_equal :es, localised_model.contact.fixed_locale

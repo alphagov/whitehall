@@ -146,7 +146,7 @@ class ManagingEditorTest < ActiveSupport::TestCase
     user = managing_editor
 
     editors_org = user.organisation
-    child_org = create(:organisation, parent_organisations: [editors_org])
+    child_org = build_stubbed(:organisation, parent_organisations: [editors_org])
     other_org = build(:organisation)
 
     assert_not enforcer_for(user, editors_org).can?(:edit_identity)

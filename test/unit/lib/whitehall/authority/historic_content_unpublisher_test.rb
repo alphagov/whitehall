@@ -4,7 +4,7 @@ class HistoricContentUnpublisherTest < ActiveSupport::TestCase
   include AuthorityTestHelper
 
   setup do
-    @user = create(:historic_content_unpublisher)
+    @user = build_stubbed(:historic_content_unpublisher)
   end
 
   test "can see an historical document" do

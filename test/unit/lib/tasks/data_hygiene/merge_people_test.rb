@@ -15,8 +15,8 @@ class MergePeopleTest < ActiveSupport::TestCase
   end
 
   test "returns if people cannot be found" do
-    person_to_keep = create(:person)
-    person_to_merge = create(:person)
+    person_to_keep = build(:person)
+    person_to_merge = build(:person)
     person_to_merge.destroy!
     person_to_keep.destroy!
 
