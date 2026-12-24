@@ -3,7 +3,7 @@ require "test_helper"
 module ServiceListeners
   class PublishingApiNavigationTest < ActiveSupport::TestCase
     setup do
-      @navigation_edition = create(:navigation_edition)
+      @navigation_edition = build_stubbed(:navigation_edition)
     end
 
     test "presents a draft navigation edition when the edition draft is updated" do

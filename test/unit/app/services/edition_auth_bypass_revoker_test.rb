@@ -4,7 +4,7 @@ class EditionAuthBypassRevokerTest < ActiveSupport::TestCase
   extend Minitest::Spec::DSL
 
   describe "#call" do
-    let(:user) { create(:user) }
+    let(:user) { build_stubbed(:user) }
     let(:updater) { Minitest::Mock.new }
 
     before do

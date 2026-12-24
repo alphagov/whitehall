@@ -2,7 +2,7 @@ require "test_helper"
 
 class ScheduledEditionPublisherTest < ActiveSupport::TestCase
   test "#perform! with a submitted edition refuses to publish" do
-    edition = create(:submitted_edition, scheduled_publication: 1.day.from_now)
+    edition = build_stubbed(:submitted_edition, scheduled_publication: 1.day.from_now)
     publisher = ScheduledEditionPublisher.new(edition)
 
     assert_not publisher.perform!
@@ -13,7 +13,7 @@ class ScheduledEditionPublisherTest < ActiveSupport::TestCase
   end
 
   test "#perform! with a future-scheduled edition refuses to publish" do
-    edition = create(:scheduled_edition)
+    edition = build_stubbed(:scheduled_edition)
     publisher = ScheduledEditionPublisher.new(edition)
 
     assert_not publisher.perform!

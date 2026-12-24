@@ -317,7 +317,7 @@ class EditionPublisherTest < ActiveSupport::TestCase
   end
 
   test "#perform! does not propagate auth_bypass_id changes to assets when edition had no token" do
-    edition = create(:submitted_edition)
+    edition = build(:submitted_edition)
     assert_nil edition.auth_bypass_id
 
     EditionAuthBypassAssetPropagator.any_instance.expects(:propagate).never
@@ -326,7 +326,7 @@ class EditionPublisherTest < ActiveSupport::TestCase
   end
 
   test "#perform! does not propagate auth_bypass_id changes to assets when publishing is unsuccessful" do
-    edition = create(:submitted_edition, :with_auth_bypass_id)
+    edition = build(:submitted_edition, :with_auth_bypass_id)
     edition.title = nil
 
     EditionAuthBypassAssetPropagator.any_instance.expects(:propagate).never
