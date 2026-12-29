@@ -27,7 +27,7 @@
     "eslint-plugin-n": "^18.6.0",
     "eslint-plugin-promise": "^6.6.0",
     "jasmine-ajax": "^5.0.0",
-    "jasmine-browser-runner": "^5.0.0",
+    "jasmine-browser-runner": "^5.1.0",
     "jasmine-core": "^7.1.0",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",

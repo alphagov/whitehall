@@ -1740,7 +1740,7 @@ glob-parent@^6.0.2:
   dependencies:
     is-glob "^4.0.3"
 
-"glob@^10.2.2 || ^11.0.3 || ^12.0.0 || ^13.0.0", glob@^13.0.7, glob@^7.1.3:
+"glob@^10.2.2 || ^11.0.3 || ^12.0.0 || ^13.0.0 || ^14.0.0", glob@^13.0.7, glob@^7.1.3:
   version "13.0.7"
   resolved "https://registry.yarnpkg.com/glob/-/glob-13.0.7.tgz#6cc3139d83abc42119391aad16274b5e1f3b9e56"
   integrity sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==
@@ -2436,14 +2436,14 @@ jasmine-ajax@^5.0.0:
   resolved "https://registry.yarnpkg.com/jasmine-ajax/-/jasmine-ajax-5.0.0.tgz#c7ecaeca3d8e076493d314ef088af8bbaf289d9e"
   integrity sha512-Jj6p3fOEeyKW7NMXz8luvJjneqOUU6WClQAa9SYnulfdUjJSTujGzAKozDOdFq2Oib/EBQd7sBmF0g6WtWMYpA==
 
-jasmine-browser-runner@^5.0.0:
-  version "5.0.0"
-  resolved "https://registry.yarnpkg.com/jasmine-browser-runner/-/jasmine-browser-runner-5.0.0.tgz#bd17f50eb6600e4b46873138616a0758bcac44af"
-  integrity sha512-JuEykIkP8Hp9soxTmnXYA1V4fSLce8kbcY16dUTJIUcWHOJqNaM7g67Kb0RTcV3D6CqLKuaB3uG7vc+SADWLGA==
+jasmine-browser-runner@^5.1.0:
+  version "5.1.0"
+  resolved "https://registry.yarnpkg.com/jasmine-browser-runner/-/jasmine-browser-runner-5.1.0.tgz#f4d21619de9372908194432604c159ece324ac01"
+  integrity sha512-I5WHgiAduXesQubdvkKOdlxMg4udFCnU7hGhEXioIpmk/CycvamJtrgFfp//bA8Ze9tXOOVe9D7Fg34CAG4LSw==
   dependencies:
     "@jasminejs/reporters" "^1.1.0"
     ejs "^6.0.1"
-    glob "^10.2.2 || ^11.0.3 || ^12.0.0 || ^13.0.0"
+    glob "^10.2.2 || ^11.0.3 || ^12.0.0 || ^13.0.0 || ^14.0.0"
     selenium-webdriver "^4.12.0"
     serve-static "^2.2.0"
 
