@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ContactTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     stub_any_publishing_api_call
 

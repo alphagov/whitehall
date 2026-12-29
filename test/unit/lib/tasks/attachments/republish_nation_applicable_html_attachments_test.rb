@@ -2,6 +2,8 @@ require "test_helper"
 require "rake"
 
 class RepublishNationApplicableHtmlAttachmentsRake < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "it republishes documents with specific national applicability and a HtmlAttachment" do
     nation_inapplicability1 = create(
       :nation_inapplicability,

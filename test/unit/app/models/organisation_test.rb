@@ -1,6 +1,8 @@
 require "test_helper"
 
 class OrganisationTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   should_protect_against_xss_and_content_attacks_on :organisation, :name
 
   test "should be invalid without a name" do

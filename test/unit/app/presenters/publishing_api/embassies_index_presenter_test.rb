@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PublishingApi::EmbassiesIndexPresenterTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     @presenter = PublishingApi::EmbassiesIndexPresenter.new
   end

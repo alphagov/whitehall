@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::HtmlAttachmentsControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   should_be_an_admin_controller
 
   def valid_html_attachment_params

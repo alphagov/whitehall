@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ScheduledPublishingJobTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     @publishing_robot = create(:scheduled_publishing_robot)
   end

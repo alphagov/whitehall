@@ -1,6 +1,8 @@
 require "test_helper"
 
 class WorldwideOrganisationTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "can be associated with one or more worldwide offices" do
     worldwide_organisation = create(:worldwide_organisation)
     worldwide_office = create(:worldwide_office, edition: worldwide_organisation)

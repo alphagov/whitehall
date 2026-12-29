@@ -48,6 +48,8 @@ module OrganisationResluggerTest
   end
 
   class OrganisationTest < ActiveSupport::TestCase
+    enable_publishes_to_publishing_api
+
     include SharedTests
 
     def create_org_and_stub_content_store

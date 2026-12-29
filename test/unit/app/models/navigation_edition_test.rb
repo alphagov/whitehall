@@ -1,6 +1,8 @@
 require "test_helper"
 
 class NavigationEditionTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "belongs to navigation" do
     navigation_edition = NavigationEdition.new
 

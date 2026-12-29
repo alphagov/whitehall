@@ -2,6 +2,8 @@ require "test_helper"
 require "attachment_test_helper"
 
 class AssetManagerCreateAssetJobTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   setup do

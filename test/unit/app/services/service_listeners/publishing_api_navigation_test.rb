@@ -2,6 +2,8 @@ require "test_helper"
 
 module ServiceListeners
   class PublishingApiNavigationTest < ActiveSupport::TestCase
+    enable_publishes_to_publishing_api
+
     setup do
       @navigation_edition = create(:navigation_edition)
     end

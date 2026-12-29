@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PersonTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   should_protect_against_xss_and_content_attacks_on :person, :biography
 
   test "should be invalid without a name" do

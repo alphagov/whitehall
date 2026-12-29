@@ -2,6 +2,8 @@ require "test_helper"
 
 module ServiceListeners
   class PublishingApiPusherTest < ActiveSupport::TestCase
+    enable_publishes_to_publishing_api
+
     def stub_associated_document_pusher(edition, event)
       PublishingApiAssociatedDocuments
         .expects(:process)

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class RoleTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   should_protect_against_xss_and_content_attacks_on :role, :responsibilities

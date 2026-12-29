@@ -2,6 +2,8 @@ require "test_helper"
 require "gds_api/test_helpers/publishing_api"
 
 class SchedulingTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   include GdsApi::TestHelpers::PublishingApi
 
   setup do

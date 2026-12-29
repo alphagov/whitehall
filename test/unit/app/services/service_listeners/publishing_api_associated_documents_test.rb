@@ -2,6 +2,8 @@ require "test_helper"
 
 module ServiceListeners
   class PublishingApiAssociatedDocumentsTest < ActiveSupport::TestCase
+    enable_publishes_to_publishing_api
+
     def call(edition)
       event = self.class.name.demodulize.underscore
       PublishingApiAssociatedDocuments.process(edition, event)

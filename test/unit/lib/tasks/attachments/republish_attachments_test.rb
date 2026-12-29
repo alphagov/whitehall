@@ -2,6 +2,8 @@ require "test_helper"
 require "rake"
 
 class RepublishAttachmentsRake < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   setup do
     @edition_with_pdf_attachment = create(:published_edition, traits: [:with_document])
     create(:file_attachment, attachable: @edition_with_pdf_attachment)

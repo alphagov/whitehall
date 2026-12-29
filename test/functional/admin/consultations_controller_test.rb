@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Admin::ConsultationsControllerTest < ActionController::TestCase
+  enable_publishes_to_publishing_api
+
   include TaxonomyHelper
 
   setup do

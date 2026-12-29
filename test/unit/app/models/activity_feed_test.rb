@@ -180,7 +180,7 @@ class ActivityFeedTest < ActiveSupport::TestCase
     end
 
     assert_equal 1, queries.size
-    assert_equal 3, queries.first[:type_casted_binds].last, "should only ask for a page, and one more to know if there's a next one"
+    assert_match(/LIMIT 3\b/, queries.first[:sql], "should only ask for a page, and one more to know if there's a next one")
     assert_no_match(/OFFSET/, queries.first[:sql])
   end
 end

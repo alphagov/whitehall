@@ -2,6 +2,8 @@ require "test_helper"
 require "publishes_to_publishing_api"
 
 class ContactTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   test "should be invalid without a description" do
     contact = build(:contact, title: nil)
     assert_not contact.valid?

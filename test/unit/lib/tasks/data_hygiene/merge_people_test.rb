@@ -2,6 +2,8 @@ require "test_helper"
 require "rake"
 
 class MergePeopleTest < ActiveSupport::TestCase
+  enable_publishes_to_publishing_api
+
   extend Minitest::Spec::DSL
 
   teardown do
