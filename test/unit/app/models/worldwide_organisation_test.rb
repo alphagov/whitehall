@@ -233,6 +233,46 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
     end
   end
 
+  test "should clone social media accounts with over-long URLs when new draft of published edition is created" do
+    published_worldwide_organisation = create(
+      :worldwide_organisation,
+      :published,
+      :with_social_media_account,
+    )
+    long_url = "https://www.example.com/#{'a' * 260}"
+    published_worldwide_organisation.social_media_accounts.first.tap do |account|
+      account.url = long_url
+      account.save!(validate: false)
+    end
+
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+
+    assert_equal long_url, draft_worldwide_organisation.reload.social_media_accounts.first.url
+  end
+
+  test "should clone translations of social media accounts with over-long URLs when new draft of published edition is created" do
+    published_worldwide_organisation = create(
+      :worldwide_organisation,
+      :published,
+      :with_social_media_account,
+      translated_into: [:cy],
+    )
+    long_url = "https://www.example.com/#{'a' * 260}"
+    I18n.with_locale(:cy) do
+      published_worldwide_organisation.social_media_accounts.first.tap do |account|
+        account.title = "Title in Welsh"
+        account.url = long_url
+        account.save!(validate: false)
+      end
+    end
+
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+
+    I18n.with_locale(:cy) do
+      assert_equal long_url, draft_worldwide_organisation.reload.social_media_accounts.first.url
+    end
+  end
+
   test "should clone office and contact associations when new draft of published edition is created" do
     contact = create(:contact, translated_into: [:es])
     create(:contact_number, translated_into: [:es], contact:)
