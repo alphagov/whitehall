@@ -4,11 +4,16 @@ module Edition::SocialMediaAccounts
   class Trait < Edition::Traits::Trait
     def process_associations_after_draft_creation(edition)
       @edition.social_media_accounts.each do |association|
-        new_social_media_account = edition.social_media_accounts.create!(association.attributes.except("id", "socialable_id", "socialable_type"))
+        new_social_media_account = edition.social_media_accounts.build(association.attributes.except("id", "socialable_id", "socialable_type"))
+        # Skip validation so that existing accounts which have since become
+        # invalid (e.g. an over-long URL) don't prevent a new edition being
+        # created. The publisher can correct them in the new draft.
+        new_social_media_account.save!(validate: false)
 
         @edition.non_english_translated_locales.map(&:code).each do |locale|
           I18n.with_locale(locale) do
-            new_social_media_account.update(association.attributes.except("id", "socialable_id", "socialable_type"))
+            new_social_media_account.assign_attributes(association.attributes.except("id", "socialable_id", "socialable_type"))
+            new_social_media_account.save!(validate: false)
           end
         end
       end
