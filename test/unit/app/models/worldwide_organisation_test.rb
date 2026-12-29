@@ -278,6 +278,19 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
                  draft_worldwide_organisation.main_office.attributes.except("id", "edition_id")
   end
 
+  test "should clone offices whose contact is invalid when new draft of published edition is created" do
+    published_worldwide_organisation = create(:worldwide_organisation, :published)
+    office = create(:worldwide_office, edition: published_worldwide_organisation)
+    office.contact.street_address = nil
+    office.contact.save!(validate: false)
+
+    draft_worldwide_organisation = published_worldwide_organisation.create_draft(create(:writer))
+
+    draft_contact = draft_worldwide_organisation.reload.offices.first.contact
+    assert_equal office.contact.title, draft_contact.title
+    assert_nil draft_contact.street_address
+  end
+
   test "should retain home page lists for offices when new draft of published edition is created" do
     published_worldwide_organisation = create(:worldwide_organisation, :published, :with_main_office, :with_home_page_offices)
 
