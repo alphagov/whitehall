@@ -209,6 +209,26 @@ class Edition::ValidationTest < ActiveSupport::TestCase
     assert_not edition.valid?
   end
 
+  test "should be invalid when scheduled publication of a submitted edition is changed to a past date" do
+    edition = create(:submitted_edition, scheduled_publication: 1.day.from_now)
+    edition.scheduled_publication = 1.day.ago
+    assert_not edition.valid?
+    assert_includes edition.errors[:scheduled_publication], "must be in the future"
+  end
+
+  test "should be invalid when scheduled publication of a rejected edition is changed to a past date" do
+    edition = create(:rejected_edition, scheduled_publication: 1.day.from_now)
+    edition.scheduled_publication = 1.day.ago
+    assert_not edition.valid?
+  end
+
+  test "should be valid when a submitted edition's unchanged scheduled publication date has since passed" do
+    edition = create(:submitted_edition, scheduled_publication: 1.day.from_now)
+    Timecop.travel(2.days.from_now) do
+      assert edition.reload.valid?
+    end
+  end
+
   test "should be invalid when political is nil" do
     edition = build(:draft_edition, political: nil)
     assert_not edition.valid?
