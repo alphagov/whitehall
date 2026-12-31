@@ -16,17 +16,6 @@ class DetailedGuide < Edition
 
   after_save :persist_content_ids
 
-  class HeadingHierarchyValidator < ActiveModel::Validator
-    include GovspeakHelper
-    def validate(record)
-      govspeak_header_hierarchy(record.body)
-    rescue Govspeak::OrphanedHeadingError => e
-      record.errors.add(:body, "must have a level-2 heading (h2 - ##) before level-3 heading (h3 - ###): '#{e.heading}'")
-    end
-  end
-
-  validates_with HeadingHierarchyValidator
-
   def rendering_app
     Whitehall::RenderingApp::FRONTEND
   end

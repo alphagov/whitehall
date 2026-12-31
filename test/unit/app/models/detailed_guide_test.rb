@@ -71,19 +71,6 @@ class DetailedGuideTest < ActiveSupport::TestCase
     assert_equal [topical_event.document], detailed_guide.topical_event_documents
   end
 
-  test "should be valid if all level-3 headings have a parent level-2 heading" do
-    body = "## Parent1\n\n### Child1\n\n### Child2\n\n## Parent2\n\n### Child3"
-    detailed_guide = build(:detailed_guide, body:)
-    assert detailed_guide.valid?
-  end
-
-  test "should be invalid if level-3 heading has no parent level-2 heading" do
-    body = "### Orphan\n\n## Uncle\n\n## Aunt"
-    detailed_guide = build(:detailed_guide, body:)
-    assert_not detailed_guide.valid?
-    assert_equal ["must have a level-2 heading (h2 - ##) before level-3 heading (h3 - ###): 'Orphan'"], detailed_guide.errors[:body]
-  end
-
   test "should return base paths for related mainstream content urls" do
     detailed_guide = build(
       :detailed_guide,

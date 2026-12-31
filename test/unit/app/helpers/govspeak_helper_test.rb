@@ -75,30 +75,6 @@ class GovspeakHelperTest < ActionView::TestCase
     assert_equal [Govspeak::Header.new("Heading 2", 2, "heading-2")], headers
   end
 
-  it "should extract header hierarchy from level 2+3 headings" do
-    text = "# Heading 1\n\n## Heading 2a\n\n### Heading 3a\n\n### Heading 3b\n\n#### Ignored heading\n\n## Heading 2b"
-    headers = govspeak_header_hierarchy(text)
-    assert_equal [
-      {
-        header: Govspeak::Header.new("Heading 2a", 2, "heading-2a"),
-        children: [
-          Govspeak::Header.new("Heading 3a", 3, "heading-3a"),
-          Govspeak::Header.new("Heading 3b", 3, "heading-3b"),
-        ],
-      },
-      {
-        header: Govspeak::Header.new("Heading 2b", 2, "heading-2b"),
-        children: [],
-      },
-    ],
-                 headers
-  end
-
-  it "should raise exception when extracting header hierarchy with orphaned level 3 headings" do
-    e = assert_raise(Govspeak::OrphanedHeadingError) { govspeak_header_hierarchy("### Heading 3") }
-    assert_equal "Heading 3", e.heading
-  end
-
   it "should convert single document to govspeak" do
     document = build(:published_publication, body: "## test")
     html = govspeak_edition_to_html(document)
