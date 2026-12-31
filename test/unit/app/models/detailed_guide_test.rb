@@ -15,6 +15,15 @@ class DetailedGuideTest < ActiveSupport::TestCase
     assert_equal [related_guide], published_guide.reload.published_related_detailed_guides
   end
 
+  test "#published_related_detailed_guides returns related guides that have been migrated to StandardEdition" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("detailed_guide"))
+    published_guide = create(:published_detailed_guide)
+    migrated_guide = create(:published_standard_edition, configurable_document_type: "detailed_guide")
+    create(:edition_relation, edition_id: published_guide.id, document: migrated_guide.document)
+
+    assert_equal [migrated_guide], published_guide.reload.published_related_detailed_guides
+  end
+
   test "#published_related_detailed_guides does not return non-published editions" do
     published_guide = create(:published_detailed_guide)
     related_draft_guide = create(:detailed_guide)

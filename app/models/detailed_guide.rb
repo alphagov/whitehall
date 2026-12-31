@@ -121,7 +121,7 @@ private
 
   # Returns the live edition of any detailed guide documents that this edition is related to.
   def published_outbound_related_detailed_guides
-    related_documents.live.where(document_type: "DetailedGuide").map(&:live_edition).compact
+    related_documents.live.map(&:live_edition).compact
   end
 
   # Returns the published editions that are related to this edition's document.
