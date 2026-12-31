@@ -461,7 +461,7 @@ GEM
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.1222)
-    mini_magick (5.4.1)
+    mini_magick (5.4.2)
       logger
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
