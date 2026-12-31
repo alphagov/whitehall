@@ -205,6 +205,17 @@ class StandardEditionTest < ActiveSupport::TestCase
     assert_not page_without_images.allows_image_attachments?
   end
 
+  test "it does not allow a lead image just because the images tab is hardcoded" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", {
+      "forms" => {
+        "documents" => { "fields" => { "body" => { "title" => "Body", "block" => "govspeak" } } },
+        "images" => { "hardcoded_tab" => "images" },
+      },
+    }))
+
+    assert_not StandardEdition.new(configurable_document_type: "test_type").allows_lead_image?
+  end
+
   test "it allows file attachments if the configurable document type settings permit them" do
     test_type_with_file_attachments =
       build_configurable_document_type(

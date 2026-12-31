@@ -101,7 +101,7 @@ class ConfigurableDocumentType
     else
       # This 'else' is for the 'translations' page where all fields are displayed together
       # (No tabular interface)
-      fields = @forms.reduce({}) do |acc, (_form_key, form_value)|
+      fields = @forms.except(*hardcoded_tabs.pluck("id")).reduce({}) do |acc, (_form_key, form_value)|
         acc.merge(form_value["fields"])
       end
       {
@@ -111,7 +111,7 @@ class ConfigurableDocumentType
   end
 
   def form_keys
-    @forms.keys
+    @forms.keys - hardcoded_tabs.pluck("id")
   end
 
   def presenter(key)
@@ -122,6 +122,16 @@ class ConfigurableDocumentType
     @dynamic_tabs ||= @forms.filter_map do |id, form|
       { "id" => id, "label" => form["label"] } if form["dynamic"]
     end
+  end
+
+  def hardcoded_tabs
+    @hardcoded_tabs ||= @forms.filter_map do |id, form|
+      { "id" => id, "hardcoded_tab" => form["hardcoded_tab"] } if form["hardcoded_tab"]
+    end
+  end
+
+  def ordered_tabs
+    @ordered_tabs ||= (hardcoded_tabs + dynamic_tabs).sort_by { |tab| @forms.keys.index(tab["id"]) }
   end
 
   def title_for_attribute(attribute)

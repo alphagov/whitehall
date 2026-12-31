@@ -1227,7 +1227,7 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
   end
 
   view_test "GET edit renders Attachments tab and alternative format provider select when file attachments are enabled" do
-    configurable_document_type = build_configurable_document_type("test_type", { "settings" => { "file_attachments_enabled" => true } })
+    configurable_document_type = build_configurable_document_type("test_type", { "forms" => { "attachments" => { "hardcoded_tab" => "attachments" } }, "settings" => { "file_attachments_enabled" => true } })
     ConfigurableDocumentType.setup_test_types(configurable_document_type)
 
     edition = create(:draft_standard_edition, :with_organisations)
