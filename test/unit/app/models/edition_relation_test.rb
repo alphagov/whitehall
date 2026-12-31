@@ -22,7 +22,7 @@ class EditionRelationTest < ActiveSupport::TestCase
   end
 
   test "should be valid if one edition is related to two others" do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
     _existing_relation = create(:edition_relation, edition:)
     relation = build(:edition_relation, edition:)
     assert relation.valid?
@@ -41,7 +41,7 @@ class EditionRelationTest < ActiveSupport::TestCase
   end
 
   test "should allow destruction" do
-    relation = create(:edition_relation)
+    relation = build(:edition_relation)
     assert_nothing_raised { relation.destroy }
   end
 end

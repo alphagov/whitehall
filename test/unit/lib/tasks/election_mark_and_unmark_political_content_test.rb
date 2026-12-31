@@ -22,13 +22,13 @@ class MarkAndUnmarkPoliticalContent < ActiveSupport::TestCase
     end
 
     it "marks eligible editions of documents first published after the specified date as political" do
-      published_document = create(:document)
+      published_document = build(:document)
       published_edition = create(:publication, :published, document: published_document, first_published_at: "01-01-2023")
       draft_of_published_edition = create(:publication, :draft, document: published_document)
-      withdrawn_document = create(:document)
+      withdrawn_document = build(:document)
       withdrawn_edition = create(:publication, :withdrawn, document: withdrawn_document, first_published_at: "01-01-2023")
       draft_of_withdrawn_edition = create(:publication, :draft, document: withdrawn_document)
-      unpublished_document = create(:document)
+      unpublished_document = build(:document)
       unpublished_edition = create(:publication, :unpublished, document: unpublished_document, first_published_at: "01-01-2023")
       draft_of_unpublished_edition = create(:publication, :draft, document: unpublished_document)
       organisation.editions = [published_edition, draft_of_published_edition, withdrawn_edition, draft_of_withdrawn_edition, unpublished_edition, draft_of_unpublished_edition]
@@ -85,13 +85,13 @@ class MarkAndUnmarkPoliticalContent < ActiveSupport::TestCase
     end
 
     it "unmarks eligible editions of documents first published after the specified date as not political" do
-      published_document = create(:document)
+      published_document = build(:document)
       published_edition = create(:publication, :published, document: published_document, first_published_at: "01-01-2023", political: true)
       draft_of_published_edition = create(:publication, :draft, document: published_document, political: true)
-      withdrawn_document = create(:document)
+      withdrawn_document = build(:document)
       withdrawn_edition = create(:publication, :withdrawn, document: withdrawn_document, first_published_at: "01-01-2023", political: true)
       draft_of_withdrawn_edition = create(:publication, :draft, document: withdrawn_document, political: true)
-      unpublished_document = create(:document)
+      unpublished_document = build(:document)
       unpublished_edition = create(:publication, :unpublished, document: unpublished_document, first_published_at: "01-01-2023", political: true)
       draft_of_unpublished_edition = create(:publication, :draft, document: unpublished_document, political: true)
       organisation.editions = [published_edition, draft_of_published_edition, withdrawn_edition, draft_of_withdrawn_edition, unpublished_edition, draft_of_unpublished_edition]
@@ -114,7 +114,7 @@ class MarkAndUnmarkPoliticalContent < ActiveSupport::TestCase
     # However, it is not straightforward to deduce whether a political marker was set manually or not.
     it "unmarks editions manually marked as political, for non-potentially-political document types" do
       organisation.update!(political: true)
-      published_document = create(:document)
+      published_document = build(:document)
       non_political_publication_type = PublicationType.all.detect { |type| PoliticalContentIdentifier::POLITICAL_PUBLICATION_TYPES.exclude?(type) }
       published_edition = create(:publication, :published, publication_type: non_political_publication_type, document: published_document, first_published_at: "01-01-2023", political: true)
       organisation.editions = [published_edition]

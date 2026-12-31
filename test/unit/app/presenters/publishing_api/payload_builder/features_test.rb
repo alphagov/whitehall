@@ -73,7 +73,7 @@ module PublishingApi
           },
         }))
 
-        featuring_edition = create(:published_standard_edition)
+        featuring_edition = build_stubbed(:published_standard_edition)
         create(:feature_list, featurable: featuring_edition, features: [])
 
         result = Features.for(featuring_edition)

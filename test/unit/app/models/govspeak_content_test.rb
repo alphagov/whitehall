@@ -6,7 +6,7 @@ class GovspeakContentTest < ActiveSupport::TestCase
   end
 
   test "body cannot be blank" do
-    govspeak_content = create(:html_attachment).govspeak_content
+    govspeak_content = build(:html_attachment).govspeak_content
 
     govspeak_content.body = nil
     assert_not govspeak_content.valid?
@@ -19,7 +19,7 @@ class GovspeakContentTest < ActiveSupport::TestCase
   end
 
   test "it must belong to a HTML attachment" do
-    govspeak_content = create(:html_attachment).govspeak_content
+    govspeak_content = build(:html_attachment).govspeak_content
 
     assert govspeak_content.valid?
 
@@ -28,7 +28,7 @@ class GovspeakContentTest < ActiveSupport::TestCase
   end
 
   test "validates user input for HTML safety" do
-    govspeak_content = create(:html_attachment).govspeak_content
+    govspeak_content = build(:html_attachment).govspeak_content
 
     govspeak_content.body = "# Hello world"
     assert_equal true, govspeak_content.valid?

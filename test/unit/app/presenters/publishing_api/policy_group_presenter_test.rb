@@ -52,7 +52,7 @@ class PublishingApi::PolicyGroupPresenterTest < ActiveSupport::TestCase
   end
 
   test "renders attachments in the body" do
-    group = create(:policy_group, :with_file_attachment, description: "#Heading\n\n!@1\n\n##Subheading")
+    group = build_stubbed(:policy_group, :with_file_attachment, description: "#Heading\n\n!@1\n\n##Subheading")
 
     presenter = PublishingApi::PolicyGroupPresenter.new(group)
 
@@ -62,7 +62,7 @@ class PublishingApi::PolicyGroupPresenterTest < ActiveSupport::TestCase
   end
 
   test "handles empty description" do
-    group = create(:policy_group, :with_file_attachment, description: nil)
+    group = build_stubbed(:policy_group, :with_file_attachment, description: nil)
     assert_nothing_raised do
       PublishingApi::PolicyGroupPresenter.new(group).content
     end

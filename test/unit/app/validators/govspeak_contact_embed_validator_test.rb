@@ -11,7 +11,7 @@ class GovspeakContactEmbedValidatorTest < ActiveSupport::TestCase
   end
 
   test "should be valid if the input contains a Contact that exists" do
-    contact = create(:contact)
+    contact = build(:contact)
     test_model = Edition.new(body: "[Contact:#{contact.id}]")
 
     GovspeakContactEmbedValidator.new(attribute: :body).validate(test_model)
@@ -45,7 +45,7 @@ class GovspeakContactEmbedValidatorTest < ActiveSupport::TestCase
 
   test "should be invalid if the HTML attachment contains a Contact that has been deleted" do
     contact = create(:contact)
-    edition = create(:consultation, body: "foo", html_attachments: [create(:html_attachment, body: "[Contact:#{contact.id}]")])
+    edition = build(:consultation, body: "foo", html_attachments: [build(:html_attachment, body: "[Contact:#{contact.id}]")])
     contact.destroy!
 
     GovspeakContactEmbedValidator.new(attribute: :body).validate(edition)

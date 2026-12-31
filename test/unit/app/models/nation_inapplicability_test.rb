@@ -7,7 +7,7 @@ class NationInapplicabilityTest < ActiveSupport::TestCase
   end
 
   test "has a virtual attribute to indicate exclusion" do
-    nation_inapplicability = create(:nation_inapplicability)
+    nation_inapplicability = build_stubbed(:nation_inapplicability)
 
     # excluded by default if the record exists
     assert_equal true, nation_inapplicability.excluded?

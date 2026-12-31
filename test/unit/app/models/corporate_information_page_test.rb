@@ -8,7 +8,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "updating an existing corporate information page republishes the owning organisation" do
-    test_object = create(:organisation)
+    test_object = build_stubbed(:organisation)
     corporate_information_page = create(:corporate_information_page, organisation: test_object)
     corporate_information_page.external = true
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
@@ -16,7 +16,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "deleting a corporate information page republishes the owning organisation" do
-    test_object = create(:organisation)
+    test_object = build_stubbed(:organisation)
     corporate_information_page = create(:corporate_information_page, organisation: test_object)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     corporate_information_page.destroy!
@@ -27,13 +27,13 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "base_path is nil when no organisation is present" do
-    corporate_information_page = create(:corporate_information_page, organisation: nil)
+    corporate_information_page = build_stubbed(:corporate_information_page, organisation: nil)
     assert_nil corporate_information_page.base_path
   end
 
   test "base_path appends the Corporate Information Page path to the associated Organisation base_path" do
     organisation = create(:organisation)
-    corporate_information_page = create(
+    corporate_information_page = build_stubbed(
       :corporate_information_page,
       organisation:,
     )
@@ -52,7 +52,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "republishes owning organisation after commit when present" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     corporate_information_page = create(:corporate_information_page, organisation:)
 
     Whitehall::PublishingApi.expects(:republish_async).with(organisation).once
@@ -90,7 +90,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "should be invalid if a CIP of the same type already exists for the organisation" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     corporate_information_page1 = build(
       :corporate_information_page,
       organisation:,
@@ -111,7 +111,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "should be valid if it is a new draft of the same document" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     corporate_information_page1 = build(
       :corporate_information_page,
       organisation:,
@@ -275,7 +275,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "republishes the 'About us' CIP if another CIP is saved" do
-    org = create(:organisation, govuk_status: "live")
+    org = build_stubbed(:organisation, govuk_status: "live")
     about_us = create(
       :corporate_information_page,
       :published,
@@ -292,7 +292,7 @@ class CorporateInformationPageTest < ActiveSupport::TestCase
   end
 
   test "does not republish the 'About us' CIP if it is saved" do
-    org = create(:organisation, govuk_status: "live")
+    org = build_stubbed(:organisation, govuk_status: "live")
     about_us = create(
       :corporate_information_page,
       :published,

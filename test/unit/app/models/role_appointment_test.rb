@@ -312,13 +312,13 @@ class RoleAppointmentTest < ActiveSupport::TestCase
 
   test "should be able to get editions associated with this appointment" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
-    editions = [create(:published_publication), create(:standard_edition)]
-    appointment = create(:role_appointment, editions:)
+    editions = [build_stubbed(:published_publication), build_stubbed(:standard_edition)]
+    appointment = build_stubbed(:role_appointment, editions:)
     assert_equal editions, appointment.editions
   end
 
   test "should not be destroyable when it has speeches" do
-    speech = create(:speech)
+    speech = build(:speech)
     appointment = speech.role_appointment
     assert_not appointment.destroyable?
     assert_equal false, appointment.destroy
@@ -336,12 +336,12 @@ class RoleAppointmentTest < ActiveSupport::TestCase
   end
 
   test "saved role appointment without ended_at is a current appointment" do
-    role_appointment = create(:role_appointment, started_at: 1.year.ago, ended_at: nil, make_current: true)
+    role_appointment = build_stubbed(:role_appointment, started_at: 1.year.ago, ended_at: nil, make_current: true)
     assert_equal "current", role_appointment.type
   end
 
   test "saved role appointment with ended_at is previous appointment" do
-    role_appointment = create(:role_appointment, started_at: 1.year.ago, ended_at: 1.day.ago)
+    role_appointment = build_stubbed(:role_appointment, started_at: 1.year.ago, ended_at: 1.day.ago)
     assert_equal "previous", role_appointment.type
   end
 
@@ -391,12 +391,12 @@ class RoleAppointmentTest < ActiveSupport::TestCase
   end
 
   test "delegates ministerial? to the role" do
-    minister = create(:ministerial_role)
-    minister_appointment = create(:role_appointment, role: minister)
+    minister = build_stubbed(:ministerial_role)
+    minister_appointment = build_stubbed(:role_appointment, role: minister)
     assert minister_appointment.ministerial?
 
-    non_minister = create(:judge_role)
-    non_minister_appointment = create(:role_appointment, role: non_minister)
+    non_minister = build_stubbed(:judge_role)
+    non_minister_appointment = build_stubbed(:role_appointment, role: non_minister)
     assert_not non_minister_appointment.ministerial?
   end
 
@@ -457,14 +457,14 @@ class RoleAppointmentTest < ActiveSupport::TestCase
 
   test "should not send the prime ministers index page to publishing api when a historical account exists" do
     role = create(:prime_minister_role)
-    person = create(:person)
-    @historical_account = create(:historical_account,
-                                 person:,
-                                 born: "1900",
-                                 died: "1975",
-                                 interesting_facts: "They were a very interesting person",
-                                 major_acts: "Significant legislation changes",
-                                 role:)
+    person = build_stubbed(:person)
+    @historical_account = build_stubbed(:historical_account,
+                                        person:,
+                                        born: "1900",
+                                        died: "1975",
+                                        interesting_facts: "They were a very interesting person",
+                                        major_acts: "Significant legislation changes",
+                                        role:)
 
     PresentPageToPublishingApi.any_instance.expects(:publish).with(PublishingApi::HowGovernmentWorksPresenter)
     PresentPageToPublishingApi.any_instance.expects(:patch_links).with(PublishingApi::MinistersIndexPresenter)
@@ -511,25 +511,25 @@ class RoleAppointmentTest < ActiveSupport::TestCase
   end
 
   test "does not patch the ministers index page when the appointment is rolled back before commit" do
-    role = create(:ministerial_role)
-    person = create(:person)
+    role = build_stubbed(:ministerial_role)
+    person = build_stubbed(:person)
 
     PatchLinksPublishingApiJob.expects(:perform_async).never
 
     ActiveRecord::Base.transaction do
-      create(:role_appointment, person:, role:)
+      build_stubbed(:role_appointment, person:, role:)
       raise ActiveRecord::Rollback
     end
   end
 
   test "should not send the related pages to publishing api when someone is appointed to a non-ministerial role" do
-    role = create(:non_ministerial_role_without_organisations)
+    role = build_stubbed(:non_ministerial_role_without_organisations)
 
     PresentPageToPublishingApi.any_instance.expects(:publish).with(PublishingApi::HowGovernmentWorksPresenter).never
     PresentPageToPublishingApi.any_instance.expects(:patch_links).with(PublishingApi::MinistersIndexPresenter).never
 
     Sidekiq::Testing.inline! do
-      create(:role_appointment, person: create(:person), role:)
+      build_stubbed(:role_appointment, person: build_stubbed(:person), role:)
     end
   end
   test "republishes an worldwide organisation when a role appointment is created" do
@@ -581,12 +581,12 @@ class RoleAppointmentTest < ActiveSupport::TestCase
   end
 
   test "does not republish related content to publishing api when a role appointment create is rolled back before commit" do
-    role = create(:role_without_organisations)
+    role = build_stubbed(:role_without_organisations)
 
     Whitehall::PublishingApi.expects(:republish_async).never
 
     ActiveRecord::Base.transaction do
-      create(:role_appointment, role:)
+      build_stubbed(:role_appointment, role:)
       raise ActiveRecord::Rollback
     end
   end

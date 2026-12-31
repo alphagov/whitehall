@@ -63,7 +63,7 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates lead organisations on create" do
-    organisation1 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -73,7 +73,7 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates lead organisations on save" do
-    organisation1 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -84,7 +84,7 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates organisations via lead and supporting on create" do
-    organisation1 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -97,8 +97,8 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates organisations via lead and supporting on save" do
-    organisation1 = create(:organisation)
-    edition = create(
+    organisation1 = build(:organisation)
+    edition = build(
       :publication,
       create_default_organisation: false,
       lead_organisations: [organisation1],
@@ -111,7 +111,7 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates organisations via edition organisations directly on create" do
-    organisation1 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -124,8 +124,8 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates organisations via edition organisations directly on save" do
-    organisation1 = create(:organisation)
-    edition = create(
+    organisation1 = build(:organisation)
+    edition = build(
       :publication,
       create_default_organisation: false,
       edition_organisations: [build(:edition_organisation, organisation: organisation1, lead: true)],
@@ -137,8 +137,8 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates support organisations on create" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
+    organisation2 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -149,8 +149,8 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be invalid when it duplicates support organisations on save" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
+    organisation2 = build_stubbed(:organisation)
     edition = build(
       :publication,
       create_default_organisation: false,
@@ -176,9 +176,9 @@ class Edition::ValidationTest < ActiveSupport::TestCase
   end
 
   test "should be valid when it removes one lead and replaces it with the other on save" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
-    edition = create(
+    organisation1 = build(:organisation)
+    organisation2 = build(:organisation)
+    edition = build(
       :publication,
       create_default_organisation: false,
       lead_organisations: [organisation1, organisation2],

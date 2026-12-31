@@ -42,7 +42,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is valid when access_limiting is set to 'organisations' and access limiting organisations are present" do
-    org = create(:organisation)
+    org = build_stubbed(:organisation)
 
     edition = build(:edition)
     edition.access_limiting = :organisations
@@ -67,7 +67,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
 
   test "is invalid when user does not have an organisation" do
     user = build(:user, organisation: nil)
-    edition = build(:limited_access_edition, access_limiting: "organisations", access_limiting_organisation_ids: [create(:organisation).id])
+    edition = build(:limited_access_edition, access_limiting: "organisations", access_limiting_organisation_ids: [build_stubbed(:organisation).id])
     edition.current_user_for_validation = user
 
     assert_invalid edition
@@ -75,8 +75,8 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is invalid when the user's organisation is not included in the access limiting organisations" do
-    user_org = create(:organisation)
-    access_limiting_org = create(:organisation)
+    user_org = build_stubbed(:organisation)
+    access_limiting_org = build_stubbed(:organisation)
     user = build(:user, organisation: user_org)
 
     edition = build(:limited_access_edition, access_limiting: "organisations")
@@ -98,7 +98,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "create does not persist edition with valid access_limiting_organisations when another field is invalid" do
-    org = create(:organisation)
+    org = build_stubbed(:organisation)
     edition = build(:limited_access_edition, access_limiting: "organisations", access_limiting_organisation_ids: [org.id])
     edition.title = ""
 
@@ -114,7 +114,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
 
     assert_equal [original_org.id], edition.reload.edition_access_limiting_organisations.map(&:organisation_id)
 
-    new_org = create(:organisation)
+    new_org = build_stubbed(:organisation)
     edition.access_limiting_organisation_ids = [new_org.id]
     edition.save!
 
@@ -125,7 +125,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
     original_org = create(:organisation)
     edition = create(:limited_access_edition, access_limiting: "organisations", access_limiting_organisation_ids: [original_org.id])
 
-    updated_org = create(:organisation)
+    updated_org = build_stubbed(:organisation)
     edition.access_limiting_organisation_ids = [updated_org.id]
 
     assert_equal [original_org.id], edition.reload.edition_access_limiting_organisations.map(&:organisation_id)
@@ -145,7 +145,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   test "update does not persist valid assigned access_limiting_organisations when another field is invalid" do
     old_org = create(:organisation)
     edition = create(:limited_access_edition, access_limiting: "organisations", access_limiting_organisation_ids: [old_org.id])
-    new_org = create(:organisation)
+    new_org = build_stubbed(:organisation)
     edition.access_limiting_organisation_ids = [new_org.id]
     edition.title = ""
 
@@ -209,7 +209,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is invalid when access_limiting is set to 'individuals' and no access limiting emails are selected" do
-    edition = create(:limited_access_edition)
+    edition = build(:limited_access_edition)
     edition.access_limiting = :individuals
     edition.access_limiting_individual_emails = ""
 
@@ -228,7 +228,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is invalid when access_limiting is set to 'individuals' and the provided email is not an email address" do
-    edition = create(:limited_access_edition)
+    edition = build(:limited_access_edition)
     edition.access_limiting = :individuals
     edition.access_limiting_individual_emails = "not-an-email"
 
@@ -239,7 +239,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is invalid when an access limiting individual email has no top-level domain" do
-    edition = create(:limited_access_edition)
+    edition = build(:limited_access_edition)
     edition.access_limiting = :individuals
     edition.access_limiting_individual_emails = "test@test"
 
@@ -317,7 +317,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
   end
 
   test "is valid when access_limiting is set to 'none' regardless of access limiting individuals" do
-    edition = create(:limited_access_edition, access_limiting: :none)
+    edition = build(:limited_access_edition, access_limiting: :none)
     edition.access_limiting_individual_emails = ""
     assert edition.valid?
   end
@@ -346,7 +346,7 @@ class Edition::LimitedAccessTest < ActiveSupport::TestCase
 
   test "does not recognize the users's email as valid when the email separator is space" do
     user = build(:user, email: "user@example.com")
-    edition = create(:limited_access_edition)
+    edition = build(:limited_access_edition)
     edition.current_user_for_validation = user
     edition.access_limiting = :individuals
     edition.access_limiting_individual_emails = "test@test.com example@example.com"

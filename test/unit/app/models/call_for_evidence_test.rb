@@ -79,7 +79,7 @@ class CallForEvidenceTest < ActiveSupport::TestCase
       ],
     )
 
-    draft_call_for_evidence = published_call_for_evidence.create_draft(create(:writer))
+    draft_call_for_evidence = published_call_for_evidence.create_draft(build_stubbed(:writer))
 
     assert_equal published_call_for_evidence.inapplicable_nations, draft_call_for_evidence.inapplicable_nations
     assert_equal "http://wales.gov.uk", draft_call_for_evidence.nation_inapplicabilities.find_by(nation_id: Nation.wales.id).alternative_url
@@ -183,7 +183,7 @@ class CallForEvidenceTest < ActiveSupport::TestCase
 
   test "should not create a participation if all participation fields are blank" do
     attributes = { link_url: nil, call_for_evidence_response_form_attributes: { title: nil, file: nil } }
-    call_for_evidence = create(:call_for_evidence, call_for_evidence_participation_attributes: attributes)
+    call_for_evidence = build_stubbed(:call_for_evidence, call_for_evidence_participation_attributes: attributes)
     assert call_for_evidence.call_for_evidence_participation.blank?
   end
 
@@ -191,21 +191,21 @@ class CallForEvidenceTest < ActiveSupport::TestCase
     call_for_evidence_participation = create(:call_for_evidence_participation, link_url: "http://example.com")
     call_for_evidence = create(:published_call_for_evidence, call_for_evidence_participation:)
 
-    new_draft = call_for_evidence.create_draft(create(:writer))
+    new_draft = call_for_evidence.create_draft(build_stubbed(:writer))
 
     assert_equal new_draft.call_for_evidence_participation.link_url, call_for_evidence_participation.link_url, "link attribute should be copied"
   end
 
   test "should destroy associated call_for_evidence participation when destroyed" do
-    call_for_evidence_participation = create(:call_for_evidence_participation, link_url: "http://example.com")
-    call_for_evidence = create(:call_for_evidence, call_for_evidence_participation:)
+    call_for_evidence_participation = build(:call_for_evidence_participation, link_url: "http://example.com")
+    call_for_evidence = build(:call_for_evidence, call_for_evidence_participation:)
     call_for_evidence.destroy!
     assert_not CallForEvidenceParticipation.exists?(call_for_evidence_participation.id)
   end
 
   test "should destroy the call for evidence outcome when the call for evidence is destroyed" do
-    call_for_evidence = create(:call_for_evidence)
-    outcome = create(:call_for_evidence_outcome, call_for_evidence:)
+    call_for_evidence = build(:call_for_evidence)
+    outcome = build(:call_for_evidence_outcome, call_for_evidence:)
 
     call_for_evidence.destroy!
 
@@ -251,19 +251,19 @@ class CallForEvidenceTest < ActiveSupport::TestCase
   end
 
   test "should report that the outcome has not been published if the call for evidence is still open" do
-    call_for_evidence = create(:call_for_evidence, opening_at: 1.day.ago, closing_at: 1.month.from_now)
+    call_for_evidence = build_stubbed(:call_for_evidence, opening_at: 1.day.ago, closing_at: 1.month.from_now)
 
     assert_not call_for_evidence.outcome_published?
   end
 
   test "should report that the outcome has not been published if the call for evidence is closed and there is no outcome" do
-    call_for_evidence = create(:call_for_evidence, opening_at: 2.days.ago, closing_at: 1.day.ago)
+    call_for_evidence = build_stubbed(:call_for_evidence, opening_at: 2.days.ago, closing_at: 1.day.ago)
 
     assert_not call_for_evidence.outcome_published?
   end
 
   test "should report that the outcome has been published if the call for evidence is closed and there is an outcome" do
-    call_for_evidence = create(:call_for_evidence, opening_at: 2.days.ago, closing_at: 1.day.ago)
+    call_for_evidence = build_stubbed(:call_for_evidence, opening_at: 2.days.ago, closing_at: 1.day.ago)
     _outcome = create(:call_for_evidence_outcome, call_for_evidence:)
 
     assert call_for_evidence.outcome_published?
@@ -271,7 +271,7 @@ class CallForEvidenceTest < ActiveSupport::TestCase
 
   test "should return the published_on date of the outcome" do
     today = Time.zone.today
-    call_for_evidence = create(:call_for_evidence)
+    call_for_evidence = build_stubbed(:call_for_evidence)
     outcome = create(:call_for_evidence_outcome, call_for_evidence:)
     outcome.stubs(:published_on).returns(today)
 
@@ -319,7 +319,7 @@ class CallForEvidenceTest < ActiveSupport::TestCase
   test "#government returns the government active on the first_public_at date" do
     create(:current_government)
     previous_government = create(:previous_government)
-    call_for_evidence = create(:call_for_evidence, first_published_at: 4.years.ago)
+    call_for_evidence = build_stubbed(:call_for_evidence, first_published_at: 4.years.ago)
 
     assert_equal previous_government, call_for_evidence.government
   end
@@ -382,7 +382,7 @@ class CallForEvidenceTest < ActiveSupport::TestCase
   test "#all_nation_applicability_selected? responds to all_nation_applicability once created" do
     published_publication = create(:call_for_evidence)
     assert published_publication.all_nation_applicability_selected?
-    published_with_excluded = create(:published_call_for_evidence_with_excluded_nations, nation_inapplicabilities: [create(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
+    published_with_excluded = build_stubbed(:published_call_for_evidence_with_excluded_nations, nation_inapplicabilities: [build_stubbed(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
     assert_not published_with_excluded.all_nation_applicability_selected?
   end
 
@@ -396,9 +396,9 @@ class CallForEvidenceTest < ActiveSupport::TestCase
   end
 
   test "is invalid if consultation response form asset is missing" do
-    response_form = create(:call_for_evidence_response_form)
-    participation = create(:call_for_evidence_participation, call_for_evidence_response_form: response_form)
-    call_for_evidence = create(:open_call_for_evidence, call_for_evidence_participation: participation)
+    response_form = build_stubbed(:call_for_evidence_response_form)
+    participation = build_stubbed(:call_for_evidence_participation, call_for_evidence_response_form: response_form)
+    call_for_evidence = build_stubbed(:open_call_for_evidence, call_for_evidence_participation: participation)
     response_form.call_for_evidence_response_form_data.assets = []
 
     assert_not call_for_evidence.valid?

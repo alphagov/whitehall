@@ -71,7 +71,7 @@ class NavigationEditionTest < ActiveSupport::TestCase
   end
 
   test "calls NavigationPresenter to presents itself to the Publishing API" do
-    navigation_edition = create(:navigation_edition)
+    navigation_edition = build_stubbed(:navigation_edition)
     fake_presenter = stub(content_id: navigation_edition.content_id, content: {})
     PublishingApi::NavigationPresenter.expects(:new).with(navigation_edition, update_type: nil).returns(fake_presenter)
 

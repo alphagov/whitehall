@@ -12,7 +12,7 @@ class StandardEdition::TaxonTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_taxon_required")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_taxon_required")
 
     assert edition.requires_taxon?
   end
@@ -28,7 +28,7 @@ class StandardEdition::TaxonTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
 
     assert_not edition.requires_taxon?
   end
@@ -43,7 +43,7 @@ class StandardEdition::TaxonTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
 
     assert_not edition.supports_taxon?
   end
@@ -59,7 +59,7 @@ class StandardEdition::TaxonTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
 
     assert edition.supports_taxon?
   end
@@ -75,7 +75,7 @@ class StandardEdition::TaxonTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_taxon_not_required")
 
     assert_not edition.requires_taxon?
   end

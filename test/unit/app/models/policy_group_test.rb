@@ -30,7 +30,7 @@ class PolicyGroupTest < ActiveSupport::TestCase
   should_not_accept_footnotes_in(:description)
 
   test "publishes to the publishing API" do
-    policy_group = create(:policy_group)
+    policy_group = build_stubbed(:policy_group)
     Whitehall::PublishingApi.expects(:publish).with(policy_group).once
     policy_group.publish_to_publishing_api
   end

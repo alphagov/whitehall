@@ -51,7 +51,7 @@ class EditionUnpublisherTest < ActiveSupport::TestCase
 
   test "other edition states cannot be unpublished" do
     (Edition.available_states - %i[published unpublished]).each do |state|
-      edition = create(:edition, state:, first_published_at: 1.hour.ago)
+      edition = build_stubbed(:edition, state:, first_published_at: 1.hour.ago)
       unpublisher = EditionUnpublisher.new(edition, unpublishing: unpublishing_params)
 
       assert_not unpublisher.perform!
@@ -71,7 +71,7 @@ class EditionUnpublisherTest < ActiveSupport::TestCase
   end
 
   test "cannot unpublish without an unpublishing details" do
-    edition = create(:published_edition)
+    edition = build_stubbed(:published_edition)
     unpublisher = EditionUnpublisher.new(edition)
 
     assert_not unpublisher.can_perform?

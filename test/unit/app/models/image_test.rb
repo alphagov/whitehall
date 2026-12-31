@@ -8,7 +8,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#url returns the url from the image data" do
-    image = create(:image)
+    image = build_stubbed(:image)
     image_data = image.image_data
     image_data.stubs(:file_url).returns("http://example.com/file.jpg")
     assert_equal "http://example.com/file.jpg", image.url
@@ -34,7 +34,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "returns variant url of embed_version if specified in config" do
-    image = create(:image)
+    image = build(:image)
 
     image_data = image.image_data
 
@@ -46,7 +46,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#thumbnail returns variant url of embed_version if specified in config" do
-    image = create(:image)
+    image = build_stubbed(:image)
 
     image_data = image.image_data
 
@@ -58,7 +58,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "returns original url if embed_version not specified in config" do
-    image = create(:image)
+    image = build(:image)
 
     image_data = image.image_data
 
@@ -68,7 +68,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "returns nil for embed_url if not all asset variants are uploaded" do
-    image = create(:image)
+    image = build_stubbed(:image)
 
     image_data = image.image_data
 
@@ -78,27 +78,27 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "returns live embed URL if the edition is in live state" do
-    edition = create(:published_fatality_notice)
+    edition = build_stubbed(:published_fatality_notice)
     image = build(:image, usage: "govspeak_embed", edition: edition)
     image.image_data.stubs(:file_url).returns("https://assets.integration.publishing.service.gov.uk/media/abc123/s960_1.png")
     assert_equal image.embed_url, "https://assets.integration.publishing.service.gov.uk/media/abc123/s960_1.png"
   end
 
   test "returns draft embed URL if the edition is in draft state" do
-    edition = create(:draft_fatality_notice)
+    edition = build_stubbed(:draft_fatality_notice)
     image = build(:image, usage: "govspeak_embed", edition: edition)
     image.image_data.stubs(:file_url).returns("https://assets.integration.publishing.service.gov.uk/media/abc123/s960_1.png")
     assert_equal image.embed_url, "https://draft-assets.integration.publishing.service.gov.uk/media/abc123/s960_1.png"
   end
 
   test "returns false for can_be_lead_image? if not bitmap image" do
-    image = create(:image, :svg)
+    image = build_stubbed(:image, :svg)
 
     assert_not image.can_be_lead_image?
   end
 
   test "returns false for can_be_lead_image? if bitmap image that requires crop" do
-    image = create(:image)
+    image = build_stubbed(:image)
     image_data = image.image_data
     image_data.stubs(:requires_crop?).returns(true)
 
@@ -106,7 +106,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "returns true for can_be_lead_image? if bitmap image that does not require crop" do
-    image = create(:image)
+    image = build_stubbed(:image)
     image_data = image.image_data
     image_data.stubs(:requires_crop?).returns(false)
 
@@ -114,7 +114,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#can_be_used? returns false if bitmap image requires crop" do
-    image = create(:image)
+    image = build_stubbed(:image)
     image_data = image.image_data
     image_data.stubs(:requires_crop?).returns(true)
 
@@ -122,7 +122,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#can_be_used? returns true if bitmap image does not require crop" do
-    image = create(:image)
+    image = build_stubbed(:image)
     image_data = image.image_data
     image_data.stubs(:requires_crop?).returns(false)
 
@@ -130,13 +130,13 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#can_be_used? returns true if svg image" do
-    image = create(:image, :svg)
+    image = build_stubbed(:image, :svg)
 
     assert image.can_be_used?
   end
 
   test "is invalid if usage nil" do
-    image = build(:image, usage: nil, edition: create(:draft_fatality_notice))
+    image = build(:image, usage: nil, edition: build_stubbed(:draft_fatality_notice))
     assert_not image.valid?
     assert_equal "must be permitted", image.errors[:usage][0]
   end
@@ -156,7 +156,7 @@ class ImageTest < ActiveSupport::TestCase
         },
       },
     }))
-    edition = create(:draft_standard_edition, configurable_document_type: "test_type")
+    edition = build_stubbed(:draft_standard_edition, configurable_document_type: "test_type")
 
     image = build(:image, usage: "not_header", edition:)
     assert_not image.valid?
@@ -164,7 +164,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#publishing_api_details returns a hash of image details for an SVG" do
-    image = create(:image, :svg, usage: "header", caption: "An SVG image")
+    image = build_stubbed(:image, :svg, usage: "header", caption: "An SVG image")
 
     expected_hash = {
       type: "header",
@@ -184,7 +184,7 @@ class ImageTest < ActiveSupport::TestCase
   end
 
   test "#publishing_api_details returns a hash of image details for a bitmap" do
-    image = create(:image, usage: "header", caption: "A bitmap image")
+    image = build_stubbed(:image, usage: "header", caption: "A bitmap image")
 
     expected_hash = {
       type: "header",
@@ -219,8 +219,8 @@ class ImageTest < ActiveSupport::TestCase
         },
       },
     }))
-    edition = create(:draft_standard_edition, configurable_document_type: "test_type")
-    image = create(:image, :svg, usage: "header", caption: "Should be omitted", edition:)
+    edition = build_stubbed(:draft_standard_edition, configurable_document_type: "test_type")
+    image = build_stubbed(:image, :svg, usage: "header", caption: "Should be omitted", edition:)
 
     expected_hash = {
       type: "header",
@@ -254,8 +254,8 @@ class ImageTest < ActiveSupport::TestCase
         },
       },
     }))
-    edition = create(:draft_standard_edition, configurable_document_type: "test_type")
-    image = create(:image, usage: "lead", caption: nil, edition:)
+    edition = build_stubbed(:draft_standard_edition, configurable_document_type: "test_type")
+    image = build_stubbed(:image, usage: "lead", caption: nil, edition:)
 
     expected_hash = {
       type: "lead",

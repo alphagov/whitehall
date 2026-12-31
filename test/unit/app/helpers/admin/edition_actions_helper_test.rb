@@ -28,21 +28,21 @@ class Admin::EditionActionsHelperTest < ActionView::TestCase
   end
 
   test "#filter_edition_type_opt_groups should contain a formatted list of the types" do
-    filter_options = filter_edition_type_opt_groups(create(:user), nil)
+    filter_options = filter_edition_type_opt_groups(build_stubbed(:user), nil)
     types = filter_options[1].last.map { |type| type[:text] }
 
     assert_same_elements @types, types
   end
 
   test "#filter_edition_type_opt_groups should include fatality notices when the user can handle fatalities" do
-    filter_options = filter_edition_type_opt_groups(create(:gds_editor), nil)
+    filter_options = filter_edition_type_opt_groups(build_stubbed(:gds_editor), nil)
     types = filter_options[1].last.map { |type| type[:text] }
 
     assert_same_elements @types + ["Fatality notice"], types
   end
 
   test "#filter_edition_type_opt_groups should include a 'News article sub-types' section" do
-    filter_options = filter_edition_type_opt_groups(create(:gds_editor), nil)
+    filter_options = filter_edition_type_opt_groups(build_stubbed(:gds_editor), nil)
     news_article_sub_types = filter_options[3]
 
     assert_equal "News article sub-types", news_article_sub_types[0]
@@ -52,7 +52,7 @@ class Admin::EditionActionsHelperTest < ActionView::TestCase
 
   # When migrating a content type over to be config-driven, we will be supporting both "legacy" and config-driven documents for a while. Since the code dynamically fetches what options to render from both classes and configuration, we want to remove any duplicates from the list.
   test "#filter_edition_type_opt_groups should remove duplicates (for work in progress config-driven types)" do
-    filter_options = filter_edition_type_opt_groups(create(:user), nil)
+    filter_options = filter_edition_type_opt_groups(build_stubbed(:user), nil)
     types = filter_options[1].last.map { |type| type[:text] }
 
     assert_equal @types.count, types.count

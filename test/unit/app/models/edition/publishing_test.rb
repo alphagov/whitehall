@@ -2,7 +2,7 @@ require "test_helper"
 
 class Edition::PublishingChangeNoteTest < ActiveSupport::TestCase
   test "a draft is valid without change note when first saved even if a published edition already exists" do
-    published_edition = create(:published_edition)
+    published_edition = build_stubbed(:published_edition)
     edition = build(:draft_edition, change_note: nil, minor_change: false, document: published_edition.document)
     assert edition.valid?
   end
@@ -32,23 +32,23 @@ class Edition::PublishingChangeNoteTest < ActiveSupport::TestCase
   end
 
   test "is valid without change note if no published edition already exists" do
-    edition = create(:draft_edition, change_note: nil, minor_change: false)
+    edition = build(:draft_edition, change_note: nil, minor_change: false)
     assert edition.valid?
   end
 
   test "is valid without change note if it is the only published edition that exists" do
-    published_edition = create(:published_edition, change_note: nil, minor_change: false)
+    published_edition = build(:published_edition, change_note: nil, minor_change: false)
     assert published_edition.valid?
   end
 
   test "is valid with minor change when previous published edition exists" do
-    published_edition = create(:published_edition)
+    published_edition = build_stubbed(:published_edition)
     edition = build(:draft_edition, change_note: nil, minor_change: true, document: published_edition.document)
     assert edition.valid?
   end
 
   test "is valid with change note when previous published edition exists" do
-    published_edition = create(:published_edition)
+    published_edition = build_stubbed(:published_edition)
     edition = build(:draft_edition, change_note: "something", minor_change: false, document: published_edition.document)
     assert edition.valid?
   end
@@ -74,7 +74,7 @@ class Edition::PublishingTest < ActiveSupport::TestCase
   end
 
   test "a draft edition has no published version number" do
-    draft_edition = create(:draft_edition)
+    draft_edition = build_stubbed(:draft_edition)
     assert_nil draft_edition.published_version
   end
 
@@ -86,14 +86,14 @@ class Edition::PublishingTest < ActiveSupport::TestCase
 
   test "incrementing the version number on a major change resets the minor version and increments the major version" do
     edition = create(:published_edition, published_major_version: 1, published_minor_version: 2)
-    new_draft = edition.create_draft(create(:departmental_editor))
+    new_draft = edition.create_draft(build_stubbed(:departmental_editor))
     new_draft.increment_version_number
     assert_equal "2.0", new_draft.published_version
   end
 
   test "incrementing the version number on a minor change updates the minor version" do
     edition = create(:published_edition)
-    new_draft = edition.create_draft(create(:writer))
+    new_draft = edition.create_draft(build_stubbed(:writer))
     new_draft.minor_change = true
     new_draft.increment_version_number
     assert_equal "1.1", new_draft.published_version
@@ -126,7 +126,7 @@ class Edition::PublishingTest < ActiveSupport::TestCase
   end
 
   test "#approve_retrospectively should return false and set a validation error if document was not force-published" do
-    edition = create(:published_publication)
+    edition = build_stubbed(:published_publication)
 
     assert_not edition.approve_retrospectively
     assert edition.errors[:base].include?("This document has not been force-published")

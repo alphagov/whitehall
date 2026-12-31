@@ -5,7 +5,7 @@ class PublishingApiRedirectJobTest < ActiveSupport::TestCase
   include GdsApi::TestHelpers::PublishingApi
 
   setup do
-    document = create(:document)
+    document = build_stubbed(:document)
     @uuid = document.content_id
     @base_path = "/government/this-needs-redirecting.fr"
 

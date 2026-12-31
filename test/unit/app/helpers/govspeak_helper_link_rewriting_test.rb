@@ -13,7 +13,7 @@ class GovspeakHelperLinkRewritingTest < ActionView::TestCase
   end
 
   test "should not raise exception when link to an admin page for an organisation is present" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
     path = admin_organisation_url(organisation)
     assert_nothing_raised do
       govspeak_to_html("[text](#{path})")
@@ -103,7 +103,7 @@ private
 
   def create_draft_document_with_published_edition
     edition = create(:published_publication)
-    writer = create(:writer)
+    writer = build_stubbed(:writer)
     new_draft = edition.create_draft(writer)
     new_draft.change_note = "change-note"
     new_draft.save_as(writer)

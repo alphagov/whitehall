@@ -2,7 +2,7 @@ require "test_helper"
 
 class AssetTest < ActiveSupport::TestCase
   setup do
-    @image_data = create(:image_data_with_no_assets)
+    @image_data = build_stubbed(:image_data_with_no_assets)
     @variant = Asset.variants[:original]
   end
 

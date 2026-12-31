@@ -56,7 +56,7 @@ class ConsultationResponseFormTest < ActiveSupport::TestCase
     response_form = build(:consultation_response_form, consultation_participation: nil)
     old_participation.update!(consultation_response_form: response_form)
 
-    draft_consultation = published_consultation.create_draft(create(:gds_editor))
+    draft_consultation = published_consultation.create_draft(build_stubbed(:gds_editor))
     draft_consultation.reload
 
     response_form.reload

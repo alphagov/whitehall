@@ -31,13 +31,13 @@ class Edition::TranslatableTest < ActiveSupport::TestCase
 
   test "locale_can_be_changed? returns true for new and existing DocumentCollections" do
     new_doc_collection = DocumentCollection.new
-    existing_doc_collection = create(:document_collection)
+    existing_doc_collection = build_stubbed(:document_collection)
     assert [new_doc_collection, existing_doc_collection].all?(&:locale_can_be_changed?)
   end
 
   test "locale_can_be_changed? returns true for new and existing Consultations" do
     new_consulation = build(:consultation)
-    existing_consulation = create(:consultation)
+    existing_consulation = build_stubbed(:consultation)
     assert [new_consulation, existing_consulation].all?(&:locale_can_be_changed?)
   end
 
@@ -48,15 +48,15 @@ class Edition::TranslatableTest < ActiveSupport::TestCase
   end
 
   test "right-to-left editions identify themselves" do
-    french_edition = create(:edition, primary_locale: :fr)
+    french_edition = build_stubbed(:edition, primary_locale: :fr)
     assert_not french_edition.rtl?
 
-    arabic_edition = create(:edition, primary_locale: :ar)
+    arabic_edition = build_stubbed(:edition, primary_locale: :ar)
     assert arabic_edition.rtl?
   end
 
   test "English editions fallback to their English translation when localised" do
-    edition = create(:edition, title: "English Title", body: "English Body")
+    edition = build_stubbed(:edition, title: "English Title", body: "English Body")
 
     with_locale(:fr) do
       assert_equal "English Title", edition.title
@@ -125,7 +125,7 @@ class Edition::TranslatableTest < ActiveSupport::TestCase
 
   test "is_translation? evaluates to true when the primary locale and the translation locale differ" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
-    edition = create(
+    edition = build_stubbed(
       :standard_edition,
       primary_locale: "en",
     )
@@ -135,7 +135,7 @@ class Edition::TranslatableTest < ActiveSupport::TestCase
   end
 
   test "is_translation? evaluates to false when the primary locale and the translation locale are the same" do
-    edition = create(
+    edition = build_stubbed(
       :standard_edition,
       primary_locale: "en",
     )

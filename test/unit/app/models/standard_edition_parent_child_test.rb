@@ -80,7 +80,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     child_type = build_configurable_document_type("child_type")
     ConfigurableDocumentType.setup_test_types(parent_type.merge(child_type))
 
-    parent_edition = create(:standard_edition, configurable_document_type: "parent_type")
+    parent_edition = build(:standard_edition, configurable_document_type: "parent_type")
 
     child_edition = build(
       :standard_edition,
@@ -113,7 +113,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     parent_edition.major_change_published_at = Time.zone.now
     parent_edition.force_publish!
 
-    new_parent_edition = parent_edition.create_draft(create(:user))
+    new_parent_edition = parent_edition.create_draft(build_stubbed(:user))
 
     assert_equal 1, parent_edition.child_relationships.count, new_parent_edition.child_relationships.count
     assert_equal parent_edition.child_relationships.first.child_document,
@@ -229,7 +229,7 @@ class StandardEditionParentChildTest < ActiveSupport::TestCase
     published_parent_edition = create(:published_standard_edition)
     child_edition = create(:draft_standard_edition)
     ParentChildRelationship.new(parent_edition: published_parent_edition, child_document: child_edition.document).save!(validate: false)
-    draft_parent_edition = published_parent_edition.create_draft(create(:writer))
+    draft_parent_edition = published_parent_edition.create_draft(build_stubbed(:writer))
 
     assert_equal 2, ParentChildRelationship.where(child_document: child_edition.document).count
     assert_equal draft_parent_edition, child_edition.reload.latest_parent_edition

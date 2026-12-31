@@ -139,10 +139,10 @@ class OffsiteLinkTest < ActiveSupport::TestCase
   end
 
   test "#parents returns all associated parents" do
-    offsite_link_for_organisation = create(:offsite_link, :for_organisation)
+    offsite_link_for_organisation = build(:offsite_link, :for_organisation)
     organisation = offsite_link_for_organisation.organisations.first
 
-    offsite_link_for_standard_edition = create(:offsite_link, :for_standard_edition)
+    offsite_link_for_standard_edition = build(:offsite_link, :for_standard_edition)
     standard_edition = offsite_link_for_standard_edition.editions.first
 
     assert_equal [organisation], offsite_link_for_organisation.parents
@@ -150,10 +150,10 @@ class OffsiteLinkTest < ActiveSupport::TestCase
   end
 
   test "#parent returns the only associated parent" do
-    offsite_link_for_organisation = create(:offsite_link, :for_organisation)
+    offsite_link_for_organisation = build(:offsite_link, :for_organisation)
     organisation = offsite_link_for_organisation.organisations.first
 
-    offsite_link_for_standard_edition = create(:offsite_link, :for_standard_edition)
+    offsite_link_for_standard_edition = build(:offsite_link, :for_standard_edition)
     standard_edition = offsite_link_for_standard_edition.editions.first
 
     assert_equal organisation, offsite_link_for_organisation.parent
@@ -161,8 +161,8 @@ class OffsiteLinkTest < ActiveSupport::TestCase
   end
 
   test "creating an existing offsite link republishes the parent" do
-    offsite_link_1 = create(:offsite_link, world_location_news: [@world_location_news])
-    offsite_link_2 = create(:offsite_link, editions: [@standard_edition])
+    offsite_link_1 = build(:offsite_link, world_location_news: [@world_location_news])
+    offsite_link_2 = build(:offsite_link, editions: [@standard_edition])
 
     offsite_link_1.title = "Updated title"
 

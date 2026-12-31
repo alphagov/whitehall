@@ -455,7 +455,7 @@ class StandardEditionTest < ActiveSupport::TestCase
       )
     end
 
-    new_draft = english_edition.create_draft(create(:writer))
+    new_draft = english_edition.create_draft(build_stubbed(:writer))
 
     welsh_translation = new_draft.translation_for(:cy)
     assert_equal "Welsh title", welsh_translation.title
@@ -469,9 +469,9 @@ class StandardEditionTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    welsh_edition = create(:standard_edition,
-                           configurable_document_type: "test_type",
-                           primary_locale: "cy")
+    welsh_edition = build_stubbed(:standard_edition,
+                                  configurable_document_type: "test_type",
+                                  primary_locale: "cy")
 
     missing_translations = welsh_edition.missing_translations
 
@@ -717,7 +717,7 @@ class StandardEditionTest < ActiveSupport::TestCase
     offsite_link_1 = build(:offsite_link, title: "Offsite link 1", url: "https://www.nhs.uk/")
     offsite_link_2 = build(:offsite_link, title: "Offsite link 2", url: "https://www.gov.uk/")
     edition = create(:published_standard_edition, configurable_document_type: "test_type", offsite_links: [offsite_link_1, offsite_link_2])
-    new_draft = edition.create_draft(create(:writer))
+    new_draft = edition.create_draft(build_stubbed(:writer))
     assert_equal 2, new_draft.offsite_links.size
     assert_not_equal offsite_link_1.id, new_draft.offsite_links.first.id
     assert_not_equal offsite_link_2.id, new_draft.offsite_links.second.id
@@ -730,7 +730,7 @@ class StandardEditionTest < ActiveSupport::TestCase
   test "editing an offsite link on a new edition does not alter the offsite links on the previous edition" do
     offsite_link = build(:offsite_link, title: "Offsite link", url: "https://www.nhs.uk/")
     edition = create(:published_standard_edition, configurable_document_type: "test_type", offsite_links: [offsite_link])
-    new_draft = edition.create_draft(create(:writer))
+    new_draft = edition.create_draft(build_stubbed(:writer))
     new_draft.offsite_links.first.update!(title: "Updated offsite link", url: "https://www.gov.uk/")
 
     assert_equal "Updated offsite link", new_draft.reload.offsite_links.first.title
@@ -852,7 +852,7 @@ class StandardEditionTest < ActiveSupport::TestCase
       initial_type = build_configurable_document_type("initial_type")
       new_type = build_configurable_document_type("new_type")
       ConfigurableDocumentType.setup_test_types(initial_type.merge(new_type))
-      page = create(:published_standard_edition, configurable_document_type: "initial_type")
+      page = build_stubbed(:published_standard_edition, configurable_document_type: "initial_type")
       result = page.update_configurable_document_type("new_type")
       assert_not result
       assert_equal "initial_type", page.configurable_document_type
@@ -861,7 +861,7 @@ class StandardEditionTest < ActiveSupport::TestCase
     test "avoids updating document type if document type is invalid" do
       test_type = build_configurable_document_type("foo")
       ConfigurableDocumentType.setup_test_types(test_type)
-      page = create(:draft_standard_edition, configurable_document_type: "foo")
+      page = build_stubbed(:draft_standard_edition, configurable_document_type: "foo")
       result = page.update_configurable_document_type("non_existent_type")
       assert_not result
       assert_equal "foo", page.configurable_document_type
@@ -883,7 +883,7 @@ class StandardEditionTest < ActiveSupport::TestCase
         }
       )
       ConfigurableDocumentType.setup_test_types(initial_type.merge(new_type))
-      page = create(:draft_standard_edition, configurable_document_type: "initial_type")
+      page = build_stubbed(:draft_standard_edition, configurable_document_type: "initial_type")
       result = page.update_configurable_document_type("new_type")
       assert_not result
       assert_equal "initial_type", page.configurable_document_type
@@ -1194,7 +1194,7 @@ class StandardEditionTest < ActiveSupport::TestCase
         ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
 
         ConfigurableDocumentType.stub(:convertible_from, nil) do
-          edition = create(:draft_standard_edition)
+          edition = build_stubbed(:draft_standard_edition)
           assert_not edition.can_be_converted_to_another_type?
         end
       end
@@ -1209,7 +1209,7 @@ class StandardEditionTest < ActiveSupport::TestCase
         ]
 
         ConfigurableDocumentType.stub(:convertible_from, other_doc_types) do
-          edition = create(:draft_standard_edition)
+          edition = build_stubbed(:draft_standard_edition)
           assert edition.can_be_converted_to_another_type?
         end
       end
@@ -1223,7 +1223,7 @@ class StandardEditionTest < ActiveSupport::TestCase
       ]
 
       ConfigurableDocumentType.stub(:convertible_from, other_doc_types) do
-        edition = create(:published_standard_edition)
+        edition = build_stubbed(:published_standard_edition)
         assert_not edition.can_be_converted_to_another_type?
       end
     end

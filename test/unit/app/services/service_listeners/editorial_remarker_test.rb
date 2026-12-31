@@ -14,7 +14,7 @@ class ServiceListeners::EditorialRemarkerTest < ActiveSupport::TestCase
   end
 
   test "#edition_published does not add a remark if a user or remark is not given" do
-    edition = create(:published_edition)
+    edition = build_stubbed(:published_edition)
 
     ServiceListeners::EditorialRemarker.new(edition, nil, nil).save_remark!
     assert edition.editorial_remarks.empty?

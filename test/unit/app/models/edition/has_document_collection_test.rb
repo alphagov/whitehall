@@ -33,7 +33,7 @@ class Edition::HasDocumentCollectionsTest < ActiveSupport::TestCase
   end
 
   test "raises an exception if attempt is made to set document collection on a new edition" do
-    collection = create(:document_collection, :with_group)
+    collection = build_stubbed(:document_collection, :with_group)
     assert_raise(StandardError) do
       Publication.new(document_collection_group_ids: [collection.groups.first.id])
     end

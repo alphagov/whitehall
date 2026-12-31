@@ -6,7 +6,7 @@ class PublishingApi::GovernmentPresenterTest < ActiveSupport::TestCase
   describe PublishingApi::GovernmentPresenter do
     context "given a government" do
       setup do
-        @government = create(:government)
+        @government = build_stubbed(:government)
         @presenter = PublishingApi::GovernmentPresenter.new(@government)
       end
 
@@ -29,7 +29,7 @@ class PublishingApi::GovernmentPresenterTest < ActiveSupport::TestCase
 
     context "given a previous government" do
       setup do
-        @government = create(:previous_government, slug: "foo")
+        @government = build_stubbed(:previous_government, slug: "foo")
         @presenter = PublishingApi::GovernmentPresenter.new(@government)
       end
 
@@ -52,7 +52,7 @@ class PublishingApi::GovernmentPresenterTest < ActiveSupport::TestCase
 
     context "given a current government" do
       setup do
-        @government = create(:current_government)
+        @government = build_stubbed(:current_government)
         @presenter = PublishingApi::GovernmentPresenter.new(@government)
       end
 

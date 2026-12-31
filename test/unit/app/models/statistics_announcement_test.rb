@@ -9,14 +9,14 @@ class StatisticsAnnouncementTest < ActiveSupport::TestCase
 
   test "publish_redirect_to_publication publishes a redirect to the publication URL (on touch) if the publication is published" do
     announcement = create(:statistics_announcement)
-    publication = create(:published_statistics, publication_type_id: PublicationType::OfficialStatistics.id, statistics_announcement: announcement)
+    publication = build(:published_statistics, publication_type_id: PublicationType::OfficialStatistics.id, statistics_announcement: announcement)
     Whitehall::PublishingApi.expects(:publish_redirect_async).with(announcement.content_id, publication.base_path)
     announcement.touch
   end
 
   test "publish_redirect_to_publication publishes a redirect to the publication URL (on touch) if the publication is superseded" do
     announcement = create(:statistics_announcement)
-    publication = create(:superseded_statistics, publication_type_id: PublicationType::OfficialStatistics.id, statistics_announcement: announcement)
+    publication = build(:superseded_statistics, publication_type_id: PublicationType::OfficialStatistics.id, statistics_announcement: announcement)
     Whitehall::PublishingApi.expects(:publish_redirect_async).with(announcement.content_id, publication.base_path)
     announcement.touch
   end
@@ -261,7 +261,7 @@ class StatisticsAnnouncementTest < ActiveSupport::TestCase
     }
     locales_and_expected_translations.each do |locale, expected_translation_path|
       with_locale(locale) do
-        speech = create(:statistics_announcement)
+        speech = build_stubbed(:statistics_announcement)
         assert_equal I18n.t(expected_translation_path), speech.display_type
       end
     end

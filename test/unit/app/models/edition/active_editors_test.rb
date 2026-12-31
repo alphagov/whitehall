@@ -2,8 +2,8 @@ require "test_helper"
 
 class Edition::ActiveEditorsTest < ActiveSupport::TestCase
   test "can record editing intent" do
-    user = create(:writer)
-    edition = create(:edition)
+    user = build_stubbed(:writer)
+    edition = build_stubbed(:edition)
     edition.open_for_editing_as(user)
     Timecop.travel(1.minute.from_now)
     assert_equal [user], edition.recent_edition_openings.map(&:editor)
@@ -42,7 +42,7 @@ class Edition::ActiveEditorsTest < ActiveSupport::TestCase
   end
 
   test "#save_as removes all RecentEditionOpenings for the specified editor" do
-    user = create(:writer)
+    user = build(:writer)
     edition = create(:edition)
     edition.open_for_editing_as(user)
     assert_difference "edition.recent_edition_openings.count", -1 do
@@ -51,7 +51,7 @@ class Edition::ActiveEditorsTest < ActiveSupport::TestCase
   end
 
   test "RecentEditionOpening#expunge! deletes entries more than 2 hours old" do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
     create(:recent_edition_opening, editor: create(:author), edition:, created_at: 2.hours.ago + 1.second)
     create(:recent_edition_opening, editor: create(:author), edition:, created_at: 2.hours.ago)
     create(:recent_edition_opening, editor: create(:author), edition:, created_at: 2.hours.ago - 1.second)

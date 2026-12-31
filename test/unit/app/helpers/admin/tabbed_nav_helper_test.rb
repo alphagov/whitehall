@@ -9,7 +9,7 @@ class Admin::TabbedNavHelperTest < ActionView::TestCase
   end
 
   setup do
-    @user = create(:user)
+    @user = build_stubbed(:user)
   end
 
   test "#secondary_navigation_tabs_items for persisted consultations with no attachments" do

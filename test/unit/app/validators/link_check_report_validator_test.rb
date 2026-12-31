@@ -25,12 +25,12 @@ class LinkCheckReportValidatorTest < ActiveSupport::TestCase
   end
 
   test "is valid when edition contains 'broken' links" do
-    edition = create(:draft_edition)
-    create(
+    edition = build(:draft_edition)
+    build(
       :link_checker_api_report_completed,
       edition: edition,
       links: [
-        create(:link_checker_api_report_link, :broken, uri: "http://www.example.com"),
+        build(:link_checker_api_report_link, :broken, uri: "http://www.example.com"),
       ],
     )
 
@@ -40,7 +40,7 @@ class LinkCheckReportValidatorTest < ActiveSupport::TestCase
   end
 
   test "is valid when edition contains no link check report" do
-    edition = create(:draft_edition)
+    edition = build_stubbed(:draft_edition)
 
     @validator.validate(edition)
 

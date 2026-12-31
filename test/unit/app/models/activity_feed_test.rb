@@ -63,8 +63,8 @@ class ActivityFeedTest < ActiveSupport::TestCase
       @edition.versions.create!(event: "update", user: @user, state:)
     end
     @edition.versions.create!(event: "update", user: @user, state: "draft")
-    create(:editorial_remark, edition: @edition, author: @user)
-    create(:republishing_event, user: @user)
+    build_stubbed(:editorial_remark, edition: @edition, author: @user)
+    build_stubbed(:republishing_event, user: @user)
 
     versions.each do |type, version|
       entries = ActivityFeed.new(user: @user, type:, per_page: 20).page.entries
@@ -74,7 +74,7 @@ class ActivityFeedTest < ActiveSupport::TestCase
   end
 
   test "only reads versions for publishing activity" do
-    create(:editorial_remark, edition: @edition, author: @user)
+    build_stubbed(:editorial_remark, edition: @edition, author: @user)
 
     tables = []
     callback = ->(*, payload) { tables.concat(payload[:sql].scan(/FROM `(\w+)`/).flatten) if payload[:sql].start_with?("SELECT") }

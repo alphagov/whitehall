@@ -512,7 +512,7 @@ module PublishingApi::CallForEvidencePresenterTest
 
   class CallForEvidenceWithMajorChange < TestCase
     setup do
-      self.call_for_evidence = create(:call_for_evidence, minor_change: false)
+      self.call_for_evidence = build_stubbed(:call_for_evidence, minor_change: false)
       self.update_type = "major"
     end
 
@@ -523,7 +523,7 @@ module PublishingApi::CallForEvidencePresenterTest
 
   class CallForEvidenceWithMinorChange < TestCase
     setup do
-      self.call_for_evidence = create(:call_for_evidence, minor_change: true)
+      self.call_for_evidence = build_stubbed(:call_for_evidence, minor_change: true)
     end
 
     test "update type" do
@@ -533,7 +533,7 @@ module PublishingApi::CallForEvidencePresenterTest
 
   class CallForEvidenceWithoutMinorChange < TestCase
     setup do
-      self.call_for_evidence = create(:call_for_evidence, minor_change: false)
+      self.call_for_evidence = build_stubbed(:call_for_evidence, minor_change: false)
     end
 
     test "update type" do
@@ -543,7 +543,7 @@ module PublishingApi::CallForEvidencePresenterTest
 
   class CallForEvidenceWithMinisterialRoleAppointments < TestCase
     setup do
-      self.call_for_evidence = create(
+      self.call_for_evidence = build_stubbed(
         :call_for_evidence,
         role_appointments: create_list(:ministerial_role_appointment, 2),
       )

@@ -20,10 +20,10 @@ class HistoricalAccountTest < ActiveSupport::TestCase
   end
 
   test "is not valid unless its role supports historic accounts" do
-    historical_account = build(:historical_account, role: create(:historic_role))
+    historical_account = build(:historical_account, role: build_stubbed(:historic_role))
     assert historical_account.valid?
 
-    historical_account = build(:historical_account, role: create(:role))
+    historical_account = build(:historical_account, role: build_stubbed(:role))
     assert_not historical_account.valid?
     assert_equal ["The selected role does not support historical accounts"], historical_account.errors[:base]
   end
@@ -49,7 +49,7 @@ class HistoricalAccountTest < ActiveSupport::TestCase
   end
 
   test "fails validation on invalid (non-blank) political party" do
-    historical_account = build(:historical_account, role: create(:historic_role))
+    historical_account = build(:historical_account, role: build_stubbed(:historic_role))
 
     historical_account.political_party_ids = [PoliticalParty::Conservative.id]
     assert historical_account.valid?
@@ -119,7 +119,7 @@ class HistoricalAccountTest < ActiveSupport::TestCase
     end
 
     test "republishes the past prime ministers page on destroy" do
-      account = create(:historical_account, person:, role:)
+      account = build(:historical_account, person:, role:)
 
       PresentPageToPublishingApi.any_instance.expects(:publish).with(PublishingApi::HistoricalAccountsIndexPresenter)
 
@@ -132,8 +132,8 @@ class HistoricalAccountTest < ActiveSupport::TestCase
   context "for a historical account for a non-prime ministerial role" do
     let(:historical_account) do
       build(:historical_account,
-            role: create(:non_ministerial_role_without_organisations),
-            person: create(:person))
+            role: build_stubbed(:non_ministerial_role_without_organisations),
+            person: build_stubbed(:person))
     end
 
     test "public_path returns `nil``" do

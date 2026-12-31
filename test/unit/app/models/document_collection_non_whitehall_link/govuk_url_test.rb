@@ -173,7 +173,7 @@ class DocumentCollectionNonWhitehallLink::GovukUrlTest < ActiveSupport::TestCase
   end
 
   test "#save should create a document collection group membership" do
-    group = create(:document_collection_group)
+    group = build_stubbed(:document_collection_group)
     url = DocumentCollectionNonWhitehallLink::GovukUrl.new(
       url: "https://www.gov.uk/test",
       document_collection_group: group,

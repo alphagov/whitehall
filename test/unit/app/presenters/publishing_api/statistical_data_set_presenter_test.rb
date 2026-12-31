@@ -71,7 +71,7 @@ class PublishingApi::StatisticalDataSetPresenterTest < ActiveSupport::TestCase
   end
 
   test "it includes headers when headers are present in body" do
-    statistical_data_set = create(
+    statistical_data_set = build(
       :statistical_data_set,
       title: "Some data set",
       body: "##Some header\n\nSome content",
@@ -91,7 +91,7 @@ class PublishingApi::StatisticalDataSetPresenterTest < ActiveSupport::TestCase
   end
 
   test "it does not include headers when headers are not present in body" do
-    statistical_data_set = create(
+    statistical_data_set = build(
       :published_statistical_data_set,
       title: "Some data set",
       summary: "Some summary",
@@ -107,7 +107,7 @@ end
 class PublishingApi::StatisticalDataSetWithPublicTimestampTest < ActiveSupport::TestCase
   setup do
     @expected_time = Time.zone.parse("10/01/2016")
-    @statistical_data_set = create(
+    @statistical_data_set = build(
       :statistical_data_set,
     )
     @statistical_data_set.public_timestamp = @expected_time
@@ -122,7 +122,7 @@ end
 class PublishingApi::StatisticalDataSetBelongingToPublishedDocumentNoticePresenter < ActiveSupport::TestCase
   test "it presents the Statistical Data Set's first_published_at as first_public_at" do
     presented_notice = PublishingApi::StatisticalDataSetPresenter.new(
-      create(:published_statistical_data_set) do |statistical_data_set|
+      build(:published_statistical_data_set) do |statistical_data_set|
         statistical_data_set.stubs(:first_published_at).returns(Date.new(2015, 4, 10))
       end,
     )
@@ -173,7 +173,7 @@ end
 
 class PublishingApi::PublishedStatisticalDataSetPresenterLinksTest < ActiveSupport::TestCase
   setup do
-    @statistical_data_set = create(:statistical_data_set)
+    @statistical_data_set = build_stubbed(:statistical_data_set)
     presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(@statistical_data_set)
     @presented_links = presented_statistical_data_set.links
   end
@@ -189,7 +189,7 @@ end
 class PublishingApi::StatisticalDataSetPresenterUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
-      create(:statistical_data_set, minor_change: false),
+      build_stubbed(:statistical_data_set, minor_change: false),
     )
   end
 
@@ -201,7 +201,7 @@ end
 class PublishingApi::StatisticalDataSetPresenterMinorUpdateTypeTest < ActiveSupport::TestCase
   setup do
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
-      create(:statistical_data_set, minor_change: true),
+      build_stubbed(:statistical_data_set, minor_change: true),
     )
   end
 
@@ -231,7 +231,7 @@ end
 class PublishingApi::StatisticalDataSetPresenterUpdateTypeArgumentTest < ActiveSupport::TestCase
   setup do
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
-      create(:statistical_data_set, minor_change: true),
+      build_stubbed(:statistical_data_set, minor_change: true),
       update_type: "major",
     )
   end
@@ -251,7 +251,7 @@ class PublishingApi::StatisticalDataSetPresenterCurrentGovernmentTest < ActiveSu
       slug: "the-current-government",
     )
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
-      create(:statistical_data_set),
+      build_stubbed(:statistical_data_set),
     )
   end
 
@@ -274,7 +274,7 @@ class PublishingApi::StatisticalDataSetPresenterPreviousGovernmentTest < ActiveS
       slug: "a-previous-government",
     )
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
-      create(
+      build_stubbed(
         :statistical_data_set,
         first_published_at: @previous_government.start_date + 1.day,
       ),
@@ -291,7 +291,7 @@ end
 
 class PublishingApi::StatisticalDataSetPresenterPoliticalTest < ActiveSupport::TestCase
   setup do
-    statistical_data_set = create(:statistical_data_set)
+    statistical_data_set = build(:statistical_data_set)
     statistical_data_set.stubs(:political?).returns(true)
     @presented_statistical_data_set = PublishingApi::StatisticalDataSetPresenter.new(
       statistical_data_set,

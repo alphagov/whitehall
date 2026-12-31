@@ -174,13 +174,13 @@ class FeaturedImageDataTest < ActiveSupport::TestCase
   end
 
   test "#republish_on_assets_ready should republish feature via organisation if assets are ready" do
-    speech1 = create(:speech)
-    speech2 = create(:speech)
-    document = create(:document, editions: [speech1, speech2])
+    speech1 = build_stubbed(:speech)
+    speech2 = build_stubbed(:speech)
+    document = build_stubbed(:document, editions: [speech1, speech2])
 
-    organisation = create(:organisation)
-    feature_list = create(:feature_list, featurable: organisation, locale: :en)
-    feature = create(:feature, document:, feature_list:)
+    organisation = build_stubbed(:organisation)
+    feature_list = build_stubbed(:feature_list, featurable: organisation, locale: :en)
+    feature = build_stubbed(:feature, document:, feature_list:)
     featurable = feature.feature_list.featurable
 
     Whitehall::PublishingApi.expects(:republish_async).with(featurable).once
@@ -207,10 +207,10 @@ class FeaturedImageDataTest < ActiveSupport::TestCase
   end
 
   test "#republish_on_assets_ready should not run any republishing action if assets are not ready" do
-    person = create(:person, :with_image)
+    person = build_stubbed(:person, :with_image)
     person.image.assets.destroy_all
-    speech = create(:speech, role_appointment: create(:role_appointment, role: create(:ministerial_role), person:))
-    create(:historical_account, person:)
+    speech = build_stubbed(:speech, role_appointment: build_stubbed(:role_appointment, role: build_stubbed(:ministerial_role), person:))
+    build_stubbed(:historical_account, person:)
 
     Whitehall::PublishingApi.expects(:republish_async).with(person).never
     Whitehall::PublishingApi.expects(:republish_async).with(person.historical_account).never
@@ -220,7 +220,7 @@ class FeaturedImageDataTest < ActiveSupport::TestCase
   end
 
   test "#publishing_api_payload returns image sources and content type" do
-    featured_image_data = create(:featured_image_data)
+    featured_image_data = build_stubbed(:featured_image_data)
 
     expected_payload = {
       sources: {

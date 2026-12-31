@@ -20,8 +20,8 @@ module PublishingApi
       end
 
       test "returns single person when role_appointment is present but edition_role_appointments is not" do
-        person = create(:person)
-        role_appointment = create(:role_appointment, person:)
+        person = build_stubbed(:person)
+        role_appointment = build_stubbed(:role_appointment, person:)
 
         stubbed_edition = stub(role_appointment:)
         expected_hash = { people: [person.content_id] }
@@ -54,9 +54,9 @@ module PublishingApi
       end
 
       test "filters out duplicate people" do
-        person = create(:person)
+        person = build_stubbed(:person)
         role_appointments = 2.times.map do
-          create(:role_appointment, person:)
+          build_stubbed(:role_appointment, person:)
         end
 
         stubbed_edition = stub(role_appointments:)

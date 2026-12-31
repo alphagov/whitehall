@@ -23,7 +23,7 @@ class UploadTest < ActiveSupport::TestCase
   end
 
   test "builds Attachment instances for an array of files" do
-    edition = create(:detailed_guide)
+    edition = build_stubbed(:detailed_guide)
     files = %w[simple.pdf whitepaper.pdf].map { |f| upload_fixture(f) }
 
     upload = Upload.new(edition)
@@ -47,7 +47,7 @@ class UploadTest < ActiveSupport::TestCase
   end
 
   test "always builds new AttachmentData instances from array of files" do
-    edition = create(:detailed_guide, :with_file_attachment)
+    edition = build(:detailed_guide, :with_file_attachment)
     existing = edition.attachments.first
     files = ["whitepaper.pdf", existing.filename].map { |name| upload_fixture(name) }
     upload = Upload.new(edition)
@@ -149,7 +149,7 @@ class UploadTest < ActiveSupport::TestCase
   end
 
   test "#save_attachments does not save any attachments if one is invalid" do
-    edition = create(:detailed_guide)
+    edition = build_stubbed(:detailed_guide)
     upload = Upload.new(edition)
     upload.build_attachments_from_params(invalid_new_attachments_params)
     assert_no_difference("edition.attachments.count") do
@@ -158,7 +158,7 @@ class UploadTest < ActiveSupport::TestCase
   end
 
   test "#save_attachments adds errors when attachments are invalid" do
-    edition = create(:detailed_guide)
+    edition = build_stubbed(:detailed_guide)
     upload = Upload.new(edition)
     upload.build_attachments_from_params(invalid_new_attachments_params)
     assert_no_difference("edition.attachments.count") do

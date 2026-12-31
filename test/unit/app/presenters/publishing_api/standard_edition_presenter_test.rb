@@ -275,7 +275,7 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
       },
     }))
     page = create(:standard_edition)
-    attachment = create(:file_attachment)
+    attachment = build(:file_attachment)
     page.stubs(attachments_ready_for_publishing: [attachment])
     presenter = PublishingApi::StandardEditionPresenter.new(page)
     content = presenter.content
@@ -291,7 +291,7 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
       },
     }))
     page = create(:standard_edition)
-    attachment = create(:file_attachment)
+    attachment = build(:file_attachment)
     page.stubs(attachments_ready_for_publishing: [attachment])
     presenter = PublishingApi::StandardEditionPresenter.new(page)
     content = presenter.content
@@ -324,7 +324,7 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
 
   test "it does not include emphasised organisations in the details if the document type does not have organisations association" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
-    organisations = create_list(:organisation, 2)
+    organisations = build_stubbed_list(:organisation, 2)
     page = create(:standard_edition, lead_organisations: organisations)
     presenter = PublishingApi::StandardEditionPresenter.new(page)
     content = presenter.content
@@ -344,11 +344,11 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
         },
       }),
     )
-    world_locations = create_list(:world_location, 2, active: true)
+    world_locations = build_stubbed_list(:world_location, 2, active: true)
     government = create(:government)
-    edition = create(:standard_edition,
-                     world_locations:,
-                     government_id: government.id)
+    edition = build_stubbed(:standard_edition,
+                            world_locations:,
+                            government_id: government.id)
     presenter = PublishingApi::StandardEditionPresenter.new(edition)
     links = presenter.links
     expected_world_locations = world_locations.map(&:content_id)
@@ -534,7 +534,7 @@ class PublishingApi::StandardEditionPresenterTest < ActiveSupport::TestCase
     first_feature = create(:feature, document: edition_1.document, ordering: 1)
     second_feature = create(:feature, document: edition_2.document, ordering: 2)
 
-    create(:feature_list, featurable: featuring_edition, features: [first_feature, second_feature])
+    build(:feature_list, featurable: featuring_edition, features: [first_feature, second_feature])
     presenter = PublishingApi::StandardEditionPresenter.new(featuring_edition)
     content = presenter.content
 

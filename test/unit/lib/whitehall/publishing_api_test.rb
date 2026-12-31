@@ -107,7 +107,7 @@ class Whitehall::PublishingApiTest < ActiveSupport::TestCase
   end
 
   test ".republish_async raises an error when passed an Edition type" do
-    edition = create(:published_edition)
+    edition = build_stubbed(:published_edition)
     assert_raise(ArgumentError, "Use republish_document_async for republishing Editions") do
       Whitehall::PublishingApi.republish_async(edition)
     end
@@ -132,7 +132,7 @@ class Whitehall::PublishingApiTest < ActiveSupport::TestCase
   end
 
   test ".bulk_republish_async queues the job on the bulk_republishing queue" do
-    non_translatable_non_editionable_model = create(:policy_group)
+    non_translatable_non_editionable_model = build_stubbed(:policy_group)
     PublishingApiJob.expects(:perform_async_in_queue)
       .with(
         "bulk_republishing",
@@ -330,7 +330,7 @@ class Whitehall::PublishingApiTest < ActiveSupport::TestCase
   end
 
   test ".publish_redirect_async publishes a redirect to the Publishing API" do
-    document = create(:document)
+    document = build_stubbed(:document)
     destination = "/government/people/milli-vanilli"
     redirect_request = stub_publishing_api_unpublish(
       document.content_id,
@@ -350,7 +350,7 @@ class Whitehall::PublishingApiTest < ActiveSupport::TestCase
   end
 
   test ".publish_gone_async publishes a gone to the Publishing API" do
-    document = create(:document)
+    document = build_stubbed(:document)
 
     gone_request = stub_publishing_api_unpublish(
       document.content_id,

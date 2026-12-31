@@ -159,7 +159,7 @@ class StandardEdition::ParentDocumentTest < ActiveSupport::TestCase
 
     parent_edition = create(:standard_edition, configurable_document_type: "test_type")
     child_edition = create(:standard_edition, configurable_document_type: "test_type")
-    create(
+    build(
       :parent_child_relationship,
       parent_edition: parent_edition,
       child_document: child_edition.document,

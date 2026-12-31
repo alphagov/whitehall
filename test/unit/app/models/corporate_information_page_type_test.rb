@@ -2,7 +2,7 @@ require "test_helper"
 
 class CorporateInformationPageTypeTest < ActiveSupport::TestCase
   setup do
-    @organisation = create(:organisation, name: "Department of Alphabet")
+    @organisation = build_stubbed(:organisation, name: "Department of Alphabet")
     @corporate_information_page_type = CorporateInformationPageType.new(
       id: 7, slug: "procurement", menu_heading: :jobs_and_contracts,
     )
@@ -10,7 +10,7 @@ class CorporateInformationPageTypeTest < ActiveSupport::TestCase
 
   test ".title uses the organisation's acronym when it exists" do
     @organisation.acronym = "ABC"
-    corporate_information_page = create(
+    corporate_information_page = build_stubbed(
       :corporate_information_page,
       corporate_information_page_type: @corporate_information_page_type,
       organisation: @organisation,
@@ -21,7 +21,7 @@ class CorporateInformationPageTypeTest < ActiveSupport::TestCase
 
   test ".title uses the organisation's name when the acronym is nil" do
     @organisation.acronym = nil
-    corporate_information_page = create(
+    corporate_information_page = build_stubbed(
       :corporate_information_page,
       corporate_information_page_type: @corporate_information_page_type,
       organisation: @organisation,
@@ -32,7 +32,7 @@ class CorporateInformationPageTypeTest < ActiveSupport::TestCase
 
   test ".title_lang returns lang=en if the title translation does not exist" do
     @organisation.acronym = ""
-    corporate_information_page = create(
+    corporate_information_page = build_stubbed(
       :corporate_information_page,
       corporate_information_page_type: @corporate_information_page_type,
       organisation: @organisation,
@@ -49,7 +49,7 @@ class CorporateInformationPageTypeTest < ActiveSupport::TestCase
 
   test ".title uses the organisation's name when the acronym is empty" do
     @organisation.acronym = ""
-    corporate_information_page = create(
+    corporate_information_page = build_stubbed(
       :corporate_information_page,
       corporate_information_page_type: @corporate_information_page_type,
       organisation: @organisation,

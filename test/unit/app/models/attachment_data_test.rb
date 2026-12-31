@@ -214,8 +214,8 @@ class AttachmentDataTest < ActiveSupport::TestCase
 
   test "order attachments by attachable ID" do
     attachment_data = build(:attachment_data)
-    edition1 = create(:edition)
-    edition2 = create(:edition)
+    edition1 = build_stubbed(:edition)
+    edition2 = build_stubbed(:edition)
     attachment1 = build(:file_attachment, attachable: edition2)
     attachment2 = build(:file_attachment, attachable: edition1)
     attachment_data.attachments << attachment1

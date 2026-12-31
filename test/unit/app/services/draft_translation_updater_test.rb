@@ -21,7 +21,7 @@ class DraftTranslationUpdaterTest < ActiveSupport::TestCase
   end
 
   test "cannot perform if edition is not draft" do
-    edition = create(:published_edition)
+    edition = build_stubbed(:published_edition)
     updater = DraftTranslationUpdater.new(edition)
     updater.expects(:update_publishing_api!).never
     updater.expects(:notify!).never

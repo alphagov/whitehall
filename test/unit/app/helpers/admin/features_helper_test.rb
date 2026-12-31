@@ -79,7 +79,7 @@ class Admin::FeaturesHelperTest < ActionView::TestCase
       feature_list = organisation.feature_lists.create!(locale: :en)
       featured_edition = create(:published_standard_edition, :with_organisations)
       create(:feature, feature_list:, document: featured_edition.document)
-      editions = [featured_edition] + create_list(:published_standard_edition, 5, :with_organisations)
+      editions = [featured_edition] + build_stubbed_list(:published_standard_edition, 5, :with_organisations)
 
       queries = count_queries { featurable_editions_for_feature_list(editions, feature_list) }
 

@@ -25,7 +25,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url returns absolute path to the draft stack when previewing" do
-    edition = create(:draft_publication, :with_html_attachment)
+    edition = build_stubbed(:draft_publication, :with_html_attachment)
     attachment = edition.attachments.first
 
     expected = "https://draft-origin.test.gov.uk/government/publications/"
@@ -36,7 +36,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url returns absolute path to the draft stack when previewing with a cachebust" do
-    edition = create(:draft_publication, :with_html_attachment)
+    edition = build_stubbed(:draft_publication, :with_html_attachment)
     attachment = edition.attachments.first
 
     expected = "https://draft-origin.test.gov.uk/government/publications/"
@@ -47,7 +47,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url returns absolute path to the live site when not previewing" do
-    edition = create(:published_publication, :with_html_attachment)
+    edition = build_stubbed(:published_publication, :with_html_attachment)
     attachment = edition.attachments.first
 
     expected = "https://www.test.gov.uk/government/publications/"
@@ -58,7 +58,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url returns relative path by default" do
-    edition = create(:published_publication, :with_html_attachment)
+    edition = build_stubbed(:published_publication, :with_html_attachment)
     attachment = edition.attachments.first
     assert_equal "/government/publications/#{edition.slug}/#{attachment.slug}", attachment.url
   end
@@ -71,7 +71,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url works with statistics" do
-    statistics = create(:published_national_statistics)
+    statistics = build_stubbed(:published_national_statistics)
     attachment = statistics.attachments.last
     assert_equal "/government/statistics/#{statistics.slug}/#{attachment.slug}", attachment.url
   end
@@ -116,7 +116,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#url works when call for evidence has html attachment" do
-    call_for_evidence = create(:call_for_evidence_with_html_attachment)
+    call_for_evidence = build_stubbed(:call_for_evidence_with_html_attachment)
     attachment = call_for_evidence.attachments.first
     assert_equal "/government/calls-for-evidence/#{call_for_evidence.slug}/#{attachment.slug}", attachment.url
   end
@@ -128,7 +128,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
         build(:html_attachment, title: "an-html-attachment"),
       ],
     )
-    draft = edition.create_draft(create(:writer))
+    draft = edition.create_draft(build_stubbed(:writer))
 
     assert_equal "an-html-attachment", draft.attachments.first.slug
   end
@@ -136,7 +136,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   test "slug is updated when the title is changed if document has never been published" do
     attachment = build(:html_attachment, title: "an-html-attachment")
 
-    create(:draft_publication, attachments: [attachment])
+    build_stubbed(:draft_publication, attachments: [attachment])
 
     attachment.title = "a-new-title"
     attachment.save!
@@ -152,7 +152,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
         build(:html_attachment, title: "an-html-attachment"),
       ],
     )
-    draft = edition.create_draft(create(:writer))
+    draft = edition.create_draft(build_stubbed(:writer))
     attachment = draft.attachments.first
 
     attachment.title = "a-new-title"
@@ -166,7 +166,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
     edition = create(
       :published_publication,
     )
-    draft = edition.create_draft(create(:writer))
+    draft = edition.create_draft(build_stubbed(:writer))
     attachment = build(:html_attachment, title: "an-html-attachment")
     draft.attachments = [attachment]
 
@@ -194,7 +194,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
     draft.change_note = "Edited HTML attachment title"
     force_publish(draft)
 
-    second_draft = draft.create_draft(create(:writer))
+    second_draft = draft.create_draft(build_stubbed(:writer))
     second_draft_attachment = second_draft.attachments.first
 
     assert_equal "an-html-attachment", attachment.slug
@@ -203,8 +203,8 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
 
   test "slug is not created for non-english attachments if conversion to non-ASCII isn't possible" do
     # Additional attachment to ensure the duplicate detection behaviour isn't triggered
-    create(:html_attachment, locale: "fr")
-    attachment = create(:html_attachment, locale: "ar", title: "المملكة المتحدة والمملكة العربية السعودية")
+    build_stubbed(:html_attachment, locale: "fr")
+    attachment = build_stubbed(:html_attachment, locale: "ar", title: "المملكة المتحدة والمملكة العربية السعودية")
 
     assert attachment.slug.blank?
     assert_equal attachment.id.to_s, attachment.to_param
@@ -235,14 +235,14 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "slug requires minimum 3 azAZ characters" do
-    attachment = create(:html_attachment, locale: "cs", title: "tot")
+    attachment = build_stubbed(:html_attachment, locale: "cs", title: "tot")
     assert_nil attachment.slug
   end
 
   test "slug reverts to nil, if document has never been published, if title is changed such that minimum 3 azAZ characters is not reached" do
     attachment = build(:html_attachment, title: "an-html-attachment")
 
-    create(:draft_publication, attachments: [attachment])
+    build_stubbed(:draft_publication, attachments: [attachment])
 
     attachment.title = "foo"
     attachment.save!
@@ -264,7 +264,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
     assert_equal "foo", attachment.slug
 
     #  now check slug not overridden
-    draft = edition.create_draft(create(:writer))
+    draft = edition.create_draft(build_stubbed(:writer))
     attachment = draft.attachments.first
     attachment.title = "a-new-title"
     attachment.save!
@@ -295,7 +295,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#identifier uses the slug if it's been set, irrespective of locale" do
-    attachment = create(:html_attachment, locale: "cy")
+    attachment = build_stubbed(:html_attachment, locale: "cy")
     attachment.slug = "foo"
     assert_equal "foo", attachment.identifier
   end
@@ -310,7 +310,7 @@ class HtmlAttachmentTest < ActiveSupport::TestCase
   end
 
   test "component params for HTML attachment" do
-    attachment = create(:html_attachment)
+    attachment = build_stubbed(:html_attachment)
     expect_params = {
       type: "html",
       title: attachment.title,

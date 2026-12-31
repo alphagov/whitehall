@@ -25,7 +25,7 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "when created, updates document edition references" do
-    document = create(:document)
+    document = build(:document)
     document.expects(:update_edition_references).once
     create(:draft_edition, document:)
   end
@@ -49,17 +49,17 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "refuses to generate an auth bypass token without an auth bypass id" do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
 
     error = assert_raises(RuntimeError) { edition.auth_bypass_token }
     assert_match(/no auth_bypass_id/, error.message)
   end
 
   test "edition has shareable preview enabled if it is in the pre-publication state and the type is not excluded" do
-    draft_edition = create(:draft_fatality_notice)
-    submitted_edition = create(:submitted_fatality_notice)
-    rejected_edition = create(:rejected_fatality_notice)
-    scheduled_edition = create(:scheduled_fatality_notice)
+    draft_edition = build_stubbed(:draft_fatality_notice)
+    submitted_edition = build_stubbed(:submitted_fatality_notice)
+    rejected_edition = build_stubbed(:rejected_fatality_notice)
+    scheduled_edition = build_stubbed(:scheduled_fatality_notice)
 
     assert_equal draft_edition.has_enabled_shareable_preview?, true
     assert_equal submitted_edition.has_enabled_shareable_preview?, true
@@ -68,12 +68,12 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "edition has shareable preview disabled if it is in the published state" do
-    edition = create(:published_fatality_notice)
+    edition = build_stubbed(:published_fatality_notice)
     assert_equal edition.has_enabled_shareable_preview?, false
   end
 
   test "edition has shareable preview enabled if it has document collection type" do
-    edition = create(:draft_document_collection)
+    edition = build_stubbed(:draft_document_collection)
     assert_equal edition.has_enabled_shareable_preview?, true
   end
 
@@ -90,7 +90,7 @@ class EditionTest < ActiveSupport::TestCase
 
   test ".latest_edition includes only latest edition of a document" do
     original_edition = create(:published_edition)
-    new_draft = original_edition.create_draft(create(:writer))
+    new_draft = original_edition.create_draft(build_stubbed(:writer))
     assert_not Edition.latest_edition.include?(original_edition)
     assert Edition.latest_edition.include?(new_draft)
   end
@@ -99,7 +99,7 @@ class EditionTest < ActiveSupport::TestCase
     published_edition = create(:published_edition, :with_auth_bypass_id)
     assert_not_nil published_edition.auth_bypass_id
 
-    new_draft = published_edition.create_draft(create(:writer))
+    new_draft = published_edition.create_draft(build_stubbed(:writer))
 
     assert_nil new_draft.auth_bypass_id
   end
@@ -108,7 +108,7 @@ class EditionTest < ActiveSupport::TestCase
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("topical_event"))
     topical_event = create(:standard_edition, configurable_document_type: "topical_event")
     published_edition = create(:published_speech, topical_event_documents: [topical_event.document])
-    writer = create(:writer)
+    writer = build_stubbed(:writer)
     EditionLink.any_instance.stubs(:valid?).returns(false)
 
     assert_raises(ActiveRecord::RecordInvalid) { published_edition.create_draft(writer) }
@@ -125,10 +125,10 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test ".live_edition includes only currently live edition of a document" do
-    document = create(:document)
-    create(:superseded_edition, document:)
-    published = create(:published_edition, document:)
-    create(:draft_edition, document:)
+    document = build_stubbed(:document)
+    build_stubbed(:superseded_edition, document:)
+    published = build_stubbed(:published_edition, document:)
+    build_stubbed(:draft_edition, document:)
 
     assert [published], Edition.live_edition
   end
@@ -173,8 +173,8 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "should return a list of editions in an organisation" do
-    organisation1 = create(:organisation)
-    organisation2 = create(:organisation)
+    organisation1 = build_stubbed(:organisation)
+    organisation2 = build_stubbed(:organisation)
     draft_edition = create(:draft_publication, organisations: [organisation1])
     published_edition = create(:published_publication, organisations: [organisation1])
     published_in_second_organisation = create(:published_publication, organisations: [organisation2])
@@ -205,15 +205,15 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "#creator= builds an edition_author with the given creator for new records" do
-    creator = create(:user)
+    creator = build_stubbed(:user)
     edition = build(:edition, creator:)
     assert_equal creator, edition.edition_authors.first.user
   end
 
   test "#creator= raises an exception if called for a persisted record" do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
     assert_raise RuntimeError do
-      edition.creator = create(:user)
+      edition.creator = build_stubbed(:user)
     end
   end
 
@@ -239,14 +239,14 @@ class EditionTest < ActiveSupport::TestCase
 
   test ".authored_by includes editions edited by given user" do
     publication = create(:publication)
-    writer = create(:writer)
+    writer = build_stubbed(:writer)
     publication.save_as(writer)
     assert Edition.authored_by(writer).include?(publication)
   end
 
   test ".authored_by includes editions only once no matter how many edits a user has made" do
     publication = create(:publication)
-    writer = create(:writer)
+    writer = build_stubbed(:writer)
     publication.save_as(writer)
     publication.save_as(writer)
     publication.save_as(writer)
@@ -254,8 +254,8 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test ".authored_by excludes editions creatored by another user" do
-    publication = create(:publication)
-    assert_not Edition.authored_by(create(:writer)).include?(publication)
+    publication = build(:publication)
+    assert_not Edition.authored_by(build_stubbed(:writer)).include?(publication)
   end
 
   test ".authored_by respects chained scopes" do
@@ -280,8 +280,8 @@ class EditionTest < ActiveSupport::TestCase
 
   test "#rejected_by should not be confused by editorial remarks" do
     publication = create(:submitted_publication)
-    user = create(:writer)
-    AuditTrail.acting_as(user) { create(:editorial_remark, edition: publication) }
+    user = build_stubbed(:writer)
+    AuditTrail.acting_as(user) { build_stubbed(:editorial_remark, edition: publication) }
     assert_nil publication.reload.rejected_by
   end
 
@@ -356,7 +356,7 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "should not return published editions in submitted" do
-    edition = create(:published_edition)
+    edition = build(:published_edition)
     assert_not Edition.submitted.include?(edition)
   end
 
@@ -370,12 +370,12 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "generate title for a draft edition" do
-    draft_edition = create(:draft_edition, title: "Holding back")
+    draft_edition = build_stubbed(:draft_edition, title: "Holding back")
     assert_equal "Holding back (draft)", draft_edition.title_with_state
   end
 
   test "generate title for a submitted edition" do
-    submitted_edition = create(:submitted_edition, title: "Dog Eyes")
+    submitted_edition = build_stubbed(:submitted_edition, title: "Dog Eyes")
     assert_equal "Dog Eyes (submitted)", submitted_edition.title_with_state
   end
 
@@ -385,7 +385,7 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "#destroy should also remove the relationship to any authors" do
-    edition = create(:draft_edition, creator: create(:writer))
+    edition = build(:draft_edition, creator: build(:writer))
     relation = edition.edition_authors.first
     edition.destroy!
     assert_not EditionAuthor.find_by(id: relation.id)
@@ -515,7 +515,7 @@ class EditionTest < ActiveSupport::TestCase
 
   test "does not allow first_published_at to be an hour in the future" do
     time = 1.hour.from_now
-    edition = create(:edition, first_published_at: nil)
+    edition = build(:edition, first_published_at: nil)
 
     edition.first_published_at = time
     assert_not edition.save
@@ -709,7 +709,7 @@ class EditionTest < ActiveSupport::TestCase
   should_not_accept_footnotes_in :body
 
   test "previously_published returns true for edition with first_published_at timestamp" do
-    edition = create(:edition)
+    edition = build_stubbed(:edition)
     assert_not edition.previously_published
 
     edition.first_published_at = Time.zone.now
@@ -735,7 +735,7 @@ class EditionTest < ActiveSupport::TestCase
   test "#government returns the associated government when the edition has a specific government_id" do
     create(:current_government)
     previous_government = create(:previous_government)
-    edition = create(:edition, first_published_at: Time.zone.now, government_id: previous_government.id)
+    edition = build_stubbed(:edition, first_published_at: Time.zone.now, government_id: previous_government.id)
     assert_equal previous_government, edition.government
   end
 
@@ -753,19 +753,19 @@ class EditionTest < ActiveSupport::TestCase
 
   test "#government returns the current government for a newly published edition" do
     government = create(:current_government)
-    edition = create(:edition, first_published_at: Time.zone.now)
+    edition = build_stubbed(:edition, first_published_at: Time.zone.now)
     assert_equal government, edition.government
   end
 
   test "#government returns the historic government for a previously published edition" do
     previous_government = create(:previous_government)
     create(:current_government)
-    edition = create(:edition, first_published_at: 4.years.ago)
+    edition = build_stubbed(:edition, first_published_at: 4.years.ago)
     assert_equal previous_government, edition.government
   end
 
   test "#government returns nil for an edition without a first_published_at" do
-    edition = create(:edition, first_published_at: nil)
+    edition = build_stubbed(:edition, first_published_at: nil)
     assert_nil edition.government
   end
 
@@ -773,7 +773,7 @@ class EditionTest < ActiveSupport::TestCase
     create(:current_government)
     previous_government = create(:previous_government)
 
-    edition = create(:edition, political: true, first_published_at: previous_government.start_date)
+    edition = build_stubbed(:edition, political: true, first_published_at: previous_government.start_date)
     assert edition.historic?
   end
 
@@ -782,21 +782,21 @@ class EditionTest < ActiveSupport::TestCase
 
     previous_government = create(:previous_government)
 
-    edition = create(:edition, political: false, first_published_at: previous_government.start_date)
+    edition = build_stubbed(:edition, political: false, first_published_at: previous_government.start_date)
     assert_not edition.historic?
 
-    edition = create(:edition, political: false, first_published_at: current_government.start_date)
+    edition = build_stubbed(:edition, political: false, first_published_at: current_government.start_date)
     assert_not edition.historic?
 
-    edition = create(:edition, political: true, first_published_at: current_government.start_date)
+    edition = build_stubbed(:edition, political: true, first_published_at: current_government.start_date)
     assert_not edition.historic?
   end
 
   test "#historic? is false when the document has no government" do
-    edition = create(:edition, political: true, first_published_at: nil)
+    edition = build_stubbed(:edition, political: true, first_published_at: nil)
     assert_not edition.historic?
 
-    edition = create(:edition, political: false, first_published_at: nil)
+    edition = build_stubbed(:edition, political: false, first_published_at: nil)
     assert_not edition.historic?
   end
 
@@ -960,18 +960,18 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "should pass validation on saving of edition with HTML attachment with deleted contact" do
-    contact = create(:contact)
-    attachment = create(:html_attachment, body: "[Contact:#{contact.id}]")
-    edition = create(:submitted_call_for_evidence, html_attachments: [attachment])
+    contact = build(:contact)
+    attachment = build(:html_attachment, body: "[Contact:#{contact.id}]")
+    edition = build(:submitted_call_for_evidence, html_attachments: [attachment])
     contact.destroy!
 
     assert edition.valid?
   end
 
   test "should fail validation on publish of edition with HTML attachment with deleted contact" do
-    contact = create(:contact)
-    attachment = create(:html_attachment, body: "[Contact:#{contact.id}]")
-    edition = create(:submitted_call_for_evidence, html_attachments: [attachment])
+    contact = build(:contact)
+    attachment = build(:html_attachment, body: "[Contact:#{contact.id}]")
+    edition = build(:submitted_call_for_evidence, html_attachments: [attachment])
     contact.destroy!
 
     assert_not edition.valid?(:publish)
@@ -1037,12 +1037,12 @@ class EditionTest < ActiveSupport::TestCase
   end
 
   test "#invalid_tab_reasons returns an empty array" do
-    publication = create(:publication)
+    publication = build_stubbed(:publication)
     assert_equal [], publication.invalid_tab_messages
   end
 
   test "non-standard editions cannot be converted into another document type" do
-    publication = create(:publication)
+    publication = build_stubbed(:publication)
     assert_not publication.can_be_converted_to_another_type?
   end
 

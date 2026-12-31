@@ -8,7 +8,7 @@ class Edition::RoleAppointmentsTest < ActiveSupport::TestCase
     ]
     published = create(:published_publication, role_appointments: appointments)
 
-    assert_equal appointments, published.create_draft(create(:user)).role_appointments
+    assert_equal appointments, published.create_draft(build_stubbed(:user)).role_appointments
   end
 
   test "re-drafting a standard edition with role appointments copies the appointments" do
@@ -19,6 +19,6 @@ class Edition::RoleAppointmentsTest < ActiveSupport::TestCase
     ]
     published = create(:published_standard_edition, role_appointments: appointments)
 
-    assert_equal appointments, published.create_draft(create(:user)).role_appointments
+    assert_equal appointments, published.create_draft(build_stubbed(:user)).role_appointments
   end
 end

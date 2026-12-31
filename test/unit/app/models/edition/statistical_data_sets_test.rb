@@ -12,7 +12,7 @@ class Edition::StatisticalDataSetsTest < ActiveSupport::TestCase
       title: "edition-title",
       body: "edition-body",
       summary: "edition-summary",
-      creator: create(:user),
+      creator: build_stubbed(:user),
       previously_published: false,
     }
   end
@@ -38,7 +38,7 @@ class Edition::StatisticalDataSetsTest < ActiveSupport::TestCase
 
   test "copies the data sets over to a create draft" do
     published = create(:published_publication, statistical_data_sets:)
-    assert_equal statistical_data_sets, published.create_draft(create(:user)).statistical_data_sets
+    assert_equal statistical_data_sets, published.create_draft(build_stubbed(:user)).statistical_data_sets
   end
 
   test "returns published data sets" do

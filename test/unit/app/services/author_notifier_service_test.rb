@@ -46,7 +46,7 @@ class AuthorNotifierServiceTest < ActiveSupport::TestCase
 
     MailNotifications.stub(:edition_published, raises_exception) do
       ActionMailer::Base.deliveries.clear
-      edition = create(:edition)
+      edition = build(:edition)
       assert_nothing_raised do
         AuthorNotifierService.new(edition).notify!
       end

@@ -72,7 +72,7 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
 
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    child_edition = create(:standard_edition, configurable_document_type: "test_type")
+    child_edition = build(:standard_edition, configurable_document_type: "test_type")
     child_edition.build_parent_relationship(child_document: child_edition.document)
 
     assert_not child_edition.valid?
@@ -82,7 +82,7 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
   test "has no unmet publishing prerequisites when it has no parent" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
 
-    edition = create(:draft_standard_edition, configurable_document_type: "test_type")
+    edition = build(:draft_standard_edition, configurable_document_type: "test_type")
 
     assert edition.parent_publication_requirement_met?
     assert_empty edition.unmet_publishing_prerequisites
@@ -309,7 +309,7 @@ class StandardEdition::ChildDocumentTest < ActiveSupport::TestCase
     child_edition.major_change_published_at = Time.zone.now
     child_edition.force_publish!
 
-    draft = child_edition.create_draft(create(:writer))
+    draft = child_edition.create_draft(build_stubbed(:writer))
 
     assert draft.persisted?
     assert_equal parent_edition.document, draft.parent_edition.document

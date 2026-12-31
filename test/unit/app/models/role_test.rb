@@ -20,30 +20,30 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "should return the role and organisation name" do
-    role = create(
+    role = build_stubbed(
       :role,
       name: "Treasury secretary",
       people: [],
-      organisations: [create(:organisation, name: "Department of Health")],
+      organisations: [build_stubbed(:organisation, name: "Department of Health")],
     )
     assert_equal "Treasury secretary, Department of Health", role.to_s
   end
 
   test "should return the role and all organisation names" do
-    role = create(
+    role = build_stubbed(
       :role,
       name: "Treasury secretary",
       people: [],
       organisations: [
-        create(:organisation, name: "Department of Health"),
-        create(:organisation, name: "Department for Education"),
+        build_stubbed(:organisation, name: "Department of Health"),
+        build_stubbed(:organisation, name: "Department for Education"),
       ],
     )
     assert_equal "Treasury secretary, Department of Health and Department for Education", role.to_s
   end
 
   test "should return the role name when organisations are missing" do
-    role = create(:role_without_organisations, name: "Treasury secretary", people: [], organisations: [])
+    role = build_stubbed(:role_without_organisations, name: "Treasury secretary", people: [], organisations: [])
     assert_equal "Treasury secretary", role.to_s
   end
 
@@ -91,7 +91,7 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "should indicate that the role is vacant" do
-    role = create(:board_member_role, people: [])
+    role = build_stubbed(:board_member_role, people: [])
     assert_equal "No one is assigned to this role", role.current_person_name
   end
 
@@ -128,25 +128,25 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "should not be destroyable when it has appointments" do
-    role = create(:role, :occupied)
+    role = build(:role, :occupied)
     assert_not role.destroyable?
     assert_equal false, role.destroy
   end
 
   test "should not be destroyable when it has organisations" do
-    role = create(:role, organisations: [create(:organisation)])
+    role = build(:role, organisations: [build(:organisation)])
     assert_not role.destroyable?
     assert_equal false, role.destroy
   end
 
   test "should not be destroyable when it has worldwide organisations" do
-    role = create(:role_without_organisations, worldwide_organisations: [create(:worldwide_organisation)])
+    role = build(:role_without_organisations, worldwide_organisations: [build(:worldwide_organisation)])
     assert_not role.destroyable?
     assert_equal false, role.destroy
   end
 
   test "should be destroyable when it has no appointments, organisations or woridwide organisations" do
-    role = create(:role_without_organisations, role_appointments: [], organisations: [], worldwide_organisations: [])
+    role = build(:role_without_organisations, role_appointments: [], organisations: [], worldwide_organisations: [])
     assert role.destroyable?
     assert role.destroy
   end
@@ -157,23 +157,23 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "should have a payment type" do
-    role = create(:role, role_payment_type_id: 1)
+    role = build_stubbed(:role, role_payment_type_id: 1)
     assert_equal RolePaymentType.find_by_id(1), role.role_payment_type
   end
 
   test "should have a attendance type" do
-    role = create(:role, attends_cabinet_type_id: 1)
+    role = build_stubbed(:role, attends_cabinet_type_id: 1)
     assert_equal RoleAttendsCabinetType.find_by_id(1), role.attends_cabinet_type
   end
 
   test "footnotes should display only payment when option not set" do
-    role = create(:role, attends_cabinet_type_id: 2, role_payment_type_id: 1)
+    role = build_stubbed(:role, attends_cabinet_type_id: 2, role_payment_type_id: 1)
     footnote = role.role_payment_type.name
     assert_equal footnote, role.footnotes
   end
 
   test "footnotes should only display cabinet when option true" do
-    role = create(:role, attends_cabinet_type_id: 2, role_payment_type_id: 1)
+    role = build_stubbed(:role, attends_cabinet_type_id: 2, role_payment_type_id: 1)
     footnote = "#{role.attends_cabinet_type.name}. #{role.role_payment_type.name}"
     assert_equal footnote, role.footnotes(including_cabinet: true)
   end
@@ -213,7 +213,7 @@ class RoleTest < ActiveSupport::TestCase
     chancellor_role = create(:ministerial_role, name: "Chancellor of the Exchequer")
     assert_equal "past-chancellors", chancellor_role.historic_param
 
-    assert_nil create(:role, name: "Another role").historic_param
+    assert_nil build_stubbed(:role, name: "Another role").historic_param
   end
 
   test "republishes an organisation when a role is linked or unlinked" do
@@ -228,12 +228,12 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "does not republish associated content to publishing api when a role create is rolled back before commit" do
-    organisation = create(:organisation)
+    organisation = build_stubbed(:organisation)
 
     Whitehall::PublishingApi.expects(:republish_async).never
 
     ActiveRecord::Base.transaction do
-      create(:role, organisations: [organisation])
+      build_stubbed(:role, organisations: [organisation])
       raise ActiveRecord::Rollback
     end
   end
@@ -250,9 +250,9 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   test "doesn't republish a worldwide organisation when a role is updated if the worldwide org is deleted" do
-    worldwide_organisation = create(:worldwide_organisation, :deleted)
+    worldwide_organisation = build_stubbed(:worldwide_organisation, :deleted)
     role = create(:role_without_organisations)
-    create(:edition_role, role:, edition: worldwide_organisation)
+    build(:edition_role, role:, edition: worldwide_organisation)
 
     PublishingApiDocumentRepublishingJob.expects(:perform_async).with(worldwide_organisation.document_id, false).never
 
@@ -280,7 +280,7 @@ class RoleTest < ActiveSupport::TestCase
   end
 
   context "for a non-ministerial role" do
-    let(:role) { create(:board_member_role) }
+    let(:role) { build_stubbed(:board_member_role) }
 
     test "public_path returns `nil``" do
       assert_nil role.public_path

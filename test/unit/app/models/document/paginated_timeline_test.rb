@@ -337,7 +337,7 @@ class PaginatedTimelineTest < ActiveSupport::TestCase
 
   def seed_document_event_history
     acting_as(@user) do
-      @document = create(:document)
+      @document = build(:document)
       @first_edition = create(:draft_edition, document: @document, major_change_published_at: Time.zone.now)
       some_time_passes
       @first_edition.submit!

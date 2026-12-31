@@ -9,7 +9,7 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_without_navigation")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_without_navigation")
 
     assert_not edition.allows_navigation?
   end
@@ -22,7 +22,7 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_with_navigation")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_with_navigation")
 
     assert edition.allows_navigation?
   end
@@ -49,7 +49,7 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
     })
     ConfigurableDocumentType.setup_test_types(test_type)
 
-    edition = create(:standard_edition, configurable_document_type: "test_type_without_navigation")
+    edition = build_stubbed(:standard_edition, configurable_document_type: "test_type_without_navigation")
 
     assert_nil edition.navigation_edition
   end
@@ -66,7 +66,7 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
 
     draft = nil
     assert_no_difference "Navigation.count" do
-      draft = edition.create_draft(create(:writer))
+      draft = edition.create_draft(build_stubbed(:writer))
     end
 
     assert_not_equal edition.navigation_edition, draft.navigation_edition
@@ -87,7 +87,7 @@ class StandardEdition::HasNavigationTest < ActiveSupport::TestCase
       create(:navigation_item, navigation_edition: edition.navigation_edition, child_document:, created_at: (2 - index).days.ago)
     end
 
-    draft = edition.create_draft(create(:writer))
+    draft = edition.create_draft(build_stubbed(:writer))
 
     draft_items = draft.navigation_edition.navigation_items.order(:id)
     assert_equal child_documents, draft_items.map(&:child_document)

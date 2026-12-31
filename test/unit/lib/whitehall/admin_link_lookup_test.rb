@@ -23,7 +23,7 @@ module Whitehall
     end
 
     test "returns nil if no corporate information page found" do
-      organisation = create(:organisation)
+      organisation = build_stubbed(:organisation)
       assert_nil(AdminLinkLookup.find_edition("/government/admin/organisations/#{organisation.slug}/corporate_information_pages/12345"))
     end
 
@@ -48,7 +48,7 @@ module Whitehall
     end
 
     test "does not find editions for pages which are not editions" do
-      organisation = create(:organisation)
+      organisation = build_stubbed(:organisation)
 
       assert_nil(AdminLinkLookup.find_edition("/government/admin/organisations/#{organisation.slug}"))
     end

@@ -64,7 +64,7 @@ class DocumentSeriesGroupTest < ActiveSupport::TestCase
   end
 
   test "#slug generates slugs of the heading" do
-    group = create(:document_collection_group, heading: "Foo bar")
+    group = build_stubbed(:document_collection_group, heading: "Foo bar")
     assert_equal group.slug, "foo-bar"
   end
 

@@ -150,7 +150,7 @@ class AssetDataTest < ActiveSupport::TestCase
 
   test "#deleted? returns false for AttachmentData with multiple attachments, if the draft edition has not been published yet" do
     attachable = create(:published_publication, :with_file_attachment)
-    new_attachable = attachable.reload.create_draft(create(:gds_editor))
+    new_attachable = attachable.reload.create_draft(build_stubbed(:gds_editor))
 
     assert_equal new_attachable.attachments.count, 1
 
@@ -162,7 +162,7 @@ class AssetDataTest < ActiveSupport::TestCase
 
   test "#deleted? returns true for AttachmentData with multiple attachments, if they are all on live attachables" do
     attachable = create(:published_publication, :with_file_attachment)
-    new_attachable = attachable.reload.create_draft(create(:gds_editor))
+    new_attachable = attachable.reload.create_draft(build_stubbed(:gds_editor))
     attachment = new_attachable.attachments.first
     attachment.destroy!
     new_attachable.update!(minor_change: true)
@@ -289,7 +289,7 @@ class AssetDataTest < ActiveSupport::TestCase
 
           it "returns nil for unpublished #{parent_attachable_type}" do
             edition = create(:"unpublished_#{parent_attachable_type}")
-            outcome = create(:"#{parent_attachable_type}_outcome", :with_file_attachment, "#{parent_attachable_type}": edition)
+            outcome = build_stubbed(:"#{parent_attachable_type}_outcome", :with_file_attachment, "#{parent_attachable_type}": edition)
             attachment_data = outcome.attachments.first.attachment_data
 
             assert_nil attachment_data.attachable_url

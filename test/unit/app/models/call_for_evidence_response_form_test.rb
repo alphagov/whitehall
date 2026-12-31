@@ -35,13 +35,13 @@ class CallForEvidenceResponseFormTest < ActiveSupport::TestCase
   test "#attachable returns the parent consultation" do
     call_for_evidence = build(:call_for_evidence)
     call_for_evidence_participation = build(:call_for_evidence_participation, call_for_evidence:)
-    call_for_evidence_response_form = create(:call_for_evidence_response_form, call_for_evidence_participation:)
+    call_for_evidence_response_form = build_stubbed(:call_for_evidence_response_form, call_for_evidence_participation:)
 
     assert_equal call_for_evidence, call_for_evidence_response_form.attachable
   end
 
   test "#attachable returns nil when there is no participation" do
-    call_for_evidence_response_form = create(:call_for_evidence_response_form, call_for_evidence_participation: nil)
+    call_for_evidence_response_form = build_stubbed(:call_for_evidence_response_form, call_for_evidence_participation: nil)
 
     assert_nil call_for_evidence_response_form.attachable
   end
@@ -56,7 +56,7 @@ class CallForEvidenceResponseFormTest < ActiveSupport::TestCase
     response_form = build(:call_for_evidence_response_form, call_for_evidence_participation: nil)
     old_participation.update!(call_for_evidence_response_form: response_form)
 
-    draft_call_for_evidence = published_call_for_evidence.create_draft(create(:gds_editor))
+    draft_call_for_evidence = published_call_for_evidence.create_draft(build_stubbed(:gds_editor))
     draft_call_for_evidence.reload
 
     response_form.reload

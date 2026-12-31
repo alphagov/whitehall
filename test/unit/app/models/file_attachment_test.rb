@@ -34,7 +34,7 @@ class FileAttachmentTest < ActiveSupport::TestCase
   end
 
   test "unique filename check does not explode if file is not present" do
-    attachable = create(:policy_group, attachments: [build(:file_attachment)])
+    attachable = build_stubbed(:policy_group, attachments: [build(:file_attachment)])
     attachment = build(:file_attachment, attachable:, file: nil)
 
     assert_not attachment.valid?
@@ -65,23 +65,23 @@ class FileAttachmentTest < ActiveSupport::TestCase
   end
 
   test "#assets returns assets list if all_asset_variants_uploaded?" do
-    attachment = create(:csv_attachment, attachable: create(:edition))
+    attachment = build(:csv_attachment, attachable: build(:edition))
 
     assert_equal [{ "asset_manager_id": attachment.attachment_data.assets.first.asset_manager_id, "filename": attachment.attachment_data.assets.first.filename }], attachment.publishing_api_details_for_format[:assets]
   end
 
   test "CSV attachments attached to editions can be previewed" do
-    csv_on_edition = create(:csv_attachment, attachable: create(:edition))
+    csv_on_edition = build(:csv_attachment, attachable: build(:edition))
     assert csv_on_edition.previewable?
   end
 
   test "non-CSV attachments are not previewable" do
-    non_csv_on_edition = create(:file_attachment, attachable: create(:edition))
+    non_csv_on_edition = build(:file_attachment, attachable: build(:edition))
     assert_not non_csv_on_edition.previewable?
   end
 
   test "CSV attachments attached to non-editions are not previewable" do
-    csv_on_policy_group = create(:csv_attachment, attachable: create(:policy_group))
+    csv_on_policy_group = build(:csv_attachment, attachable: build(:policy_group))
     assert_not csv_on_policy_group.previewable?
   end
 
@@ -167,10 +167,10 @@ class FileAttachmentTest < ActiveSupport::TestCase
 
   test "component params only have alternative_format_contact_email when attachment is inaccessible" do
     file = File.open("test/fixtures/sample.docx")
-    inaccessible_attachment = create(:file_attachment, { file:, accessible: false })
+    inaccessible_attachment = build(:file_attachment, { file:, accessible: false })
     inaccessible = inaccessible_attachment.publishing_component_params
 
-    accessible = create(:file_attachment, { file:, accessible: true }).publishing_component_params
+    accessible = build(:file_attachment, { file:, accessible: true }).publishing_component_params
 
     assert inaccessible[:alternative_format_contact_email].eql? inaccessible_attachment.alternative_format_contact_email
     assert_not accessible.key? :alternative_format_contact_email

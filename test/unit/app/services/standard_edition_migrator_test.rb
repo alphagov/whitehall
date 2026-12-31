@@ -438,8 +438,8 @@ class StandardEditionMigratorTest < ActiveSupport::TestCase
   describe "#bulk_enqueue_migration" do
     test "enqueues a single migration job for all legacy records, with the correct recipe and migration method" do
       legacy_non_editionable_records = [
-        create(:organisation, name: "My first org"),
-        create(:organisation, name: "My second org"),
+        build_stubbed(:organisation, name: "My first org"),
+        build_stubbed(:organisation, name: "My second org"),
       ]
       StandardEditionMigrator.new.bulk_enqueue_migration(
         legacy_non_editionable_records,

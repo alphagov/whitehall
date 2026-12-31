@@ -40,12 +40,12 @@ class PublishingApi::EmbassiesIndexPresenterTest < ActiveSupport::TestCase
 
   test "generates a valid document for world locations with local embassies" do
     world_location = build(:world_location)
-    organisation = create(:worldwide_organisation, world_locations: [world_location])
-    contact = create(:contact_with_country, country: world_location, locality: "locality")
-    create(:worldwide_office,
-           contact:,
-           edition: organisation,
-           worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
+    organisation = build_stubbed(:worldwide_organisation, world_locations: [world_location])
+    contact = build_stubbed(:contact_with_country, country: world_location, locality: "locality")
+    build_stubbed(:worldwide_office,
+                  contact:,
+                  edition: organisation,
+                  worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
 
     assert_valid_embassies_index_document
   end
@@ -54,11 +54,11 @@ class PublishingApi::EmbassiesIndexPresenterTest < ActiveSupport::TestCase
     world_location = build(:world_location)
     other_location = create(:world_location)
     organisation = create(:worldwide_organisation, world_locations: [world_location])
-    contact = create(:contact_with_country, country: other_location)
-    create(:worldwide_office,
-           contact:,
-           edition: organisation,
-           worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
+    contact = build_stubbed(:contact_with_country, country: other_location)
+    build_stubbed(:worldwide_office,
+                  contact:,
+                  edition: organisation,
+                  worldwide_office_type: WorldwideOfficeType::EMBASSY_OFFICE_TYPES.first)
 
     assert_valid_embassies_index_document
   end

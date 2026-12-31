@@ -79,7 +79,7 @@ class ConsultationTest < ActiveSupport::TestCase
       ],
     )
 
-    draft_consultation = published_consultation.create_draft(create(:writer))
+    draft_consultation = published_consultation.create_draft(build_stubbed(:writer))
 
     assert_equal published_consultation.inapplicable_nations, draft_consultation.inapplicable_nations
     assert_equal "http://wales.gov.uk", draft_consultation.nation_inapplicabilities.find_by(nation_id: Nation.wales.id).alternative_url
@@ -183,7 +183,7 @@ class ConsultationTest < ActiveSupport::TestCase
 
   test "should not create a participation if all participation fields are blank" do
     attributes = { link_url: nil, consultation_response_form_attributes: { title: nil, file: nil } }
-    consultation = create(:consultation, consultation_participation_attributes: attributes)
+    consultation = build_stubbed(:consultation, consultation_participation_attributes: attributes)
     assert consultation.consultation_participation.blank?
   end
 
@@ -191,21 +191,21 @@ class ConsultationTest < ActiveSupport::TestCase
     consultation_participation = create(:consultation_participation, link_url: "http://example.com")
     consultation = create(:published_consultation, consultation_participation:)
 
-    new_draft = consultation.create_draft(create(:writer))
+    new_draft = consultation.create_draft(build_stubbed(:writer))
 
     assert_equal new_draft.consultation_participation.link_url, consultation_participation.link_url, "link attribute should be copied"
   end
 
   test "should destroy associated consultation participation when destroyed" do
-    consultation_participation = create(:consultation_participation, link_url: "http://example.com")
-    consultation = create(:consultation, consultation_participation:)
+    consultation_participation = build(:consultation_participation, link_url: "http://example.com")
+    consultation = build(:consultation, consultation_participation:)
     consultation.destroy!
     assert_not ConsultationParticipation.exists?(consultation_participation.id)
   end
 
   test "should destroy the consultation outcome when the consultation is destroyed" do
-    consultation = create(:consultation)
-    outcome = create(:consultation_outcome, consultation:)
+    consultation = build(:consultation)
+    outcome = build(:consultation_outcome, consultation:)
 
     consultation.destroy!
 
@@ -291,19 +291,19 @@ class ConsultationTest < ActiveSupport::TestCase
   end
 
   test "should report that the outcome has not been published if the consultation is still open" do
-    consultation = create(:consultation, opening_at: 1.day.ago, closing_at: 1.month.from_now)
+    consultation = build_stubbed(:consultation, opening_at: 1.day.ago, closing_at: 1.month.from_now)
 
     assert_not consultation.outcome_published?
   end
 
   test "should report that the outcome has not been published if the consultation is closed and there is no outcome" do
-    consultation = create(:consultation, opening_at: 2.days.ago, closing_at: 1.day.ago)
+    consultation = build_stubbed(:consultation, opening_at: 2.days.ago, closing_at: 1.day.ago)
 
     assert_not consultation.outcome_published?
   end
 
   test "should report that the outcome has been published if the consultation is closed and there is an outcome" do
-    consultation = create(:consultation, opening_at: 2.days.ago, closing_at: 1.day.ago)
+    consultation = build_stubbed(:consultation, opening_at: 2.days.ago, closing_at: 1.day.ago)
     _outcome = create(:consultation_outcome, consultation:)
 
     assert consultation.outcome_published?
@@ -311,7 +311,7 @@ class ConsultationTest < ActiveSupport::TestCase
 
   test "should return the published_on date of the outcome" do
     today = Time.zone.today
-    consultation = create(:consultation)
+    consultation = build_stubbed(:consultation)
     outcome = create(:consultation_outcome, consultation:)
     outcome.stubs(:published_on).returns(today)
 
@@ -359,7 +359,7 @@ class ConsultationTest < ActiveSupport::TestCase
   test "#government returns the government active on the first_public_at date" do
     create(:current_government)
     previous_government = create(:previous_government)
-    consultation = create(:consultation, first_published_at: 4.years.ago)
+    consultation = build_stubbed(:consultation, first_published_at: 4.years.ago)
 
     assert_equal previous_government, consultation.government
   end
@@ -436,7 +436,7 @@ class ConsultationTest < ActiveSupport::TestCase
   test "#all_nation_applicability_selected? responds to all_nation_applicability once created" do
     published_publication = create(:consultation)
     assert published_publication.all_nation_applicability_selected?
-    published_with_excluded = create(:published_consultation_with_excluded_nations, nation_inapplicabilities: [create(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
+    published_with_excluded = build_stubbed(:published_consultation_with_excluded_nations, nation_inapplicabilities: [build_stubbed(:nation_inapplicability, nation: Nation.scotland, alternative_url: "http://scotland.com")])
     assert_not published_with_excluded.all_nation_applicability_selected?
   end
 

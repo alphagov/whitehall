@@ -60,7 +60,7 @@ class FeatureListTest < ActiveSupport::TestCase
 
   test "republishes the organisation after reordering features when featurable is an organisation" do
     organisation = create(:organisation)
-    feature_list = create(:feature_list, featurable: organisation, features: build_list(:feature, 6))
+    feature_list = build(:feature_list, featurable: organisation, features: build_list(:feature, 6))
 
     # the organisation should only be republished once
     Whitehall::PublishingApi.expects(:republish_async).with(organisation).once
@@ -80,7 +80,7 @@ class FeatureListTest < ActiveSupport::TestCase
 
   test "validation errors when reordering features are propogated" do
     feature1 = create(:feature)
-    feature_list = create(:feature_list, locale: :en, features: [feature1])
+    feature_list = build_stubbed(:feature_list, locale: :en, features: [feature1])
     feature1.document = nil
     feature1.save!(validate: false)
     assert_not feature_list.reorder!([feature1.id])
@@ -139,14 +139,14 @@ class FeatureListTest < ActiveSupport::TestCase
   test "#published_features only excludes features which have ended" do
     published = create(:published_speech)
 
-    feature_list = create(:feature_list, locale: :en)
+    feature_list = build_stubbed(:feature_list, locale: :en)
     feature_list.features << build(:feature, document: published.document, ended_at: Time.zone.now)
 
     assert_equal([], feature_list.published_features.map { |f| f.document.editions })
   end
 
   test "#deep_clone clones the feature list, its features and their image data" do
-    feature_list = create(:feature_list)
+    feature_list = build_stubbed(:feature_list)
     create(:feature, :with_image, feature_list: feature_list, ordering: 1)
     create(:feature, :with_image, feature_list: feature_list, ordering: 2)
 

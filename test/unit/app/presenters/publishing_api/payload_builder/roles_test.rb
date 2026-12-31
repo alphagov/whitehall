@@ -20,7 +20,7 @@ module PublishingApi
       end
 
       test "returns the role if a role_appointment_id exists" do
-        role_appointment = create(:role_appointment)
+        role_appointment = build_stubbed(:role_appointment)
         stubbed_edition = stub(role_appointment:)
 
         expected_hash = { roles: [role_appointment.role.content_id] }

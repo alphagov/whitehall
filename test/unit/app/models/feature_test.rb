@@ -27,8 +27,8 @@ class FeatureTest < ActiveSupport::TestCase
   test "started_at set by default on creation" do
     feature = Feature.create!(
       image: build(:featured_image_data),
-      feature_list: create(:feature_list),
-      document: create(:document),
+      feature_list: build_stubbed(:feature_list),
+      document: build_stubbed(:document),
       alt_text: "foo",
     )
 

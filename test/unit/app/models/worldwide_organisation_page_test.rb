@@ -26,8 +26,8 @@ class WorldwideOrganisationPageTest < ActiveSupport::TestCase
   end
 
   test "deleting a page discards the draft page" do
-    worldwide_organisation = create(:worldwide_organisation)
-    page = create(:worldwide_organisation_page, edition: worldwide_organisation)
+    worldwide_organisation = build_stubbed(:worldwide_organisation)
+    page = build(:worldwide_organisation_page, edition: worldwide_organisation)
     PublishingApiDiscardDraftJob.expects(:perform_async).with(page.content_id, "en").once
     page.destroy!
   end
@@ -106,8 +106,8 @@ class WorldwideOrganisationPageTest < ActiveSupport::TestCase
   end
 
   test "should be valid when translated into a language that the worldwide organisation has" do
-    worldwide_organisation = create(:worldwide_organisation, translated_into: %i[de es fr])
-    page = create(:worldwide_organisation_page, edition: worldwide_organisation, translated_into: %i[fr])
+    worldwide_organisation = build_stubbed(:worldwide_organisation, translated_into: %i[de es fr])
+    page = build_stubbed(:worldwide_organisation_page, edition: worldwide_organisation, translated_into: %i[fr])
 
     assert page.valid?
   end

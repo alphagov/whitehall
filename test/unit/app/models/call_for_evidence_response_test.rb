@@ -135,9 +135,9 @@ class CallForEvidenceResponseTest < ActiveSupport::TestCase
   end
 
   test "delegates lead_organisations and supporting_organisations to the parent" do
-    lead_organisation = create(:organisation)
-    supporting_organisation = create(:organisation)
-    call_for_evidence = create(:call_for_evidence, lead_organisations: [lead_organisation], supporting_organisations: [supporting_organisation])
+    lead_organisation = build(:organisation)
+    supporting_organisation = build(:organisation)
+    call_for_evidence = build(:call_for_evidence, lead_organisations: [lead_organisation], supporting_organisations: [supporting_organisation])
     response = build(:call_for_evidence_outcome, call_for_evidence:)
 
     assert_equal [lead_organisation], response.lead_organisations

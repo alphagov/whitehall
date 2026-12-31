@@ -120,7 +120,7 @@ class PublishingApi::RolePresenterTest < ActionView::TestCase
   end
 
   test "presents a Board Member Role ready for adding to the Publishing API" do
-    role = create(:board_member_role, responsibilities: "Y and Z")
+    role = build_stubbed(:board_member_role, responsibilities: "Y and Z")
 
     expected_hash = {
       base_path: nil,
@@ -155,7 +155,7 @@ class PublishingApi::RolePresenterTest < ActionView::TestCase
   end
 
   test "presents the correct routes for a role with a translation" do
-    role = create(
+    role = build_stubbed(
       :role,
       translated_into: [:cy],
     )

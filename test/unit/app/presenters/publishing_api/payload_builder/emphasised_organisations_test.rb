@@ -4,7 +4,7 @@ module PublishingApi
   module PayloadBuilder
     class PayloadBuilderEmphasisedOrganisationsTest < ActiveSupport::TestCase
       def test_uses_emphasised_organisations
-        emphasised_organisations = [create(:organisation), create(:organisation)]
+        emphasised_organisations = [build_stubbed(:organisation), build_stubbed(:organisation)]
         item = stub(lead_organisations: emphasised_organisations)
 
         assert_equal(

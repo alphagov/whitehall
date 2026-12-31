@@ -103,7 +103,7 @@ class StandardEditionRulesTest < ActiveSupport::TestCase
   end
 
   test "a regular user cannot :update a historic standard edition" do
-    user = create(:user, organisation: @organisation)
+    user = build_stubbed(:user, organisation: @organisation)
     assert_not Whitehall::Authority::Enforcer.new(user, historic_standard_edition).can?(:update)
   end
 

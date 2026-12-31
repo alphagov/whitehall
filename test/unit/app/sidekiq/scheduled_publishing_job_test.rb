@@ -39,7 +39,7 @@ class ScheduledPublishingJobTest < ActiveSupport::TestCase
   end
 
   test ".queue queues a job for a scheduled edition" do
-    edition = create(:scheduled_edition)
+    edition = build_stubbed(:scheduled_edition)
 
     ScheduledPublishingJob.queue(edition)
 
@@ -49,7 +49,7 @@ class ScheduledPublishingJobTest < ActiveSupport::TestCase
   end
 
   test ".dequeue removes a job for a scheduled edition" do
-    edition = create(:scheduled_edition)
+    edition = build_stubbed(:scheduled_edition)
     target_job = mock("target_job")
     target_job.stubs(:[]).with("class").returns(ScheduledPublishingJob.name)
     target_job.stubs(:args).returns([edition.id])

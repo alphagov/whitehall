@@ -96,7 +96,7 @@ class PersonTest < ActiveSupport::TestCase
   end
 
   test "should be destroyable when it has no appointments" do
-    person = create(:person, role_appointments: [])
+    person = build(:person, role_appointments: [])
     assert person.destroyable?
     assert person.destroy
   end
@@ -252,7 +252,7 @@ class PersonTest < ActiveSupport::TestCase
 
   test "does not patch the ministers index page when a person update is rolled back before commit" do
     person = create(:person)
-    create(:ministerial_role_appointment, person:)
+    build_stubbed(:ministerial_role_appointment, person:)
 
     PatchLinksPublishingApiJob.expects(:perform_async).never
 

@@ -28,7 +28,7 @@ class Edition::IdentifiableTest < ActiveSupport::TestCase
 
   test "should be linkable when draft if document is published" do
     publication = create(:published_publication)
-    new_edition = publication.create_draft(create(:writer))
+    new_edition = publication.create_draft(build_stubbed(:writer))
     assert new_edition.linkable?
   end
 
@@ -146,7 +146,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
 
     test "it clears slug_override if it matches slug_from_title" do
       edition = SluggableEdition.create_published!(title: "Klingons rule")
-      draft = edition.create_draft(create(:writer))
+      draft = edition.create_draft(build_stubbed(:writer))
       draft.update!(slug_override: "klingons-rule", change_note: "Important change")
 
       assert_nil draft.slug_override
@@ -224,7 +224,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
     end
 
     test "it sets the slug to the document ID if the title language cannot be normalised" do
-      document = create(:document)
+      document = build(:document)
       edition = SluggableEdition.create!(title: "英国驻华大使馆", slug: nil, document:)
       assert_equal(document.id.to_s, edition.slug)
     end
@@ -291,7 +291,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
       published_edition = SluggableEdition.create_published!(title: "Original Title", slug_override: "original-title-override")
       assert_equal "original-title-override", published_edition.slug
 
-      draft_edition_with_slug_override = published_edition.create_draft(create(:writer))
+      draft_edition_with_slug_override = published_edition.create_draft(build_stubbed(:writer))
 
       assert_equal "original-title-override", draft_edition_with_slug_override.slug
       assert_equal "original-title-override", draft_edition_with_slug_override.slug_override
@@ -299,7 +299,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
 
     test "it applies the slug override to a draft from published, if override present" do
       published_edition = SluggableEdition.create_published!(title: "Original Title")
-      draft_edition_with_slug_override = published_edition.create_draft(create(:writer))
+      draft_edition_with_slug_override = published_edition.create_draft(build_stubbed(:writer))
       draft_edition_with_slug_override.slug_override = "original-title-override"
       draft_edition_with_slug_override.save!(validate: false) # skip change note validation
 
@@ -313,7 +313,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
       published_edition.update_columns(slug: "original-title-override", slug_from_title: "original-title-override")
       assert_nil published_edition.slug_override
 
-      draft_edition = published_edition.create_draft(create(:writer))
+      draft_edition = published_edition.create_draft(build_stubbed(:writer))
 
       assert_equal "original-title-override", published_edition.slug
       assert_equal "original-title-override", draft_edition.slug_override
@@ -324,7 +324,7 @@ class Edition::SluggingTest < ActiveSupport::TestCase
       published_edition.update_columns(slug: "original-title-override", slug_from_title: "original-title-override")
       assert_nil published_edition.slug_override
 
-      draft_edition = published_edition.create_draft(create(:writer))
+      draft_edition = published_edition.create_draft(build_stubbed(:writer))
       draft_edition.slug_override = nil
       draft_edition.save!(validate: false)
 

@@ -23,7 +23,7 @@ class EditionDeleterTest < ActiveSupport::TestCase
   end
 
   test "#perform! with a published edition fails" do
-    edition = create(:published_edition)
+    edition = build_stubbed(:published_edition)
 
     assert_not EditionDeleter.new(edition).perform!
     assert edition.published?, "Edition should still be published"
@@ -63,7 +63,7 @@ class EditionDeleterTest < ActiveSupport::TestCase
     offsite_link_1 = create(:offsite_link, url: "https://www.nhs.uk/", editions: [published_edition])
     offsite_link_2 = create(:offsite_link, url: "https://www.gov.uk/", editions: [published_edition])
 
-    draft_edition = published_edition.create_draft(create(:writer))
+    draft_edition = published_edition.create_draft(build_stubbed(:writer))
 
     assert EditionDeleter.new(draft_edition).perform!
     assert_equal [offsite_link_1, offsite_link_2], published_edition.offsite_links.reload, "Offsite links associated with the published edition should not be deleted"

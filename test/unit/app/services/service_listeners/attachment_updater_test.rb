@@ -33,7 +33,7 @@ module ServiceListeners
       end
 
       it "re-syncs image asset metadata for an edition that cannot have attachments" do
-        speech = create(:draft_speech)
+        speech = build_stubbed(:draft_speech)
         image = create_attachment(attachment_data: build(:image_data), edition: speech)
 
         AssetManagerAttachmentMetadataJob.expects(:perform_async).with(image.image_data.id, "ImageData")
@@ -42,7 +42,7 @@ module ServiceListeners
       end
 
       it "does nothing for editions with no response form data" do
-        consultation = create(:draft_consultation)
+        consultation = build_stubbed(:draft_consultation)
 
         AssetManagerAttachmentMetadataJob.expects(:perform_async).never
 

@@ -2,7 +2,7 @@ require "test_helper"
 
 class RelatedMainstreamTest < ActiveSupport::TestCase
   test "raises an error if creating a record with a nil content_id" do
-    detailed_guide = create(:detailed_guide)
+    detailed_guide = build_stubbed(:detailed_guide)
     assert_raises StandardError, match: "Validation failed: Content cannot be blank" do
       RelatedMainstream.create!(edition_id: detailed_guide.id, content_id: nil)
     end

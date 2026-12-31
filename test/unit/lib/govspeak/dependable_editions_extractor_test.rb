@@ -21,14 +21,14 @@ class Govspeak::DependableEditionsExtractorTest < ActiveSupport::TestCase
   end
 
   test "ignores published editions" do
-    published_speech = create(:published_speech)
+    published_speech = build(:published_speech)
     govspeak = "[speech](/government/admin/speeches/#{published_speech.id})"
 
     assert_empty Govspeak::DependableEditionsExtractor.new(govspeak).editions
   end
 
   test "ignores post-published editions" do
-    superseded_speech = create(:superseded_speech)
+    superseded_speech = build(:superseded_speech)
     govspeak = "[old speech](/government/admin/speeches/#{superseded_speech.id})"
 
     assert_empty Govspeak::DependableEditionsExtractor.new(govspeak).editions

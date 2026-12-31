@@ -16,7 +16,7 @@ class EditionWorldLocationTest < ActiveSupport::TestCase
   end
 
   test "should be filterable by translations of associated editions" do
-    world_location = create(:world_location)
+    world_location = build_stubbed(:world_location)
     translated_edition = create(:draft_publication, translated_into: [:es])
     untranslated_edition = create(:draft_publication)
     association_for_translated_edition = create(:edition_world_location, edition: translated_edition, world_location:)

@@ -31,7 +31,7 @@ class ContactTest < ActiveSupport::TestCase
   end
 
   test "should be invalid with only country but no street address" do
-    country = create(:world_location)
+    country = build_stubbed(:world_location)
     contact = build(
       :contact,
       recipient: "",
@@ -60,7 +60,7 @@ class ContactTest < ActiveSupport::TestCase
   end
 
   test "should be valid with only street address and country" do
-    country = create(:world_location)
+    country = build_stubbed(:world_location)
     contact = build(
       :contact,
       recipient: "",
@@ -91,19 +91,19 @@ class ContactTest < ActiveSupport::TestCase
   end
 
   test "should not create nested contact numbers if their attributes are blank" do
-    contact = create(:contact, contact_numbers_attributes: [{ label: "", number: "" }])
+    contact = build_stubbed(:contact, contact_numbers_attributes: [{ label: "", number: "" }])
     assert_equal 0, contact.contact_numbers.count
   end
 
   test "should destroy associated contact numbers on destruction" do
-    contact = create(:contact, contact_numbers: [create(:contact_number)])
+    contact = build(:contact, contact_numbers: [build(:contact_number)])
     contact.destroy!
     assert contact.contact_numbers.empty?
   end
 
   test "removes itself from any home page lists when it is destroyed" do
     contact = create(:contact)
-    list = create(:home_page_list)
+    list = build_stubbed(:home_page_list)
     list.add_item(contact)
 
     contact.destroy!
@@ -142,15 +142,15 @@ class ContactTest < ActiveSupport::TestCase
   end
 
   test "deleting a contact republishes the organisation" do
-    test_object = create(:organisation)
-    contact = create(:contact, contactable: test_object)
+    test_object = build_stubbed(:organisation)
+    contact = build(:contact, contactable: test_object)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     contact.destroy!
   end
 
   test "updating a contact republishes the organisation" do
-    test_object = create(:organisation)
-    contact = create(:contact, contactable: test_object)
+    test_object = build_stubbed(:organisation)
+    contact = build(:contact, contactable: test_object)
     Whitehall::PublishingApi.expects(:republish_async).with(test_object).once
     contact.update!(title: "A new name")
   end
@@ -220,8 +220,8 @@ class ContactTest < ActiveSupport::TestCase
 
   test "when associated with a WorldwideOffice should be valid when translated into a language that the worldwide office's associated organisation has" do
     worldwide_organisation = create(:worldwide_organisation, translated_into: %i[de es fr])
-    office = create(:worldwide_office, edition: worldwide_organisation)
-    contact = create(:contact, contactable: office, translated_into: %i[fr])
+    office = build_stubbed(:worldwide_office, edition: worldwide_organisation)
+    contact = build_stubbed(:contact, contactable: office, translated_into: %i[fr])
 
     assert contact.valid?
   end

@@ -45,7 +45,7 @@ class WorldLocationTest < ActiveSupport::TestCase
   end
 
   test ".worldwide_organisations_with_organisations returns all related organisations" do
-    world_location = create(:world_location, :with_worldwide_organisations)
+    world_location = build_stubbed(:world_location, :with_worldwide_organisations)
     related_organisations = world_location.worldwide_organisations +
       world_location.worldwide_organisations
         .map { |orgs| orgs.organisations.to_a }.flatten
@@ -104,17 +104,17 @@ class WorldLocationTest < ActiveSupport::TestCase
   end
 
   test "public_path returns the correct path" do
-    object = create(:world_location, slug: "foo")
+    object = build_stubbed(:world_location, slug: "foo")
     assert_equal "/world/foo", object.public_path
   end
 
   test "public_path returns the correct path with options" do
-    object = create(:world_location, slug: "foo")
+    object = build_stubbed(:world_location, slug: "foo")
     assert_equal "/world/foo?cachebust=123", object.public_path(cachebust: "123")
   end
 
   test "public_url returns the url and appends options" do
-    object = create(:world_location, slug: "foo")
+    object = build_stubbed(:world_location, slug: "foo")
     assert_equal "https://www.test.gov.uk/world/foo?cachebust=123", object.public_url(cachebust: "123")
   end
 
@@ -163,12 +163,12 @@ class WorldLocationTest < ActiveSupport::TestCase
   end
 
   test "publishes to Publishing API when not an international delegation" do
-    world_location = create(:world_location)
+    world_location = build_stubbed(:world_location)
     assert world_location.can_publish_to_publishing_api?
   end
 
   test "does not publish to Publishing API when an international delegation" do
-    world_location = create(:international_delegation)
+    world_location = build_stubbed(:international_delegation)
     assert_not world_location.can_publish_to_publishing_api?
   end
 end

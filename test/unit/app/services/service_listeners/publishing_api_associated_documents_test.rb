@@ -87,7 +87,7 @@ module ServiceListeners
       test "with an html attachment on all versions of a document publishes the attachment" do
         publication = create(:published_publication)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.minor_change = true
         new_edition.submit!
         new_edition.publish!
@@ -106,7 +106,7 @@ module ServiceListeners
       test "with an html attachment on the new version of a document publishes the attachment" do
         publication = create(:published_publication, :with_external_attachment)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.attachments = [build(:html_attachment)]
         new_edition.minor_change = true
         new_edition.submit!
@@ -126,7 +126,7 @@ module ServiceListeners
       test "with an html attachment on the old version of a document redirects the attachment" do
         publication = create(:published_publication)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.attachments = [build(:external_attachment)]
         new_edition.minor_change = true
         new_edition.submit!
@@ -145,7 +145,7 @@ module ServiceListeners
       test "with different html attachments on each version of a document publishes the new attachment and redirects the old" do
         publication = create(:published_publication)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.attachments = [build(:html_attachment)]
         new_edition.minor_change = true
         new_edition.submit!
@@ -175,13 +175,13 @@ module ServiceListeners
         deleted_attachment = create(:html_attachment)
         new_attachment = build(:html_attachment)
 
-        edition = publication.create_draft(create(:writer))
+        edition = publication.create_draft(build_stubbed(:writer))
         edition.attachments = [deleted_attachment]
         edition.minor_change = true
         edition.submit!
         edition.publish!
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         deleted_attachment.destroy!
         new_edition.attachments = [deleted_attachment, new_attachment]
         new_edition.minor_change = true
@@ -210,13 +210,13 @@ module ServiceListeners
 
         deleted_attachment = create(:html_attachment, locale: "ar")
 
-        edition = publication.create_draft(create(:writer))
+        edition = publication.create_draft(build_stubbed(:writer))
         edition.attachments = [deleted_attachment]
         edition.minor_change = true
         edition.submit!
         edition.publish!
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         deleted_attachment.destroy!
         new_edition.attachments = [deleted_attachment]
         new_edition.minor_change = true
@@ -284,7 +284,7 @@ module ServiceListeners
       test "redirects a destroyed office when a worldwide organisation is published" do
         worldwide_organisation = create(:published_worldwide_organisation, :with_main_office)
 
-        new_edition = worldwide_organisation.create_draft(create(:writer))
+        new_edition = worldwide_organisation.create_draft(build_stubbed(:writer))
         new_edition.main_office.destroy!
         new_edition.minor_change = true
         new_edition.submit!
@@ -302,7 +302,7 @@ module ServiceListeners
       test "publishes gone for a contact belonging to a destroyed office when a worldwide organisation is published" do
         worldwide_organisation = create(:published_worldwide_organisation, :with_main_office)
 
-        new_edition = worldwide_organisation.create_draft(create(:writer))
+        new_edition = worldwide_organisation.create_draft(build_stubbed(:writer))
         new_edition.main_office.destroy!
         new_edition.minor_change = true
         new_edition.submit!
@@ -321,7 +321,7 @@ module ServiceListeners
       test "with a contact on the old version that remains on the new version of an worldwide organisation it does not publish gone for the contact" do
         worldwide_organisation = create(:published_worldwide_organisation, :with_main_office)
 
-        new_edition = worldwide_organisation.create_draft(create(:writer))
+        new_edition = worldwide_organisation.create_draft(build_stubbed(:writer))
         new_edition.minor_change = true
         new_edition.submit!
         new_edition.publish!
@@ -361,13 +361,13 @@ module ServiceListeners
 
     class UpdateDraft < PublishingApiAssociatedDocumentsTest
       test "for something that can't have html attachments doesn't save draft" do
-        speech = create(:published_speech)
+        speech = build_stubbed(:published_speech)
         Whitehall::PublishingApi.expects(:save_draft).never
         call(speech)
       end
 
       test "with no html attachments doesn't save draft" do
-        publication = create(:published_publication, :with_external_attachment)
+        publication = build(:published_publication, :with_external_attachment)
         Whitehall::PublishingApi.expects(:save_draft).never
         call(publication)
       end
@@ -384,7 +384,7 @@ module ServiceListeners
 
       test "with an html attachment on all versions of a document saves it as a draft" do
         publication = create(:published_publication)
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
 
         attachment = new_edition.html_attachments.first
         Whitehall::PublishingApi.expects(:save_draft).with(
@@ -398,7 +398,7 @@ module ServiceListeners
       test "with an html attachment on the old version of a document leaves the attachment alone" do
         publication = create(:published_publication)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.attachments = [build(:external_attachment)]
 
         Whitehall::PublishingApi.expects(:save_draft).never
@@ -408,7 +408,7 @@ module ServiceListeners
       test "with different html attachments on each version of a document saves the new attachment as a draft" do
         publication = create(:published_publication)
 
-        new_edition = publication.create_draft(create(:writer))
+        new_edition = publication.create_draft(build_stubbed(:writer))
         new_edition.attachments = [build(:html_attachment)]
 
         new_attachment = new_edition.html_attachments.first
@@ -668,7 +668,7 @@ module ServiceListeners
       class Withdraw < PublishingApiAssociatedDocumentsTest
         test "for something that can't have html attachments doesn't publish a withdrawal" do
           PublishingApiWithdrawalJob.any_instance.expects(:perform).never
-          call(create(:published_speech))
+          call(build_stubbed(:published_speech))
         end
 
         test "for a publication with no html attachments doesn't publish a withdrawal" do
@@ -766,11 +766,11 @@ module ServiceListeners
       class Delete < PublishingApiAssociatedDocumentsTest
         test "for something that can't have html attachments doesn't discard any drafts" do
           PublishingApiDiscardDraftJob.expects(:perform_async).never
-          call(create(:published_edition))
+          call(build_stubbed(:published_edition))
         end
 
         test "for a draft publication with no html attachments doesn't discard any drafts" do
-          publication = create(:draft_publication, :with_external_attachment)
+          publication = build(:draft_publication, :with_external_attachment)
           PublishingApiDiscardDraftJob.expects(:perform_async).never
           call(publication)
         end
