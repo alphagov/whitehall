@@ -613,10 +613,10 @@ cosmiconfig@^9.0.0:
     js-yaml "^4.1.0"
     parse-json "^5.2.0"
 
-cropperjs@^1.7.0:
-  version "1.7.0"
-  resolved "https://registry.yarnpkg.com/cropperjs/-/cropperjs-1.7.0.tgz#5e247697c66b162a80e5f198c6eee1f374bf18ee"
-  integrity sha512-AkGnZxr7xAJBa63ObXq5ZKLkh9c8wisC+Ym8VzIDn3KZ+6qRTbBnOl2w2dFOTMzLP5IcfOpEK9PICDywNXhncg==
+cropperjs@^1.7.1:
+  version "1.7.1"
+  resolved "https://registry.yarnpkg.com/cropperjs/-/cropperjs-1.7.1.tgz#459d7c4958b3725184c277975b5f1bb4000cf8dc"
+  integrity sha512-oIi+grkSl0zm089Vy3LfYFfMdQ8WZj2zudwC2z/PHMi3/PnE2bpxl6hS3dOO2Ff2k9+zkUG2pa2+F5ReoaN/3w==
 
 cross-spawn@^7.0.2:
   version "7.1.2"
