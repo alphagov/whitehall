@@ -34,6 +34,13 @@
   <p class="govuk-body">Child pages can be added to the navigation menu or featured section.</p>
 <% end %>
 
+<% if @edition.can_create_new_child_documents? %>
+  <%= render "govuk_publishing_components/components/button", {
+    text: "Add new child page",
+    href: @new_child_page_path,
+  } %>
+<% end %>
+
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <%= render partial: "admin/editions/show/child_documents", locals: {
@@ -46,10 +53,3 @@
     } %>
   </div>
 </div>
-
-<% if @edition.can_create_new_child_documents? %>
-  <%= render "govuk_publishing_components/components/button", {
-    text: "Add new child page",
-    href: @new_child_page_path,
-  } %>
-<% end %>
