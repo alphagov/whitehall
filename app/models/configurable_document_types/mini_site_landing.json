@@ -31,6 +31,7 @@
         },
         "nation_applicability": {
           "title": "Excluded nations",
+          "description": "Select the UK nations this content applies to",
           "block": "default_checkboxes",
           "attribute_path": ["block_content", "nation_applicability"],
           "translatable": false,
