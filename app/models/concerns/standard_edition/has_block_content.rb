@@ -6,6 +6,7 @@ module StandardEdition::HasBlockContent
 
   def block_content=(value)
     value_to_merge = (value || {}).to_h.deep_stringify_keys
+    value_to_merge.dig("nation_applicability", "selected")&.compact_blank!
     merged_value = (self[:block_content] || {}).deep_merge(value_to_merge)
 
     normalised = StandardEdition::BlockContent.new(type_instance.schema)

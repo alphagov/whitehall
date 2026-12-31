@@ -2041,6 +2041,41 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     }
   end
 
+  view_test "PATCH update shows an error when every nation applicability checkbox is unticked" do
+    ConfigurableDocumentType.setup_test_types(tabbed_document_type_with_nation_applicability)
+    edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type",
+                                                                   block_content: { "body" => "Foo", "nation_applicability" => { "selected" => %w[all] } })
+    @controller.stubs(:updater).returns(stub(can_perform?: true, failure_reason: nil))
+
+    patch :update, params: {
+      id: edition,
+      edition: {
+        block_content: { nation_applicability: { selected: [""] } },
+      },
+    }
+
+    assert_template :edit
+    assert_select ".govuk-error-summary__body", text: /you must select whether this content applies to all UK nations or which nations it does not apply to/
+    assert_equal({ "selected" => %w[all] }, edition.reload[:block_content]["nation_applicability"])
+  end
+
+  test "PATCH update from another tab does not clear nation applicability" do
+    ConfigurableDocumentType.setup_test_types(tabbed_document_type_with_nation_applicability)
+    edition = create(:draft_standard_edition, :with_organisations, configurable_document_type: "test_type",
+                                                                   block_content: { "body" => "Body", "nation_applicability" => { "selected" => %w[all] } })
+    @controller.stubs(:updater).returns(stub(can_perform?: true, perform!: true, failure_reason: nil))
+
+    patch :update, params: {
+      id: edition,
+      current_tab: "extra_fields",
+      save: "save",
+      edition: { title: edition.title, summary: edition.summary, block_content: { sidebar: "Sidebar" } },
+    }
+
+    assert_redirected_to edit_admin_standard_edition_path(edition, current_tab: "extra_fields")
+    assert_equal({ "selected" => %w[all] }, edition.reload[:block_content]["nation_applicability"])
+  end
+
   view_test "POST create refuses a page without a parent when its type requires one" do
     ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type", { "settings" => { "requires_parent" => true } }))
 
@@ -2596,5 +2631,28 @@ class Admin::StandardEditionsControllerTest < ActionController::TestCase
     config["schema"]["validations"] = validations if validations.any?
 
     build_configurable_document_type("test_type", config)
+  end
+
+  def tabbed_document_type_with_nation_applicability
+    tabbed_document_type(validations: { "nation_applicability" => { "attributes" => %w[nation_applicability] } }).deep_merge(
+      "test_type" => {
+        "forms" => {
+          "documents" => {
+            "fields" => {
+              "nation_applicability" => {
+                "title" => "Excluded nations",
+                "block" => "default_checkboxes",
+                "attribute_path" => %w[block_content nation_applicability],
+                "items" => [
+                  { "label" => "Applies to all UK nations", "value" => "all" },
+                  { "label" => "Does not apply to England", "value" => "england" },
+                ],
+              },
+            },
+          },
+        },
+        "schema" => { "attributes" => { "nation_applicability" => { "type" => "object" } } },
+      },
+    )
   end
 end
