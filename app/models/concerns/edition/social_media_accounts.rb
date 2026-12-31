@@ -23,6 +23,10 @@ module Edition::SocialMediaAccounts
   included do
     has_many :social_media_accounts, -> { extending(UserOrderableExtension).order(:ordering) }, as: :socialable, dependent: :destroy, autosave: true
 
+    # `autosave` only validates new or changed accounts, so explicitly validate
+    # them all in order to surface existing invalid accounts to the publisher.
+    validates_associated :social_media_accounts, on: :publish
+
     add_trait Trait
   end
 

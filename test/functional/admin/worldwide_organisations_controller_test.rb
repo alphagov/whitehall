@@ -16,6 +16,21 @@ class Admin::WorldwideOrganisationsControllerTest < ActionController::TestCase
   should_allow_association_between_roles_and :worldwide_organisation
   should_allow_association_between_world_locations_and :worldwide_organisation
 
+  view_test "GET :show - shows a validation error in the sidebar if a social media account is invalid" do
+    worldwide_organisation = create(:worldwide_organisation, :with_social_media_account)
+    account = worldwide_organisation.social_media_accounts.first
+    account.url = "https://www.example.com/#{'a' * 260}"
+    account.save!(validate: false)
+    stub_publishing_api_expanded_links_with_taxons(worldwide_organisation.content_id, [])
+
+    get :show, params: { id: worldwide_organisation }
+
+    assert_select ".app-view-summary__sidebar .app-c-inset-prompt--error" do |elements|
+      assert_includes elements.text, "This edition is invalid"
+      assert_includes elements.text, "Social media accounts is invalid"
+    end
+  end
+
   test "POST :create - creates a default news image" do
     post :create,
          params: {

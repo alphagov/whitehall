@@ -233,6 +233,19 @@ class WorldwideOrganisationTest < ActiveSupport::TestCase
     end
   end
 
+  test "is invalid on publish if a social media account is invalid" do
+    worldwide_organisation = create(:worldwide_organisation, :with_social_media_account)
+    account = worldwide_organisation.social_media_accounts.first
+    account.url = "https://www.example.com/#{'a' * 260}"
+    account.save!(validate: false)
+
+    worldwide_organisation.reload
+
+    assert worldwide_organisation.valid?
+    assert_not worldwide_organisation.valid?(:publish)
+    assert_includes worldwide_organisation.errors.full_messages, "Social media accounts is invalid"
+  end
+
   test "should clone social media accounts with over-long URLs when new draft of published edition is created" do
     published_worldwide_organisation = create(
       :worldwide_organisation,
