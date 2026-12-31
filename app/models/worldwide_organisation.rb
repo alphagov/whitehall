@@ -38,7 +38,10 @@ class WorldwideOrganisation < Edition
           new_office.services << service
         end
 
-        new_office.save!
+        # Skip validation so that existing offices which have since become
+        # invalid don't prevent a new edition being created. The publisher
+        # can correct them in the new draft.
+        new_office.save!(validate: false)
 
         if @edition.main_office == office
           new_edition.main_office = new_office
