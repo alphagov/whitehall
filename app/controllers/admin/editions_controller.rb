@@ -423,7 +423,7 @@ private
   end
 
   def default_filters
-    { organisation: current_user.organisation.try(:id), state: :active }
+    { organisation: (current_user.organisation.try(:id) unless current_user.gds_admin?), state: :active }.compact
   end
 
   def session_filters

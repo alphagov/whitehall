@@ -207,6 +207,13 @@ class Admin::EditionsControllerTest < ActionController::TestCase
     assert_redirected_to admin_editions_path(organisation: organisation.id, state: :active)
   end
 
+  test "index should redirect to active editions without an organisation filter if logged in as a GDS Admin" do
+    organisation = create(:organisation)
+    login_as create(:gds_admin, organisation:)
+    get :index
+    assert_redirected_to admin_editions_path(state: :active)
+  end
+
   test "index should redirect to default filtered options if filter is invalid and there are no remembered filters" do
     organisation = create(:organisation)
     login_as create(:departmental_editor, organisation:)
