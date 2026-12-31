@@ -5,7 +5,6 @@
 #
 class StatisticalDataSet < Edition
   include Edition::AlternativeFormatProvider
-  include Edition::HasDocumentCollections
   include Edition::Organisations
   include Edition::TaggableOrganisations
 

@@ -125,7 +125,7 @@ class DocumentListExportPresenter
   end
 
   def collections
-    edition.document_collections.map(&:title) if edition.respond_to? :document_collections
+    edition.document.document_collections.map(&:title)
   end
 
   def format_elements(data)

@@ -128,6 +128,18 @@ class DocumentListExportPresenterTest < ActiveSupport::TestCase
     assert_equal %w[Arabic Welsh Malay], presenter.translations_available
   end
 
+  test "#collections returns the titles of the collections the document is in, for any edition type" do
+    ConfigurableDocumentType.setup_test_types(build_configurable_document_type("test_type"))
+    edition = create(:published_standard_edition)
+    collection = create(
+      :document_collection,
+      title: "My collection",
+      groups: [build(:document_collection_group, documents: [edition.document])],
+    )
+    presenter = DocumentListExportPresenter.new(edition)
+    assert_equal [collection.title], presenter.collections
+  end
+
   test "#row returns a summary" do
     edition = create(:detailed_guide)
     presenter = DocumentListExportPresenter.new(edition)

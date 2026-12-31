@@ -11,7 +11,6 @@ class Publication < Edition
   include Edition::WorldLocations
   include Edition::StatisticalDataSets
   include Edition::TopicalEvents
-  include Edition::HasDocumentCollections
   include Edition::Organisations
   include Edition::TaggableOrganisations
 

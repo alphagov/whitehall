@@ -269,7 +269,6 @@ private
         statistical_data_set_document_ids: [],
         worldwide_organisation_document_ids: [],
         policy_group_ids: [],
-        document_collection_group_ids: [],
         consultation_participation_attributes: [
           :id,
           :link_url,
