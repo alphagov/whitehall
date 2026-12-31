@@ -391,10 +391,6 @@ class Edition < ApplicationRecord
     PublishingApiPresenters.presenter_for(self).document_type
   end
 
-  def has_legacy_tags?
-    has_primary_sector? || has_secondary_sectors?
-  end
-
   # For more info, see https://docs.publishing.service.gov.uk/manual/content-preview.html#authentication
   def auth_bypass_token
     raise "Edition #{id} has no auth_bypass_id, cannot generate an auth bypass token" if auth_bypass_id.blank?
